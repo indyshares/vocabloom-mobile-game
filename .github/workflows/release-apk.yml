@@ -72,6 +72,11 @@ jobs:
           echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
           echo "Release keystore prepared (alias 'upload'); no debug fallback."
 
+      - name: Run unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      # Written after unit tests on purpose: the suite asserts the "server not
+      # configured" error state, so tests must build against the placeholder .env.
       - name: Write public Supabase config
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -84,9 +89,6 @@ jobs:
           SUPABASE_URL=$SUPABASE_URL
           SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
           EOF
-
-      - name: Run unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       - name: Build signed release APK
         env:
