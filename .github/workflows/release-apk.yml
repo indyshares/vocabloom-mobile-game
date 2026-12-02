@@ -1,9 +1,10 @@
-name: Release APK
+name: release apk
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    push:
+      tags:
+        - 'v*'
 
 permissions:
   contents: write
@@ -35,25 +36,21 @@ jobs:
           # sdkmanager breaks with SIGPIPE under `pipefail`.
           sdkmanager --install "build-tools;36.0.0" "platform-tools"
 
-      - name: Validate tag against build metadata
+      - name: Validate release version
         run: |
           set -euo pipefail
           VERSION="$(grep -E '^[[:space:]]*versionName[[:space:]]*=' app/build.gradle.kts \
             | head -n1 | sed -E 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/')"
           CODE="$(grep -E '^[[:space:]]*versionCode[[:space:]]*=' app/build.gradle.kts \
             | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
 
           [ -n "$VERSION" ] || { echo "::error::versionName missing in app/build.gradle.kts"; exit 1; }
           [ -n "$CODE" ] || { echo "::error::versionCode missing in app/build.gradle.kts"; exit 1; }
-          [ "$TAG_VERSION" = "$VERSION" ] || {
-            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $VERSION"
-            exit 1
-          }
 
+          RELEASE_TAG="v$VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
-          echo "Verified tag $GITHUB_REF_NAME against versionName $VERSION / versionCode $CODE"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Prepare release signing key
         env:
@@ -179,8 +176,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" \
+          gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "VOCABLOOM $GITHUB_REF_NAME" \
+            --target "$GITHUB_SHA" \
+            --title "VOCABLOOM $RELEASE_TAG" \
             --notes-file release-notes.md \
             "$ASSET"
