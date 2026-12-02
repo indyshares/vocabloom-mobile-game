@@ -1,0 +1,184 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # The legacy "tools" package was removed from the SDK repository;
+          # installing it makes sdkmanager fail on hosted runners.
+          packages: platform-tools
+
+      - name: Install SDK components
+        run: |
+          set -euo pipefail
+          # Licenses are already accepted by setup-android; piping `yes` into
+          # sdkmanager breaks with SIGPIPE under `pipefail`.
+          sdkmanager --install "build-tools;36.0.0" "platform-tools"
+
+      - name: Validate tag against build metadata
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -E '^[[:space:]]*versionName[[:space:]]*=' app/build.gradle.kts \
+            | head -n1 | sed -E 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/')"
+          CODE="$(grep -E '^[[:space:]]*versionCode[[:space:]]*=' app/build.gradle.kts \
+            | head -n1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+
+          [ -n "$VERSION" ] || { echo "::error::versionName missing in app/build.gradle.kts"; exit 1; }
+          [ -n "$CODE" ] || { echo "::error::versionCode missing in app/build.gradle.kts"; exit 1; }
+          [ "$TAG_VERSION" = "$VERSION" ] || {
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $VERSION"
+            exit 1
+          }
+
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          echo "Verified tag $GITHUB_REF_NAME against versionName $VERSION / versionCode $CODE"
+
+      - name: Prepare release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] || { echo "::error::Missing secret ANDROID_KEYSTORE_BASE64"; exit 1; }
+          [ -n "${STORE_PASSWORD:-}" ] || { echo "::error::Missing secret STORE_PASSWORD"; exit 1; }
+          [ -n "${KEY_PASSWORD:-}" ] || { echo "::error::Missing secret KEY_PASSWORD"; exit 1; }
+
+          KEYSTORE="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          [ -s "$KEYSTORE" ] || { echo "::error::Decoded keystore is empty"; exit 1; }
+          echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "Release keystore prepared (alias 'upload'); no debug fallback."
+
+      - name: Write public Supabase config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${SUPABASE_URL:-}" ] || { echo "::error::Missing secret SUPABASE_URL"; exit 1; }
+          [ -n "${SUPABASE_ANON_KEY:-}" ] || { echo "::error::Missing secret SUPABASE_ANON_KEY"; exit 1; }
+          cat > .env <<EOF
+          SUPABASE_URL=$SUPABASE_URL
+          SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+          EOF
+
+      - name: Run unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: Build signed release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verify APK signature and manifest
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n1)"
+          [ -n "$APK" ] || { echo "::error::Release APK not found"; exit 1; }
+
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+
+          BADGING="$("$BUILD_TOOLS/aapt2" dump badging "$APK")"
+          echo "$BADGING" | grep -q "package: name='com.aistudio.englishflashcard.kxmpzq'" \
+            || { echo "::error::Unexpected applicationId"; exit 1; }
+          echo "$BADGING" | grep -q "versionCode='$CODE'" \
+            || { echo "::error::APK versionCode does not match $CODE"; exit 1; }
+          echo "$BADGING" | grep -q "versionName='$VERSION'" \
+            || { echo "::error::APK versionName does not match $VERSION"; exit 1; }
+          echo "$BADGING" | grep -q "minSdkVersion:'24'" \
+            || { echo "::error::APK minSdk is not 24"; exit 1; }
+
+          echo "APK_VERIFIED=$APK" >> "$GITHUB_ENV"
+          echo "Signature, applicationId, version, and minSdk verified."
+
+      - name: Verify Supabase config is embedded
+        run: |
+          set -euo pipefail
+          BC=$(find app/build/generated/source/buildConfig/release -name BuildConfig.java | head -n1)
+          [ -n "$BC" ] || { echo "::error::Release BuildConfig.java not found"; exit 1; }
+          grep -q '\.supabase\.co' "$BC" \
+            || { echo "::error::Supabase URL missing in release BuildConfig"; exit 1; }
+          if grep -q 'your-project\.supabase\.co' "$BC"; then
+            echo "::error::Placeholder Supabase URL embedded in BuildConfig"
+            exit 1
+          fi
+          if grep -qiE 'SERVICE_ROLE_KEY|DATABASE_URL|DIRECT_URL|service_role' "$BC"; then
+            echo "::error::Private credentials leaked into BuildConfig"
+            exit 1
+          fi
+          if unzip -p "$APK_VERIFIED" classes.dex | strings | grep -q 'your-project\.supabase\.co'; then
+            echo "::error::Placeholder Supabase URL found in APK classes.dex"
+            exit 1
+          fi
+          if unzip -p "$APK_VERIFIED" classes.dex | strings | grep -qi 'service_role'; then
+            echo "::error::Service role credential found in APK classes.dex"
+            exit 1
+          fi
+          echo "Verified real public Supabase config in BuildConfig and APK without private secrets."
+
+      - name: Prepare release asset and notes
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ASSET="dist/VOCABLOOM-${VERSION}.apk"
+          cp "$APK_VERIFIED" "$ASSET"
+
+          SIZE="$(stat -c%s "$ASSET")"
+          SHA="$(sha256sum "$ASSET" | cut -d' ' -f1)"
+
+          echo "ASSET=$ASSET" >> "$GITHUB_ENV"
+
+          cat > release-notes.md <<EOF
+          # VOCABLOOM ${GITHUB_REF_NAME}
+
+          ## Download
+          - \`VOCABLOOM-${VERSION}.apk\` (${SIZE} bytes)
+          - Android 24+, applicationId \`com.aistudio.englishflashcard.kxmpzq\`, versionCode ${CODE}
+          - SHA256: \`${SHA}\`
+
+          ## Verification
+          - Release-signed with the \`upload\` key; \`apksigner verify\` passed.
+          - APK package, versionName, versionCode, and minSdk checked against source.
+
+          ## Links
+          - Source: https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
+          - Documentation: https://github.com/${GITHUB_REPOSITORY}#readme
+          EOF
+
+          echo "Asset prepared: $ASSET ($SIZE bytes, SHA256 $SHA)"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "VOCABLOOM $GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            "$ASSET"

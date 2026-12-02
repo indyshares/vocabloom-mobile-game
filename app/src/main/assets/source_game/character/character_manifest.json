@@ -1,0 +1,249 @@
+{
+  "schema_version": 3,
+  "character_id": "VOCABLOOM_MASCOT_001",
+  "name_th": "น้องไก่ VOCABLOOM",
+  "name_en": "Vocabloom Chicken",
+  "species": "Chibi Chicken Scholar-Explorer",
+  "single_player_character_rule": true,
+  "companion_avatar_allowed": false,
+  "canonical_reference": "design/reference/mascot/original_mascot.png",
+  "logical_canvas": {
+    "width": 512,
+    "height": 512,
+    "ground_anchor_y": 0.88
+  },
+  "color_palette": {
+    "primary_orange": "#F59E3D",
+    "primary_highlight": "#FFC56E",
+    "primary_shadow": "#D67624",
+    "face_cream": "#FCF0E3",
+    "belly_cream": "#F7DEC4",
+    "lineart_brown": "#4A2312",
+    "leaf_green": "#5F8D37",
+    "leaf_highlight": "#89BA52",
+    "beak_gold": "#FFB81C",
+    "cheek_blush": "#FAD0C4",
+    "starter_scarf_coral": "#EE5A28"
+  },
+  "default_equipment": {
+    "HEADWEAR": "acc_head_leaf",
+    "NECK": "acc_neck_001",
+    "BACK": "acc_back_001",
+    "OUTFIT": "cos_outfit_001"
+  },
+  "layer_order": [
+    {
+      "z_order": 0,
+      "layer": "GROUND_SHADOW"
+    },
+    {
+      "z_order": 10,
+      "layer": "AURA_BACK"
+    },
+    {
+      "z_order": 20,
+      "layer": "TRAIL_BACK"
+    },
+    {
+      "z_order": 30,
+      "layer": "BACK_ACCESSORY"
+    },
+    {
+      "z_order": 40,
+      "layer": "WINGS_BASE"
+    },
+    {
+      "z_order": 50,
+      "layer": "BODY_BASE"
+    },
+    {
+      "z_order": 60,
+      "layer": "OUTFIT_BODY"
+    },
+    {
+      "z_order": 70,
+      "layer": "BODY_ACCESSORY"
+    },
+    {
+      "z_order": 80,
+      "layer": "ARMS_BASE"
+    },
+    {
+      "z_order": 90,
+      "layer": "NECK_ACCESSORY"
+    },
+    {
+      "z_order": 100,
+      "layer": "HEAD_BASE"
+    },
+    {
+      "z_order": 110,
+      "layer": "EYES_EYEBROWS_MOUTH"
+    },
+    {
+      "z_order": 120,
+      "layer": "FACE_ACCESSORY"
+    },
+    {
+      "z_order": 130,
+      "layer": "HEADWEAR"
+    },
+    {
+      "z_order": 140,
+      "layer": "HANDHELD_OBJECT"
+    },
+    {
+      "z_order": 150,
+      "layer": "AURA_FRONT"
+    },
+    {
+      "z_order": 160,
+      "layer": "PARTICLES_AND_EMOTES"
+    }
+  ],
+  "base_assets": [
+    {
+      "asset_id": "base_reference",
+      "role": "canonical_reference",
+      "path": "character/base/original_mascot_rgba.png",
+      "width": 512,
+      "height": 512,
+      "description": "Canonical reference silhouette with starter scarf & backpack",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 148622,
+      "sha256": "d09ccd6f7e14a3a8ad02b8140969d2216b119851750921247e35cf9630e8eb33"
+    },
+    {
+      "asset_id": "base_clean",
+      "role": "neutral_clean",
+      "path": "character/base/base_clean.png",
+      "width": 512,
+      "height": 512,
+      "description": "Clean unclad front/3-4 base owl body for outfit & accessory layering",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 122185,
+      "sha256": "7da43a925f642361774a5ad5ae2848e023f3136226fafc3e74f985065a9537e1"
+    },
+    {
+      "asset_id": "view_three_quarter",
+      "role": "three_quarter",
+      "path": "character/base/view_three_quarter.png",
+      "width": 512,
+      "height": 512,
+      "description": "Three-quarter right-facing clean turnaround view",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 248108,
+      "sha256": "881fc3d835c347dee3116e30876630f2f9e9d30f164add7b88932b0eaca7dac3"
+    },
+    {
+      "asset_id": "view_side",
+      "role": "side_profile",
+      "path": "character/base/view_side.png",
+      "width": 512,
+      "height": 512,
+      "description": "Side profile clean turnaround view",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 209224,
+      "sha256": "e13bb319e18d980755bcceabfcf604d66de4eab61e9dcfaa15b8c412151809d9"
+    },
+    {
+      "asset_id": "view_back",
+      "role": "back_view",
+      "path": "character/base/view_back.png",
+      "width": 512,
+      "height": 512,
+      "description": "Back clean turnaround view showing plumage and tail base",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 178043,
+      "sha256": "ca964aee0b70f6905605de40c1dfb2f3703e102e0c2e247f0aee6f75ec071e30"
+    },
+    {
+      "asset_id": "part_torso_head",
+      "role": "modular_part",
+      "path": "character/base/part_torso_head.png",
+      "width": 512,
+      "height": 512,
+      "description": "Clean equipment-free owl head and torso separated from wings and feet for layered animation",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 112584,
+      "sha256": "da17374e4c13ac2f4a21180933a4ea53d3086550f8f1a958fc5f76ab93ce35a0"
+    },
+    {
+      "asset_id": "part_left_wing",
+      "role": "modular_part",
+      "path": "character/base/part_left_wing.png",
+      "width": 512,
+      "height": 512,
+      "description": "Rigged left flipper-wing sprite",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 19170,
+      "sha256": "627ea7bc72bf6bfb52857f9299e5e4e1e782f6c76c099bddf884aefb424f60e8"
+    },
+    {
+      "asset_id": "part_right_wing",
+      "role": "modular_part",
+      "path": "character/base/part_right_wing.png",
+      "width": 512,
+      "height": 512,
+      "description": "Rigged right flipper-wing sprite",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 26817,
+      "sha256": "8df165f484ccc93b13a2cf576b5c4a1195017eba4e9de6c32da7794e525ddd09"
+    },
+    {
+      "asset_id": "part_feet",
+      "role": "modular_part",
+      "path": "character/base/part_feet.png",
+      "width": 512,
+      "height": 512,
+      "description": "Rigged two-toed orange feet sprite",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 9581,
+      "sha256": "5dd8f04585b3d94b5fb76e210fc231af43304418e9d7f4b19e59fa69e00b1c98"
+    },
+    {
+      "asset_id": "part_leaf",
+      "role": "modular_part",
+      "path": "character/base/part_leaf.png",
+      "width": 256,
+      "height": 256,
+      "description": "Rigged crown green sprout leaf sprite",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 25972,
+      "sha256": "83f9103174a258865b7dbab4f4cd22c1b7222ab233f229ee613f7f3583181725"
+    },
+    {
+      "asset_id": "part_eyes_blink",
+      "role": "expression_part",
+      "path": "character/base/part_eyes_blink.png",
+      "width": 512,
+      "height": 512,
+      "description": "Closed curved blinking eye arc overlay",
+      "has_alpha": true,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 3317,
+      "sha256": "056ca9aae18848b3abd882e8ce8f8037b3b3bf59686494efb664c32c5c248dae"
+    }
+  ],
+  "dressing_room": {
+    "light_backdrop": "character/dressing_room/room_day.jpg",
+    "dark_backdrop": "character/dressing_room/room_night.jpg",
+    "stage_mode": "FULL_BODY_STAGE",
+    "hotspots": [
+      "wardrobe_outfits",
+      "shelves_accessories",
+      "vanity_mirror_zoom",
+      "mascot_stage_interact"
+    ]
+  }
+}

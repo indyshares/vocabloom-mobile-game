@@ -1,0 +1,278 @@
+VOCABLOOM NON-COMMERCIAL COPYLEFT LICENSE (VERSION 1.0)
+(Derived from GNU General Public License Version 3 Principles — Non-Commercial Only)
+
+Copyright (c) 2026 VOCABLOOM Project Authors. All rights reserved.
+
+================================================================================
+IMPORTANT LEGAL NOTICE — RELATIONSHIP TO GNU GPLv3
+================================================================================
+
+This Software ("VOCABLOOM") is NOT licensed under the unmodified GNU General
+Public License version 3.0 (GPL-3.0). Unmodified GNU GPL-3.0 expressly permits
+commercial distribution and prohibits "further restrictions" under its Section 7
+(which would allow recipients to remove a non-commercial restriction).
+
+To honor the Author's strict requirement for Copyleft source-code sharing
+WITHOUT permitting commercial exploitation, this Program is licensed under this
+standalone, non-severable VOCABLOOM Non-Commercial Copyleft License v1.0.
+This license adopts the strong copyleft, corresponding-source disclosure,
+modification notice, patent protection, and no-warranty provisions modeled on
+GNU GPLv3, while strictly restricting ALL granted rights to Non-Commercial Use.
+
+NON-SEVERABILITY CLAUSE:
+The Non-Commercial restriction in Section 2 is an essential, inseparable
+condition of every license grant in this document. If any portion of Section 2
+is held invalid, unenforceable, or severed by any court or authority, OR if any
+recipient attempts to treat this Program as governed by unmodified GNU GPLv3 in
+order to remove the Non-Commercial restriction, ALL rights and licenses granted
+to that recipient under this License terminate immediately and automatically.
+
+================================================================================
+TERMS AND CONDITIONS
+================================================================================
+
+0. Definitions.
+
+  "This License" refers to the VOCABLOOM Non-Commercial Copyleft License v1.0.
+
+  "The Program" refers to the VOCABLOOM Android application source code, UI/UX
+  design implementations, game economy logic, package management logic, database
+  schemas, build scripts, documentation, and original project assets placed
+  under This License by the Copyright Holder.
+
+  "Covered Work" means either the unmodified Program or a work based on the
+  Program (including derivative works, forks, translations, ports, or modified
+  distributions).
+
+  "Modify" means to copy from or adapt all or part of the work in a fashion
+  requiring copyright permission, other than the making of an exact copy. The
+  resulting work is called a "modified version" of the earlier work or a work
+  "based on" the earlier work.
+
+  "Propagate" means to do anything with a work that, without permission, would
+  make you directly or secondarily liable for infringement under applicable
+  copyright law, except executing it on a computer or modifying a private copy.
+
+  "Convey" means any kind of propagation that enables other parties to make or
+  receive copies, including APK distribution, repository hosting, or network
+  interaction delivering Covered Work functionality.
+
+  "Corresponding Source" means all source code, resource files, Gradle build
+  definitions, assets, interface definitions, and instructions needed for a
+  user to build, install, and run a Covered Work (excluding System Libraries
+  and separately licensed third-party dependencies identified in Section 8).
+
+  "Non-Commercial Use" means use, copying, modification, or conveyance strictly
+  for:
+    (a) Personal, private self-study and individual learning;
+    (b) Classroom, academic, or accredited non-profit educational instruction
+        where no fee is charged specifically for access to the Covered Work;
+    (c) Non-profit, non-sponsored academic or open research; or
+    (d) Free-of-charge community sharing of source code or non-monetized builds
+        that generate zero direct or indirect commercial revenue.
+
+  "Commercial Use" means ANY use, reproduction, modification, hosting, or
+  conveyance primarily intended for or directed toward commercial advantage or
+  monetary compensation, including without limitation:
+    (a) Selling copies, subscriptions, memberships, or paid downloads of the
+        Program or any Covered Work on any app store (e.g., Google Play, Apple
+        App Store, third-party stores) or distribution channel;
+    (b) Monetizing the Program or any Covered Work through advertisements,
+        in-app purchases (IAP), virtual currency sales, sponsorships, paywalls,
+        affiliate links, or user data monetization;
+    (c) Offering the Program or any Covered Work as a paid or ad-supported
+        Software-as-a-Service (SaaS), hosted API, or commercial web/mobile
+        product;
+    (d) Bundling or integrating the Program into a commercial product, paid
+        courseware, commercial tutoring platform, or commercial hardware;
+    (e) Internal deployment or operational use by a for-profit corporation,
+        commercial language academy, or business enterprise in furtherance of
+        revenue-generating activities; or
+    (f) Soliciting or receiving mandatory fees, consulting charges, or
+        commercial support fees tied to access or deployment of the Program.
+
+1. Basic Permissions (Strictly Non-Commercial).
+
+  Subject to your full compliance with every condition of This License:
+  You are granted a worldwide, royalty-free, non-exclusive, non-transferable,
+  revocable license to run, study, copy, modify, propagate, and convey Covered
+  Works SOLELY for Non-Commercial Use.
+
+  All rights for Commercial Use are expressly RESERVED by the Copyright Holder.
+  No implied license is granted for any Commercial Use.
+
+2. Strict Non-Commercial Restriction.
+
+  You may NOT use, copy, modify, host, distribute, sublicense, or convey the
+  Program or any Covered Work, in whole or in part, for any Commercial Use,
+  unless you have first obtained a separate, signed written Commercial License
+  Agreement from the Copyright Holder.
+
+  For clarity: charging strictly zero currency, displaying zero ads, having zero
+  in-app purchases, and obtaining zero indirect commercial advantage are all
+  mandatory prerequisites for any permitted Conveyance under This License.
+
+3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No Covered Work shall be deemed part of an effective technological measure
+  under any applicable law fulfilling obligations under Article 11 of the WIPO
+  copyright treaty adopted on December 20, 1996, or similar laws prohibiting or
+  restricting circumvention of such measures, when used for Non-Commercial Use.
+
+4. Conveying Verbatim Copies (Non-Commercial Only).
+
+  You may convey verbatim copies of the Program's source code as you receive it,
+  in any medium, strictly for Non-Commercial Use, provided that you:
+  (a) Conspicuously and appropriately publish on each copy an appropriate
+      copyright notice and a prominent "NON-COMMERCIAL USE ONLY" notice;
+  (b) Keep intact all notices stating that This License applies to the code;
+  (c) Keep intact all notices of the absence of any warranty; and
+  (d) Give all recipients a copy of This License along with the Program.
+
+  You may NOT charge any fee for the physical act of transferring a copy,
+  warranty protection, or access to the Program.
+
+5. Conveying Modified Source Versions (Strong Copyleft).
+
+  You may convey a work based on the Program, or the modifications to produce it
+  from the Program, in the form of source code strictly for Non-Commercial Use,
+  provided that you meet ALL of the following conditions:
+  (a) The work must carry prominent notices stating that you modified it,
+      identifying the author of the modifications and the relevant date;
+  (b) The work must carry prominent notices stating that it is released under
+      This License, including the strict Non-Commercial Use restriction;
+  (c) You must license the entire work, as a whole, under This License to anyone
+      who comes into possession of a copy (Strong Non-Commercial Copyleft);
+  (d) You may NOT add any license terms that permit Commercial Use or weaken
+      the Non-Commercial restriction in Section 2; and
+  (e) Appropriate Legal Notices and attribution must remain preserved in user
+      interfaces (such as About / Credits screens) where present in the Program.
+
+6. Conveying Non-Source Forms (APKs / Compiled Binaries).
+
+  You may convey a Covered Work in object code or executable form (such as an
+  Android APK or AAB) strictly for Non-Commercial Use under Sections 4 and 5,
+  provided that you also convey the machine-readable Corresponding Source under
+  This License via one of the following methods:
+  (a) Accompanying the executable on a durable physical medium; or
+  (b) Providing free-of-charge public network access (such as a public Git
+      repository) to the exact Corresponding Source for that build, kept
+      available for as long as you distribute the binary and for at least three
+      (3) years thereafter, together with clear instructions to reproduce the
+      build.
+
+  Conveying binaries without Corresponding Source, or for Commercial Use, is a
+  material breach of This License.
+
+7. Patent License (Scoped Strictly to Non-Commercial Use).
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free patent
+  license under the contributor's essential patent claims, SOLELY to make, use,
+  import, and run the Covered Work for Non-Commercial Use.
+
+  If you initiate patent litigation (including a cross-claim or counterclaim)
+  alleging that the Program or any Covered Work directly or indirectly
+  infringes a patent, or if you engage in any Commercial Use of the Covered
+  Work, all patent and copyright licenses granted to you under This License
+  shall terminate immediately.
+
+8. Third-Party Libraries, Open Datasets, and Bundled Audio Assets.
+
+  VOCABLOOM integrates or bundles third-party software libraries, open-source
+  vocabulary datasets, and open-licensed audio assets, each of which remains
+  governed by its own respective upstream license:
+
+  (a) Third-Party Software Libraries:
+      Dependencies declared in `gradle/libs.versions.toml` and `app/build.gradle.kts`
+      (including Jetpack Compose, AndroidX, Room, DataStore, WorkManager,
+      Retrofit, OkHttp, Moshi, Coil, Kotlin Coroutines, Vosk Android, and JNA)
+      remain licensed under their respective open-source licenses (such as
+      Apache-2.0 and MIT). Nothing in This License restricts rights granted to
+      you by those upstream authors for those separate libraries.
+
+  (b) Bundled Audio Assets & License Manifest:
+      Bundled audio files in `app/src/main/assets/source_game/` are tracked in
+      `app/src/main/assets/source_game/license_manifest.json` and remain subject
+      to their respective declared permissive licenses (such as CC0 1.0 Universal
+      or CC BY 4.0). Attribution requirements remain preserved in the app's
+      Audio Credits screen and `license_manifest.json`.
+
+  (c) Open Vocabulary Corpora:
+      Open-source linguistic corpora referenced by `scripts/content_pipeline/`
+      (such as CEFR-J, Octanove C1-C2, NGSL, TSL, Coxhead AWL, Dolch/Fry Sight
+      Words) remain governed by their respective upstream licenses and
+      attribution terms.
+
+  (d) Separation of Scope:
+      This License governs the VOCABLOOM original codebase, architecture, game
+      systems, UI/UX design, and original project assets as a whole, without
+      altering the upstream licenses of independent third-party components.
+
+9. Termination.
+
+  You may not propagate, modify, or convey a Covered Work except as expressly
+  provided under This License. Any attempt otherwise to propagate, modify, or
+  convey it is void, and will automatically terminate your rights under This
+  License.
+
+  However, if you cease all violation of This License (and provided the
+  violation was NOT an intentional Commercial Use), then your license from a
+  particular copyright holder is reinstated (a) provisionally, unless and until
+  the copyright holder explicitly and finally terminates your license, and
+  (b) permanently, if the copyright holder fails to notify you of the violation
+  by some reasonable means prior to 60 days after the cessation.
+
+  Any Commercial Use without prior written authorization permanently terminates
+  all rights granted to you under This License unless explicitly reinstated in
+  writing by the Copyright Holder.
+
+10. Separate Commercial Licensing.
+
+  If you wish to use, distribute, monetize, bundle, or deploy VOCABLOOM or any
+  Covered Work for any Commercial Use, you must first obtain a separate written
+  Commercial License from the Copyright Holder before commencing such use.
+
+11. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE
+  LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR
+  OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND,
+  EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE
+  RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE
+  PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING,
+  REPAIR OR CORRECTION.
+
+12. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING WILL ANY
+  COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS THE PROGRAM
+  AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY GENERAL,
+  SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR
+  INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR
+  DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR
+  A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH
+  HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+13. Interpretation of Sections 11 and 12.
+
+  If the disclaimer of warranty and limitation of liability provided above
+  cannot be given local legal effect according to their terms, reviewing courts
+  shall apply local law that most closely approximates an absolute waiver of
+  all civil liability in connection with the Program, unless a warranty or
+  assumption of liability accompanies a separate written agreement.
+
+14. Acceptance Not Required for Having Copies.
+
+  You are not required to accept This License in order to receive or run a copy
+  of the Program for personal Non-Commercial Use. Ancillary propagation of a
+  Covered Work occurring solely as a consequence of using peer-to-peer
+  transmission to receive a copy likewise does not require acceptance. However,
+  nothing other than This License grants you permission to propagate or modify
+  any Covered Work. These actions infringe copyright if you do not accept This
+  License. Therefore, by modifying or propagating a Covered Work, you indicate
+  your acceptance of This License to do so.
+
+================================================================================
+END OF TERMS AND CONDITIONS
+================================================================================

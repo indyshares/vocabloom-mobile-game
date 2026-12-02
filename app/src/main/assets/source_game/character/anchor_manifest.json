@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "character_id": "VOCABLOOM_MASCOT_001",
+  "coordinate_space": "normalized_512",
+  "anchors": [
+    {
+      "anchor_id": "ground_anchor",
+      "parent_bone": "root_bone",
+      "x": 0.5,
+      "y": 0.89,
+      "base_scale": 1.0,
+      "notes": "Floor contact pivot for shadow, trails, walk bob"
+    },
+    {
+      "anchor_id": "aura_anchor",
+      "parent_bone": "root_bone",
+      "x": 0.5,
+      "y": 0.54,
+      "base_scale": 1.06,
+      "notes": "Surrounding aura rings and petal swirls"
+    },
+    {
+      "anchor_id": "back_anchor",
+      "parent_bone": "torso_bone",
+      "x": 0.275,
+      "y": 0.59,
+      "base_scale": 0.43,
+      "notes": "Behind-torso attachment for backpacks, wings, capes"
+    },
+    {
+      "anchor_id": "body_anchor",
+      "parent_bone": "torso_bone",
+      "x": 0.515,
+      "y": 0.69,
+      "base_scale": 0.59,
+      "notes": "Torso center for outfits, belts, honor sashes"
+    },
+    {
+      "anchor_id": "neck_anchor",
+      "parent_bone": "neck_bone",
+      "x": 0.53,
+      "y": 0.56,
+      "base_scale": 0.41,
+      "notes": "Collar curve for scarves, bowties, medallions"
+    },
+    {
+      "anchor_id": "left_wing_anchor",
+      "parent_bone": "left_arm_bone",
+      "x": 0.34,
+      "y": 0.62,
+      "base_scale": 1.0,
+      "notes": "Left shoulder wing pivot"
+    },
+    {
+      "anchor_id": "right_wing_anchor",
+      "parent_bone": "right_arm_bone",
+      "x": 0.675,
+      "y": 0.6,
+      "base_scale": 1.0,
+      "notes": "Right shoulder wing pivot"
+    },
+    {
+      "anchor_id": "left_hand_anchor",
+      "parent_bone": "left_arm_bone",
+      "x": 0.21,
+      "y": 0.68,
+      "base_scale": 0.32,
+      "notes": "Left flipper tip for dual-hand props"
+    },
+    {
+      "anchor_id": "right_hand_anchor",
+      "parent_bone": "right_arm_bone",
+      "x": 0.785,
+      "y": 0.63,
+      "base_scale": 0.34,
+      "notes": "Primary handheld prop tip (books, wands, lanterns)"
+    },
+    {
+      "anchor_id": "face_anchor",
+      "parent_bone": "head_bone",
+      "x": 0.555,
+      "y": 0.422,
+      "base_scale": 0.36,
+      "notes": "Eye bridge for glasses, monocles, visors, masks"
+    },
+    {
+      "anchor_id": "forehead_anchor",
+      "parent_bone": "head_bone",
+      "x": 0.525,
+      "y": 0.285,
+      "base_scale": 0.38,
+      "notes": "Forehead band / goggles rest"
+    },
+    {
+      "anchor_id": "head_anchor",
+      "parent_bone": "head_bone",
+      "x": 0.515,
+      "y": 0.205,
+      "base_scale": 0.44,
+      "notes": "Crown base for hats, crowns, helmets"
+    },
+    {
+      "anchor_id": "leaf_anchor",
+      "parent_bone": "leaf_sprout_bone",
+      "x": 0.415,
+      "y": 0.145,
+      "base_scale": 0.215,
+      "notes": "Green sprout leaf spring attachment & emote offset"
+    },
+    {
+      "anchor_id": "emote_anchor",
+      "parent_bone": "head_bone",
+      "x": 0.8,
+      "y": 0.18,
+      "base_scale": 0.28,
+      "notes": "Floating reaction emote bubble beside crown"
+    },
+    {
+      "anchor_id": "bottom_anchor",
+      "parent_bone": "torso_bone",
+      "x": 0.505,
+      "y": 0.785,
+      "base_scale": 0.56,
+      "notes": "Bottom garment attachment anchor (overalls, shorts)"
+    },
+    {
+      "anchor_id": "footwear_anchor",
+      "parent_bone": "root_bone",
+      "x": 0.505,
+      "y": 0.87,
+      "base_scale": 0.44,
+      "notes": "Footwear attachment anchor (sneakers, boots, slippers)"
+    }
+  ]
+}

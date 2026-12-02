@@ -1,0 +1,1777 @@
+# VOCABLOOM — GAME ECONOMY, LEVEL PROGRESSION & COSMETIC COLLECTION SYSTEM
+## Complete Product Implementation Specification
+
+**Project:** VOCABLOOM  
+**Target Version:** 2.2.0  
+**Platform:** Android  
+**Architecture:** Existing VOCABLOOM Architecture (Audit Before Modification)  
+**Development Environment:** OpenCode / Antigravity  
+**Implementation Mode:** Full-stack feature implementation  
+**Priority:** High  
+**Design Direction:** Dark Claymorphism + Soft 3D Game UI, with complete Light / Dark / System theme support.
+
+---
+
+# 1. ROLE & OBJECTIVE
+
+You are a Senior Android Engineer, Game Systems Designer, Economy Designer, UI/UX Designer, Database Architect, Animation Engineer, and QA Engineer.
+
+Your task is to design and implement a complete Gamification System for VOCABLOOM.
+
+This is not a simple UI redesign.
+
+Build a functional game economy and player progression system that connects directly to actual learning activities.
+
+The user must be able to:
+
+1. Earn Coins by completing meaningful learning activities.
+2. Earn XP and progress from Level 1 to Level 100.
+3. Unlock progressively more prestigious Player Titles.
+4. Collect and customize their Mascot.
+5. Purchase cosmetic items using Coins.
+6. Preview cosmetics before purchasing.
+7. Equip and unequip cosmetic items.
+8. Experience real animations and motion effects.
+9. Complete creative, dynamically generated Daily Missions.
+10. Unlock Achievements and special Challenges.
+11. View their learning and player progression.
+12. Continue using the system completely offline.
+
+All features must work with actual application data.
+
+Do not create decorative UI with fake functionality, placeholder counters, fake rewards, or buttons that do nothing.
+
+---
+
+# 2. CRITICAL PROJECT RULES
+
+Before modifying any code, inspect the entire existing project.
+
+## 2.1 Project Audit
+
+Inspect:
+
+- Existing application architecture.
+- Programming language and Android framework.
+- Existing navigation and screen structure.
+- Existing database schema.
+- Supabase integration.
+- Local database and storage.
+- Vocabulary data models.
+- Flashcards implementation.
+- Quiz implementation.
+- Pronunciation implementation.
+- SRS implementation.
+- Learning activity tracking.
+- Existing XP, Coin, Level, Achievement, or Mission implementations, if any.
+- Existing Mascot assets and animation resources.
+- Existing theme system.
+- Existing Settings and About screens.
+- Existing automated tests.
+
+Produce an audit report before implementation.
+
+Identify:
+
+- Reusable components.
+- Existing features that can be extended.
+- Data structures that need modification.
+- Missing systems.
+- Potential migration risks.
+- Performance limitations.
+
+## 2.2 Preserve Existing Functionality
+
+Do not break or remove existing VOCABLOOM features.
+
+Preserve:
+
+- Flashcards.
+- Quiz.
+- Pronunciation.
+- SRS Review.
+- Wordbooks.
+- CEFR filters.
+- Part-of-Speech filters.
+- Thai translations.
+- Thai pronunciations.
+- UK / US IPA.
+- UK / US TTS.
+- Existing TTS engines.
+- Existing STT functionality.
+- Offline vocabulary access.
+- User learning history.
+- Existing progress.
+- Manual JSON backup/import.
+- Light, Dark, and System themes.
+- Existing navigation.
+- Existing update functionality.
+- Existing About screen.
+
+Do not change the learning algorithm unless absolutely necessary.
+
+Do not delete existing data.
+
+Do not introduce mandatory account registration.
+
+Do not replace existing architecture without a strong technical justification.
+
+---
+
+# 3. GAME ECONOMY OVERVIEW
+
+Implement two independent progression currencies.
+
+## 3.1 Coins
+
+Coins are the in-game currency.
+
+Purpose:
+
+- Purchase Mascot outfits.
+- Purchase hats and accessories.
+- Purchase flashcard themes.
+- Purchase profile frames.
+- Purchase answer effects.
+- Purchase profile backgrounds.
+- Purchase companions.
+- Purchase emotes and poses.
+- Purchase learning scenes.
+- Purchase auras and trails.
+- Purchase sound packs.
+
+Coins must never be used to:
+
+- Purchase XP.
+- Purchase Levels.
+- Increase learning accuracy.
+- Skip SRS reviews.
+- Unlock vocabulary that should be freely accessible.
+- Buy academic advantages.
+- Purchase XP multipliers.
+
+All purchases are cosmetic.
+
+## 3.2 XP
+
+XP represents learning experience.
+
+XP is earned through meaningful learning activities.
+
+XP cannot be spent.
+
+XP is used exclusively for Level progression.
+
+The reward system must be connected to actual learning events rather than UI button clicks.
+
+---
+
+# 4. COIN REWARD SYSTEM
+
+Implement a configurable reward engine.
+
+Initial reward recommendations:
+
+| Activity | XP | Coins |
+|---|---:|---:|
+| Learn a new word and pass recall | 5 | 2 |
+| Successful SRS review | 2 | 1 |
+| Correct Quiz answer | 5 | Conditional |
+| Complete pronunciation exercise | 5 | Conditional |
+| Complete Easy Mission | 10–20 | 10–15 |
+| Complete Medium Mission | 20–30 | 20–25 |
+| Complete Hard Mission | 35–50 | 30–40 |
+| Achievement | Configurable | Configurable |
+| Level milestone | Configurable | Configurable |
+
+These are initial balancing values, not immutable constants.
+
+Implement a centralized reward configuration.
+
+All rewards must be configurable without modifying multiple unrelated source files.
+
+## 4.1 Reward Eligibility
+
+A reward must be granted only when the corresponding learning activity is genuinely completed.
+
+Examples:
+
+- Pressing the Flashcard button does not automatically grant XP.
+- Opening a Quiz does not grant XP.
+- Playing TTS audio does not grant XP.
+- Repeatedly flipping the same card does not grant XP.
+- Repeatedly answering the same Quiz question does not generate unlimited rewards.
+
+A valid learning event must satisfy its activity-specific completion criteria.
+
+## 4.2 Coin Daily Limit
+
+Initial configuration:
+
+Maximum Coins earned from regular learning activities: 250 Coins/day.
+
+The cap should be configurable.
+
+Level rewards and special Achievement rewards may be accounted for separately.
+
+Display:
+
+- Coins earned today.
+- Daily earning limit.
+- Remaining earning capacity.
+- Reward history.
+
+Do not hide the reason when a reward is reduced or denied.
+
+---
+
+# 5. XP & LEVEL SYSTEM — LEVEL 1 TO 100
+
+Implement exactly 100 Levels.
+
+Use this progression formula:
+
+XP required to advance from Level L to Level L+1:
+
+XP_REQUIRED(L) = 100 + 25 × (L - 1)
+
+Examples:
+
+| Current Level | XP Required |
+|---|---:|
+| 1 | 100 |
+| 2 | 125 |
+| 3 | 150 |
+| 4 | 175 |
+| 5 | 200 |
+| 10 | 325 |
+| 20 | 575 |
+| 50 | 1,325 |
+| 99 | 2,550 |
+
+The cumulative XP required to reach Level 100 must be calculated correctly.
+
+Use a centralized LevelProgression service.
+
+Do not hardcode Level progression logic separately in each screen.
+
+## 5.1 Seven Player Rank Titles
+
+Implement the following seven ranks.
+
+| Level Range | Thai Title | English Title | Symbol |
+|---|---|---|---|
+| 1–10 | ผู้เริ่มผลิบาน | Sprout Learner | 🌱 |
+| 11–25 | นักสำรวจถ้อยคำ | Word Explorer | 🧭 |
+| 26–40 | นักผจญภัยภาษา | Language Adventurer | ⚔️ |
+| 41–55 | ผู้พิทักษ์ปัญญา | Wisdom Guardian | 🛡️ |
+| 56–70 | จอมเวทอักษร | Lexicon Archmage | ✨ |
+| 71–85 | ตำนานแห่งภาษา | Language Mythic | 🔥 |
+| 86–100 | จักรพรรดิแห่งวาจา | Word Sovereign | 👑 |
+
+Each rank must have:
+
+- Thai name.
+- English name.
+- Unique visual identity.
+- Rank badge.
+- Rank color palette.
+- Rank icon.
+- Rank-specific profile presentation.
+- Unlockable cosmetic rewards.
+- Special challenges.
+
+The player's title must automatically update when reaching a new rank.
+
+Allow the user to equip previously unlocked titles.
+
+## 5.2 Level Rewards
+
+Implement:
+
+- Level-up reward.
+- Every 5-level reward.
+- Every 10-level milestone reward.
+- Rank transition reward.
+- Level 100 ultimate reward.
+
+Recommended:
+
+Every 5 Levels:
+- One free cosmetic reward or cosmetic selection token.
+
+Every 10 Levels:
+- Special cosmetic bundle.
+- Unique title accent.
+- Special challenge.
+- Coin reward.
+
+Rank transitions:
+- Unique rank badge.
+- Special profile presentation.
+- Rank-specific mission or challenge.
+
+Level 100:
+- Word Sovereign title.
+- Exclusive Legendary profile frame.
+- Exclusive Mascot animation.
+- Exclusive profile background.
+- Special achievement.
+- Permanent Level 100 badge.
+
+Important:
+
+Level rewards must be free.
+
+Do not force users to spend Coins to claim Level rewards.
+
+Do not lock vocabulary content behind Levels.
+
+---
+
+# 6. COSMETIC COLLECTION SYSTEM — 1,200 ITEMS
+
+Implement 12 cosmetic categories.
+
+Each category must contain exactly 100 catalog entries.
+
+Total target: 1,200 cosmetic items.
+
+## 6.1 Category List
+
+### Category 01 — Mascot Outfits
+
+100 items.
+
+Examples:
+
+- Forest Explorer.
+- Ocean Guardian.
+- Galaxy Traveler.
+- Cyber Knight.
+- Royal Scholar.
+- Alchemist Robe.
+- Cloud Wanderer.
+- Volcanic Armor.
+- Crystal Mage.
+- Festival Costume.
+
+Each outfit must support:
+
+- Idle animation.
+- Walking animation.
+- Learning reaction.
+- Correct-answer reaction.
+- Level-up reaction.
+- Victory pose.
+
+### Category 02 — Hats & Accessories
+
+100 items.
+
+Examples:
+
+- Wizard Hat.
+- Explorer Hat.
+- Royal Crown.
+- Galaxy Helmet.
+- Leaf Crown.
+- Crystal Headpiece.
+- Cyber Visor.
+- Floating Star.
+- Magical Glasses.
+- Mini Halo.
+
+Accessories must support attachment points.
+
+Do not simply overlay images without considering Mascot positioning.
+
+### Category 03 — Flashcard Themes
+
+100 items.
+
+Examples:
+
+- Forest Paper.
+- Ocean Glass.
+- Galaxy Nebula.
+- Cyber Grid.
+- Royal Gold.
+- Alchemy Journal.
+- Cloud Dream.
+- Volcanic Ember.
+- Crystal Prism.
+- Festival Bloom.
+
+Support:
+
+- Card front.
+- Card back.
+- Card flipping.
+- Readable typography.
+- Clear contrast.
+- Subtle animated backgrounds where appropriate.
+
+### Category 04 — Profile Frames
+
+100 items.
+
+Examples:
+
+- Wooden Frame.
+- Ocean Ring.
+- Galaxy Orbit.
+- Cyber Circuit.
+- Royal Crown Frame.
+- Crystal Frame.
+- Aurora Frame.
+- Flame Frame.
+- Starlight Frame.
+- Mythic Frame.
+
+Support real animation:
+
+- Shimmer.
+- Particle drift.
+- Orbiting elements.
+- Light pulses.
+- Animated borders.
+
+### Category 05 — Correct Answer Effects
+
+100 items.
+
+Examples:
+
+- Star Burst.
+- Golden Bloom.
+- Crystal Explosion.
+- Galaxy Burst.
+- Leaf Celebration.
+- Ocean Ripple.
+- Lightning Strike.
+- Rainbow Spark.
+- Magical Rune.
+- Legendary Crown.
+
+Each effect must have:
+
+1. Anticipation.
+2. Main animation.
+3. Particle or visual reaction.
+4. Fade-out.
+
+Suggested duration: 0.6–1.2 seconds.
+
+### Category 06 — Wrong Answer Effects
+
+100 items.
+
+Examples:
+
+- Gentle Ripple.
+- Soft Cloud.
+- Tiny Bubble.
+- Leaf Drift.
+- Gentle Shake.
+- Soft Wave.
+- Mist Puff.
+- Small Spark.
+- Floating Question Mark.
+- Friendly Mascot Reaction.
+
+Wrong-answer effects must be friendly.
+
+Never shame or aggressively punish learners.
+
+Avoid violent screen shakes, loud error sounds, or flashing effects.
+
+### Category 07 — Profile Backgrounds
+
+100 items.
+
+Examples:
+
+- Enchanted Forest.
+- Deep Ocean.
+- Galaxy Nebula.
+- Cyber City.
+- Royal Palace.
+- Alchemy Laboratory.
+- Floating Islands.
+- Volcanic Kingdom.
+- Crystal Cave.
+- Aurora Mountain.
+
+Support:
+
+- Multi-layer backgrounds.
+- Parallax.
+- Ambient animation.
+- Lighting effects.
+- Optional particles.
+- Reduced Motion mode.
+
+### Category 08 — Mascot Companions
+
+100 items.
+
+Examples:
+
+- Tiny Dragon.
+- Mini Owl.
+- Star Spirit.
+- Forest Fairy.
+- Baby Phoenix.
+- Crystal Fox.
+- Mini Robot.
+- Floating Jellyfish.
+- Cloud Cat.
+- Galaxy Rabbit.
+
+Each companion should support:
+
+- Idle animation.
+- Blink.
+- Reaction.
+- Learning interaction.
+- Level-up reaction.
+- Optional following animation.
+
+### Category 09 — Emotes & Poses
+
+100 items.
+
+Examples:
+
+- Wave.
+- Happy Dance.
+- Thinking.
+- Reading.
+- Sleeping.
+- Victory.
+- Celebration.
+- Magic Cast.
+- Thumbs Up.
+- Royal Bow.
+
+Support animated clips.
+
+### Category 10 — Learning Scenes
+
+100 items.
+
+Examples:
+
+- Forest Library.
+- Ocean Classroom.
+- Galaxy Observatory.
+- Cyber Laboratory.
+- Royal Study.
+- Magical Academy.
+- Cloud Library.
+- Crystal Classroom.
+- Adventure Camp.
+- Ancient Temple.
+
+These scenes can be used in supported learning and profile areas.
+
+### Category 11 — Auras & Trails
+
+100 items.
+
+Examples:
+
+- Golden Aura.
+- Star Trail.
+- Fire Trail.
+- Crystal Aura.
+- Leaf Trail.
+- Ocean Trail.
+- Galaxy Aura.
+- Lightning Trail.
+- Aurora Aura.
+- Mythic Energy.
+
+Support real particle motion.
+
+### Category 12 — UI Sound Packs
+
+100 items.
+
+Examples:
+
+- Soft Fantasy.
+- Magical Academy.
+- Forest Nature.
+- Ocean Ambience.
+- Cyber Digital.
+- Royal Orchestra.
+- Crystal Bell.
+- Galaxy Dream.
+- Cute Mascot.
+- Adventure Quest.
+
+Sound packs must be optional.
+
+Provide:
+- Master volume.
+- UI sound volume.
+- Mute.
+- Sound preview.
+- Audio overlap protection.
+
+---
+
+# 7. COSMETIC DATA MODEL
+
+Every cosmetic item must contain:
+
+- item_id
+- name_th
+- name_en
+- category
+- description_th
+- description_en
+- theme
+- rarity
+- price_coins
+- unlock_level
+- asset references
+- preview asset
+- animation references
+- animation type
+- animation duration
+- acquisition method
+- ownership state
+- equipped state
+- release version
+- availability state
+
+Use stable IDs.
+
+Never identify items by display names.
+
+## 7.1 Rarity and Pricing
+
+| Rarity | Price |
+|---|---:|
+| Common | 80–120 Coins |
+| Uncommon | 160–200 Coins |
+| Rare | 320–360 Coins |
+| Epic | 650–690 Coins |
+| Legendary | 1,200–1,240 Coins |
+
+Rarity must influence:
+
+- Visual complexity.
+- Animation quality.
+- Item presentation.
+- Shop styling.
+- Collection badges.
+
+Rarity must not influence learning performance.
+
+## 7.2 Catalog Quality
+
+The 1,200 entries must not be fake duplicates.
+
+Avoid generating 100 names by merely combining the same words.
+
+Each item needs a distinct design concept.
+
+Create an asset production specification for every item.
+
+If the project does not yet contain actual art assets:
+
+- Do not pretend the assets exist.
+- Create a structured asset manifest.
+- Use clearly identified development placeholders only.
+- Keep the application functional.
+- Provide a production checklist for missing assets.
+
+---
+
+# 8. COSMETIC SHOP
+
+Build a complete Shop screen.
+
+Required sections:
+
+1. Featured.
+2. All Items.
+3. Mascot Outfits.
+4. Hats & Accessories.
+5. Flashcard Themes.
+6. Profile Frames.
+7. Correct Effects.
+8. Wrong Effects.
+9. Profile Backgrounds.
+10. Companions.
+11. Emotes.
+12. Learning Scenes.
+13. Auras & Trails.
+14. Sound Packs.
+
+Required functions:
+
+- Search.
+- Category filter.
+- Rarity filter.
+- Price sorting.
+- Newest sorting.
+- Owned filter.
+- Locked filter.
+- Preview.
+- Purchase confirmation.
+- Insufficient Coins handling.
+- Ownership state.
+- Equip.
+- Unequip.
+- Restore purchased items from local backup.
+
+Display:
+
+- Current Coins.
+- Item price.
+- Rarity.
+- Level requirement.
+- Ownership status.
+- Preview.
+- Animation preview.
+- Purchase button.
+
+Prevent duplicate purchases.
+
+Use transaction-safe purchasing logic.
+
+A purchase must never deduct Coins without granting ownership.
+
+---
+
+# 9. MASCOT CUSTOMIZATION
+
+Create a dedicated Mascot Customization screen.
+
+Allow users to equip:
+
+- Outfit.
+- Headwear.
+- Accessories.
+- Companion.
+- Aura.
+- Trail.
+- Pose.
+
+The system must support compatible equipment slots.
+
+Define slot compatibility.
+
+For example:
+
+- One outfit slot.
+- One headwear slot.
+- Multiple compatible accessory slots.
+- One companion slot.
+- One aura slot.
+- One trail slot.
+
+Do not allow incompatible equipment to overlap incorrectly.
+
+Provide:
+
+- Live preview.
+- Rotate or pose preview if supported.
+- Reset to default.
+- Randomize owned cosmetics.
+- Save configuration.
+- Animation preview.
+
+All equipped items must be reflected in supported Mascot presentations across the app.
+
+---
+
+# 10. REAL ANIMATION & MOTION SYSTEM
+
+This requirement is extremely important.
+
+Do not implement motion as fake static images.
+
+Do not simply add scale or opacity changes to every object and call it a complete animation system.
+
+Implement reusable animation components.
+
+## 10.1 Animation Types
+
+Support:
+
+- Frame Animation.
+- Sprite Sheet Animation.
+- Lottie where appropriate.
+- Native Android animations.
+- Compose animations if the project uses Jetpack Compose.
+- Parallax.
+- Particle effects.
+- Animated gradients.
+- Loop animations.
+- One-shot animations.
+- Character state animations.
+
+Choose the implementation based on the existing application architecture.
+
+Do not introduce unnecessary heavy dependencies.
+
+## 10.2 Mascot Animation States
+
+Define a state machine:
+
+- IDLE
+- BLINK
+- THINKING
+- READING
+- WALKING
+- HAPPY
+- SAD
+- CORRECT
+- WRONG
+- LEVEL_UP
+- CELEBRATE
+- SLEEP
+- CUSTOM_POSE
+
+Animation transitions must be predictable.
+
+Avoid playing multiple conflicting animations simultaneously.
+
+## 10.3 Animation Performance
+
+Target low-end Android devices.
+
+Requirements:
+
+- Reuse animation resources.
+- Use sprite atlases where appropriate.
+- Use object pooling.
+- Limit particle counts.
+- Avoid unnecessary real-time blur.
+- Avoid heavy real-time 3D rendering.
+- Stop off-screen animations when safe.
+- Respect Android lifecycle.
+- Avoid memory leaks.
+- Avoid loading all 1,200 assets simultaneously.
+
+Provide:
+
+- Reduce Motion.
+- Low Effects.
+- Normal Effects.
+- Sound Off.
+
+If an actual animation asset does not exist, do not present a fake preview as the final animation.
+
+---
+
+# 11. DYNAMIC DAILY MISSION GENERATOR
+
+Create a system that generates creative Daily Missions.
+
+Do not use the same fixed mission pattern every day.
+
+The system should consider:
+
+- Learning history.
+- Recent incorrect answers.
+- SRS due words.
+- Wordbook selection.
+- CEFR level.
+- Available vocabulary.
+- Learning mode usage.
+- User learning frequency.
+- Recent mission history.
+- Mission difficulty.
+- User progress.
+
+## 11.1 Mission Categories
+
+Create a diverse mission pool:
+
+- Vocabulary Discovery.
+- Memory.
+- Recall.
+- Listening.
+- Pronunciation.
+- Context Learning.
+- Sentence Understanding.
+- Word Families.
+- Synonyms.
+- Antonyms.
+- CEFR Progress.
+- SRS Recovery.
+- Quiz Accuracy.
+- Mixed Learning.
+- Focus Sessions.
+- Comeback Missions.
+- Special Challenges.
+
+## 11.2 Mission Examples
+
+Create at least 50 mission templates as an initial implementation target.
+
+Examples:
+
+**Word Detective**
+Find 5 words belonging to a selected Part of Speech.
+
+**Memory Garden**
+Recall 8 words from a selected Wordbook.
+
+**Accent Switch**
+Practice listening to 6 words using UK and US pronunciation.
+
+**Sentence Scout**
+Understand the target vocabulary in 5 example sentences.
+
+**Mistake Hunter**
+Correctly recall 5 previously incorrect words.
+
+**Combo Climber**
+Answer 6 questions correctly in a row.
+
+**Study Mix**
+Complete learning activities in 3 different learning modes.
+
+**Focus Bloom**
+Complete 8 minutes of meaningful learning activity.
+
+**Word Family Quest**
+Learn 5 related words from the same word family.
+
+**Comeback Quest**
+Review vocabulary after a break of at least 2 days.
+
+## 11.3 Dynamic Mission Rules
+
+The generator must:
+
+1. Avoid repeating the exact same daily mission set on consecutive days.
+2. Avoid missions that the user cannot complete.
+3. Avoid missions requiring unavailable vocabulary.
+4. Use actual user learning data.
+5. Adjust difficulty based on the user's progress.
+6. Include a mixture of easy, medium, and hard missions.
+7. Offer different activities rather than only Quiz tasks.
+8. Avoid requiring excessive study time.
+9. Support reroll rules if implemented.
+10. Prevent reward duplication.
+
+Daily reset timezone:
+
+Asia/Bangkok.
+
+Use a reliable date boundary strategy.
+
+Do not trust arbitrary client clock changes to claim new daily rewards.
+
+## 11.4 Mission Rewards
+
+Suggested ranges:
+
+| Difficulty | Coins | XP |
+|---|---:|---:|
+| Easy | 10–15 | 10–20 |
+| Medium | 20–25 | 20–30 |
+| Hard | 30–40 | 35–50 |
+| Special | Configurable | Configurable |
+
+Mission completion must be verified against actual learning events.
+
+---
+
+# 12. ANTI-FARMING & ANTI-CHEAT SYSTEM
+
+Implement multiple layers of protection.
+
+## 12.1 Duplicate Reward Prevention
+
+Every reward event must have a unique event ID.
+
+Use an idempotent reward transaction.
+
+The same event must never grant Coins or XP twice.
+
+## 12.2 Activity Validation
+
+Validate:
+
+- Activity type.
+- Activity completion.
+- Word ID.
+- Question ID.
+- Session ID.
+- Duration.
+- Answer correctness.
+- Previous reward history.
+- Daily reward limits.
+
+## 12.3 Diminishing Returns
+
+Suggested initial model for repeated activities:
+
+| Repetition Tier | Reward |
+|---|---:|
+| First eligible completion | 100% |
+| Second | 50% |
+| Third | 20% |
+| Further repetitions | 0% |
+
+Apply only where appropriate.
+
+Do not unfairly penalize legitimate learning.
+
+A user who needs to review a difficult word repeatedly should still be able to learn it, even if it no longer grants repeated Coins.
+
+## 12.4 Suspicious Activity
+
+Detect:
+
+- Repeated identical answers.
+- Extremely short completion times.
+- Repeated zero-duration sessions.
+- Repeated attempts on identical content.
+- Duplicate mission completion.
+- Unusual reward event frequency.
+- Clock manipulation.
+- Repeated import or restore abuse.
+
+Do not permanently ban users based only on heuristic suspicion.
+
+Use safe reward suppression or reconciliation.
+
+## 12.5 Reward Ledger
+
+Implement an append-only reward ledger.
+
+Each record should contain:
+
+- event_id
+- event_type
+- activity_type
+- source_id
+- XP_delta
+- coin_delta
+- timestamp
+- validation_status
+- reason
+- sync_status
+
+The ledger is the source of truth for reward auditing.
+
+Do not directly modify the user's Coin balance from unrelated UI components.
+
+Balances should be derived or transactionally updated from validated reward events.
+
+---
+
+# 13. OFFLINE-FIRST DATA ARCHITECTURE
+
+VOCABLOOM must work without mandatory sign-in.
+
+Local data is the primary user experience.
+
+Persist:
+
+- Coins.
+- XP.
+- Level.
+- Player title.
+- Owned cosmetics.
+- Equipped cosmetics.
+- Mascot configuration.
+- Mission progress.
+- Mission history.
+- Achievement progress.
+- Reward ledger.
+- Shop purchase history.
+- Daily reward state.
+- Animation and sound preferences.
+
+Use the existing local database architecture.
+
+Do not introduce a new database library unless necessary.
+
+## 13.1 Supabase
+
+Inspect the existing Supabase setup.
+
+If cloud synchronization is already supported, extend it carefully.
+
+Requirements:
+
+- Never include Supabase service role keys in the APK.
+- Never include database passwords in the Android client.
+- Use only the existing safe client configuration.
+- Use RLS where applicable.
+- Use server-side validation for cloud reward reconciliation.
+- Avoid requiring account registration.
+
+Do not make the system dependent on Supabase availability.
+
+## 13.2 Synchronization
+
+Use idempotent synchronization.
+
+Handle:
+
+- Offline rewards.
+- Reconnection.
+- Duplicate events.
+- Conflicting records.
+- Backup restoration.
+- Device time changes.
+
+Do not silently overwrite user progress.
+
+If anonymous users cannot be securely authenticated to a trusted server, document the limits of client-side anti-cheat rather than claiming perfect protection.
+
+## 13.3 Backup and Restore
+
+Extend the existing manual JSON backup/import system.
+
+Include:
+
+- Player progression.
+- Coins.
+- XP.
+- Level.
+- Inventory.
+- Equipment.
+- Missions.
+- Achievements.
+- Reward ledger.
+- Preferences.
+
+Use:
+
+- Schema versioning.
+- Validation.
+- Checksum.
+- Safe migration.
+- Import preview.
+- Confirmation before replacing local data.
+
+Never silently discard existing progress.
+
+---
+
+# 14. ACHIEVEMENTS & SPECIAL CHALLENGES
+
+Implement a long-term achievement system.
+
+Suggested categories:
+
+- Learning Consistency.
+- Vocabulary Mastery.
+- Quiz Performance.
+- Pronunciation Practice.
+- SRS Mastery.
+- Wordbook Completion.
+- CEFR Progress.
+- Mission Completion.
+- Collection Completion.
+- Level Milestones.
+- Comeback Achievements.
+
+Each Achievement must include:
+
+- Stable ID.
+- Thai name.
+- English name.
+- Description.
+- Icon reference.
+- Unlock conditions.
+- Progress.
+- Reward.
+- Rarity.
+- Completion date.
+
+Examples:
+
+- First Bloom: Complete your first learning session.
+- Word Collector: Learn 100 unique words.
+- Memory Keeper: Complete 100 SRS reviews.
+- Perfect Focus: Achieve a qualifying Quiz score.
+- Explorer: Study from 5 Wordbooks.
+- Language Adventurer: Reach Level 25.
+- Word Sovereign: Reach Level 100.
+- Collector: Own 50 cosmetics.
+- Fashion Master: Equip a complete cosmetic combination.
+
+Do not grant achievements based on fabricated statistics.
+
+---
+
+# 15. UI/UX DESIGN SYSTEM
+
+Design direction:
+
+Dark Claymorphism + Soft 3D Game UI.
+
+Support:
+
+- Light Theme.
+- Dark Theme.
+- System Theme.
+
+## 15.1 Light Theme
+
+Suggested palette:
+
+- Background: #F5F3EE
+- Surface: #FFFFFF
+- Secondary Surface: #F0ECE5
+- Elevated Surface: #FFFDF9
+- Primary: #F47B4A
+- Pressed: #D96337
+- Secondary: #8D75E8
+- Success: #36B995
+- Warning: #EAB64D
+- Text: #263044
+- Muted: #758095
+- Border: #E6E1D8
+
+## 15.2 Dark Theme
+
+Suggested palette:
+
+- Background: #0B1020
+- Surface: #151E30
+- Secondary Surface: #1B2940
+- Elevated Surface: #24334A
+- Primary: #FF7847
+- Pressed: #E76638
+- Secondary: #A58AFF
+- Success: #45CDAA
+- Warning: #F4C45C
+- Text: #F5F4F0
+- Muted: #A1AEC3
+- Border: #304058
+
+Use design tokens.
+
+Do not hardcode theme colors independently in every screen.
+
+Claymorphism should be selective.
+
+Avoid excessive shadows, gradients, and blur.
+
+Maintain readable contrast.
+
+---
+
+# 16. REQUIRED SCREENS
+
+Implement and connect these screens.
+
+## 16.1 Home
+
+Display:
+
+- Mascot.
+- Player title.
+- Level.
+- XP progress.
+- Coins.
+- Daily streak.
+- Learning progress.
+- Continue Learning.
+- Daily Missions.
+- Learning Modes.
+- Recent Achievements.
+- Recent Rewards.
+
+All values must come from actual stored data.
+
+## 16.2 Player Profile
+
+Display:
+
+- Mascot preview.
+- Current rank.
+- Level.
+- XP.
+- Coins.
+- Player title.
+- Learning statistics.
+- Achievement showcase.
+- Equipped cosmetics.
+- Collection progress.
+
+## 16.3 Level Progression
+
+Display:
+
+- Level 1–100 progression.
+- Current Level.
+- XP needed.
+- Seven rank milestones.
+- Future unlock rewards.
+- Level history.
+- Rank badges.
+
+## 16.4 Cosmetic Shop
+
+Implement all category filters, previews, purchase flow, and ownership state.
+
+## 16.5 Inventory
+
+Display all owned cosmetics.
+
+Allow equipping and unequipping.
+
+## 16.6 Mascot Customization
+
+Display the live Mascot with all currently equipped items.
+
+## 16.7 Daily Missions
+
+Display:
+
+- Active missions.
+- Mission objectives.
+- Progress.
+- Rewards.
+- Completion state.
+- Daily refresh time.
+- Mission history.
+
+## 16.8 Achievements
+
+Display:
+
+- Locked achievements.
+- Unlocked achievements.
+- Progress.
+- Rewards.
+- Rarity.
+
+## 16.9 Reward History
+
+Display all Coin and XP transactions.
+
+Include filters by:
+
+- Coins.
+- XP.
+- Missions.
+- Level rewards.
+- Achievements.
+- Purchases.
+
+## 16.10 Settings
+
+Add:
+
+- Reduce Motion.
+- Low Effects.
+- Sound settings.
+- Animation quality.
+- Daily mission notification preferences.
+
+Preserve existing settings.
+
+---
+
+# 17. DATA MODEL & DATABASE DESIGN
+
+Design a normalized, maintainable data model.
+
+Potential entities:
+
+- player_profile
+- player_wallet
+- player_progress
+- level_definitions
+- player_titles
+- cosmetic_items
+- player_inventory
+- equipped_cosmetics
+- cosmetic_categories
+- shop_catalog
+- shop_transactions
+- reward_events
+- reward_ledger
+- daily_missions
+- mission_templates
+- player_missions
+- mission_history
+- achievements
+- achievement_progress
+- player_achievements
+- mascot_configuration
+- player_preferences
+
+These are logical entities, not mandatory table names.
+
+First inspect the existing schema.
+
+Reuse existing tables when appropriate.
+
+Avoid duplicate sources of truth.
+
+Define:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Transaction boundaries.
+- Schema versioning.
+- Migration strategy.
+
+Use stable IDs for catalog entries.
+
+Do not use display names as primary keys.
+
+---
+
+# 18. RECOMMENDED SERVICE ARCHITECTURE
+
+Separate business logic from UI.
+
+Create reusable services or equivalent existing architectural layers:
+
+- EconomyService
+- RewardEngine
+- RewardValidationService
+- LevelProgressionService
+- CoinWalletService
+- CosmeticCatalogRepository
+- InventoryService
+- ShopService
+- MascotCustomizationService
+- AnimationController
+- DailyMissionGenerator
+- MissionProgressService
+- AchievementService
+- RewardLedgerRepository
+- ProgressSyncService
+- BackupMigrationService
+
+Do not create unnecessary abstractions.
+
+Follow the project's existing architecture and naming conventions.
+
+All reward decisions must be centralized.
+
+UI components must not directly manipulate XP or Coins.
+
+---
+
+# 19. TESTING REQUIREMENTS
+
+Write automated tests.
+
+## 19.1 Level Tests
+
+Test:
+
+- Level 1 initialization.
+- XP progression.
+- Level-up calculation.
+- Multi-level XP overflow.
+- Level 100.
+- Rank transitions.
+- Level reward duplication prevention.
+
+## 19.2 Economy Tests
+
+Test:
+
+- Valid Coin rewards.
+- Valid XP rewards.
+- Daily Coin cap.
+- Duplicate events.
+- Duplicate purchases.
+- Insufficient Coins.
+- Transaction rollback.
+- Negative balances.
+- Invalid rewards.
+- Reward ledger consistency.
+
+## 19.3 Mission Tests
+
+Test:
+
+- Mission generation.
+- Randomness.
+- Mission eligibility.
+- Duplicate mission prevention.
+- Mission completion.
+- Daily reset.
+- Reward claiming.
+- Offline progress.
+
+## 19.4 Cosmetic Tests
+
+Test:
+
+- Catalog loading.
+- Ownership.
+- Purchases.
+- Equipping.
+- Unequipping.
+- Slot compatibility.
+- Level unlock conditions.
+- Duplicate purchases.
+- Preview states.
+
+## 19.5 Offline Tests
+
+Test:
+
+- Offline rewards.
+- Offline purchases.
+- App restart.
+- Backup.
+- Restore.
+- Sync after reconnecting.
+- Duplicate sync events.
+
+## 19.6 UI Tests
+
+Test all new screens in:
+
+- Light Theme.
+- Dark Theme.
+- System Theme.
+
+Test small screen sizes.
+
+Test low-end device performance.
+
+Check memory leaks and lifecycle behavior.
+
+---
+
+# 20. ACCEPTANCE CRITERIA
+
+The implementation is complete only when all conditions below are met.
+
+[ ] Existing learning features still work.
+
+[ ] Coins are earned from actual learning activities.
+
+[ ] XP is earned from validated learning events.
+
+[ ] Level 1–100 progression works correctly.
+
+[ ] Seven player ranks work correctly.
+
+[ ] Level rewards are granted exactly once.
+
+[ ] Cosmetic catalog supports 12 categories and 1,200 stable entries.
+
+[ ] Cosmetic ownership is persistent.
+
+[ ] Purchases are transaction-safe.
+
+[ ] Equipped cosmetics appear in the Mascot.
+
+[ ] Cosmetic previews work.
+
+[ ] Actual animations play when animation assets exist.
+
+[ ] Missing assets are clearly identified.
+
+[ ] Daily missions are dynamically generated.
+
+[ ] Daily mission objectives use real learning data.
+
+[ ] Mission rewards cannot be claimed repeatedly.
+
+[ ] Achievement progress works.
+
+[ ] Reward ledger works.
+
+[ ] Anti-farming protection works.
+
+[ ] Offline functionality works.
+
+[ ] Backup/import includes all new progress.
+
+[ ] Light/Dark/System themes work.
+
+[ ] Reduce Motion works.
+
+[ ] Low-end Android performance is acceptable.
+
+[ ] Automated tests pass.
+
+[ ] No fake data is used in production.
+
+[ ] No Supabase service role key or database password is included in the APK.
+
+---
+
+# 21. IMPLEMENTATION WORKFLOW
+
+Do not attempt to modify everything blindly in one step.
+
+Use these phases.
+
+## Phase 1 — Audit & Architecture
+
+- Inspect project.
+- Produce audit report.
+- Identify reusable systems.
+- Design architecture.
+- Identify migration requirements.
+- Define implementation plan.
+
+## Phase 2 — Data & Core Economy
+
+- Implement data models.
+- Implement reward ledger.
+- Implement Coin wallet.
+- Implement XP.
+- Implement Level progression.
+- Implement reward validation.
+- Write unit tests.
+
+## Phase 3 — Cosmetics & Inventory
+
+- Implement catalog.
+- Implement ownership.
+- Implement purchase transactions.
+- Implement inventory.
+- Implement equipment slots.
+- Implement customization state.
+
+## Phase 4 — Shop UI
+
+- Implement Shop.
+- Implement search and filters.
+- Implement previews.
+- Implement purchasing.
+- Implement collection progress.
+
+## Phase 5 — Animation System
+
+- Audit available assets.
+- Implement Mascot state machine.
+- Implement reusable animation components.
+- Implement particle effects.
+- Implement motion preferences.
+- Optimize for low-end devices.
+
+## Phase 6 — Daily Missions
+
+- Implement mission templates.
+- Implement dynamic generator.
+- Implement mission progress.
+- Implement reward validation.
+- Implement daily reset.
+- Test randomness and fairness.
+
+## Phase 7 — Achievements & Challenges
+
+- Implement achievement definitions.
+- Implement progress tracking.
+- Implement unlock rewards.
+- Implement special challenges.
+
+## Phase 8 — UI Integration
+
+- Update Home.
+- Update Profile.
+- Implement Level screen.
+- Implement Shop.
+- Implement Inventory.
+- Implement Mascot Customization.
+- Implement Missions.
+- Implement Achievements.
+- Implement Reward History.
+
+## Phase 9 — Offline & Backup
+
+- Integrate local persistence.
+- Extend JSON backup.
+- Implement safe migration.
+- Implement sync reconciliation.
+- Test offline operation.
+
+## Phase 10 — QA & Release Preparation
+
+- Run all existing tests.
+- Run new automated tests.
+- Build debug APK.
+- Inspect logs.
+- Check performance.
+- Check both themes.
+- Capture screenshots.
+- Produce final report.
+
+---
+
+# 22. REQUIRED DELIVERABLES
+
+At the end of implementation, provide:
+
+1. Project audit report.
+2. Updated architecture diagram.
+3. Database schema documentation.
+4. Database migration scripts, if needed.
+5. Reward configuration.
+6. Level progression configuration.
+7. Cosmetic catalog JSON.
+8. Cosmetic asset manifest.
+9. Daily mission template catalog.
+10. Anti-farming specification.
+11. Animation implementation documentation.
+12. Modified file list.
+13. New file list.
+14. Test results.
+15. Build results.
+16. Screenshots of implemented screens.
+17. Known limitations.
+18. Missing asset checklist.
+19. Release notes for VOCABLOOM 2.2.0.
+
+Do not claim that a feature is complete if it is only a UI mockup.
+
+Clearly distinguish:
+
+- Fully implemented.
+- Partially implemented.
+- Placeholder.
+- Requires art assets.
+- Requires server configuration.
+- Requires manual testing.
+
+---
+
+# 23. FINAL DEVELOPMENT PRINCIPLE
+
+VOCABLOOM is an English learning application first and a game second.
+
+Gamification must encourage meaningful learning.
+
+The player should feel that their Mascot grows as their knowledge grows.
+
+Coins should make collecting enjoyable.
+
+XP should represent learning effort.
+
+Levels should represent long-term progress.
+
+Cosmetics should make the experience personal.
+
+Missions should encourage exploration.
+
+Achievements should celebrate real accomplishments.
+
+Animations should feel polished, responsive, and alive.
+
+Never sacrifice learning quality, accessibility, data integrity, or application performance for unnecessary game effects.
+
+**Start with Phase 1: Audit the existing VOCABLOOM project. Do not modify source code until the audit and implementation plan are complete. Then proceed phase by phase, preserving all existing functionality.**

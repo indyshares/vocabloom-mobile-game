@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">VOCABLOOM</string>
+    <string name="welcome_title">Ready to Play &amp; Learn?</string>
+    <string name="welcome_subtitle">Master English words offline with bite-sized flashcards, pronunciation practice, and spaced repetition. No account needed!</string>
+    <string name="cta_start_playing">Start Playing</string>
+    <string name="cta_pick">PICK</string>
+    <string name="cta_play">PLAY</string>
+    <string name="nav_menu">Menu</string>
+    <string name="nav_collection">Library</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_updates">Updates</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_mascot">Friendly chicken study mascot</string>
+    <string name="cd_empty_state">Empty treasure chest illustration</string>
+    <string name="cd_trophy">Celebration star trophy</string>
+</resources>

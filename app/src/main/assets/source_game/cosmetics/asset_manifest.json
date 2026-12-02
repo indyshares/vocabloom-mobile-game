@@ -1,0 +1,2018 @@
+{
+  "schema_version": 2,
+  "total_mascot_equipment": 201,
+  "production_ready_count": 30,
+  "generation_pending_count": 171,
+  "entries": [
+    {
+      "item_id": "cos_outfit_001",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_adv_001.png",
+      "external_preview_path": "cosmetics/previews/outfit_adv_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "587bae677446a1d7220ac139c925f0c441a1804de93585fdb91d6872aec6c856",
+      "size_bytes": 202922
+    },
+    {
+      "item_id": "cos_outfit_002",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_003",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_004",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_005",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_006",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_007",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_008",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_009",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_010",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_011",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_012",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_013",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_fan_003.png",
+      "external_preview_path": "cosmetics/previews/outfit_fan_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "5baa33dfeba26037bd76fa822e52fbc36268c901bde028886e441fcb204da9bc",
+      "size_bytes": 256351
+    },
+    {
+      "item_id": "cos_outfit_014",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_015",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_016",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_017",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_018",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_019",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_020",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_021",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_022",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_023",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_roy_003.png",
+      "external_preview_path": "cosmetics/previews/outfit_roy_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "21409856bd0f0421429f377c57b6012e91604b64921788f1dcce800f5aa97723",
+      "size_bytes": 204565
+    },
+    {
+      "item_id": "cos_outfit_024",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_025",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_026",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_027",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_028",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_029",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_030",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_031",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_nat_001.png",
+      "external_preview_path": "cosmetics/previews/outfit_nat_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "6b603d829fab49ded04f532ad9635059b9df991b8ec69ec6fc8c14b26b98e0cc",
+      "size_bytes": 160071
+    },
+    {
+      "item_id": "cos_outfit_032",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_033",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_034",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_035",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_036",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_037",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_038",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_039",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_040",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_041",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_spc_001.png",
+      "external_preview_path": "cosmetics/previews/outfit_spc_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "192587b56724612ec72b9a5ce01ed1ef920b38a02bed34f5de55fac58981fca1",
+      "size_bytes": 188850
+    },
+    {
+      "item_id": "cos_outfit_042",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_043",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_044",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_045",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_046",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_047",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_048",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_049",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_050",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_051",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_052",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_053",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_054",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_055",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_056",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_057",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_058",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_059",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_060",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_061",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_062",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_aca_002.png",
+      "external_preview_path": "cosmetics/previews/outfit_aca_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "1ed685cb42876d2936d94e33194b3e46fb6c0b24586709c67f329976e8114e12",
+      "size_bytes": 168477
+    },
+    {
+      "item_id": "cos_outfit_063",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_064",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_065",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_066",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_067",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_068",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_069",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_070",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_071",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_072",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_073",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_074",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_075",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_076",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_077",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_078",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_079",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_080",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_081",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_082",
+      "slot": "OUTFIT",
+      "external_image_path": "cosmetics/outfits/outfit_myt_002.png",
+      "external_preview_path": "cosmetics/previews/outfit_myt_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "7ce1378b31370d31e19b5b9be424cad7448444727549ccbabec5362d35c93408",
+      "size_bytes": 206772
+    },
+    {
+      "item_id": "cos_outfit_083",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_084",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_085",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_086",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_087",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_088",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_089",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_090",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_091",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_092",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_093",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_094",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_095",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_096",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_097",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_098",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_099",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "cos_outfit_100",
+      "slot": "OUTFIT",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_leaf",
+      "slot": "HEADWEAR",
+      "external_image_path": "cosmetics/accessories/acc_head_leaf.png",
+      "external_preview_path": "cosmetics/previews/acc_head_leaf.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "bbedd40d4525e791fa96fa97af564bfa4395d2270a08bf821fe76040723ccce4",
+      "size_bytes": 60354
+    },
+    {
+      "item_id": "acc_head_001",
+      "slot": "HEADWEAR",
+      "external_image_path": "cosmetics/accessories/acc_head_001.png",
+      "external_preview_path": "cosmetics/previews/acc_head_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "68c92ee605274c0af1902bf883daaf07d21ff61c4063a74460ba2212942f47bf",
+      "size_bytes": 86707
+    },
+    {
+      "item_id": "acc_head_002",
+      "slot": "HEADWEAR",
+      "external_image_path": "cosmetics/accessories/acc_head_002.png",
+      "external_preview_path": "cosmetics/previews/acc_head_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "6335eb9380d5fe8e6ef56c85dd5389b9cd1d03e9b17e0aa2382657086ac58a64",
+      "size_bytes": 86130
+    },
+    {
+      "item_id": "acc_head_003",
+      "slot": "HEADWEAR",
+      "external_image_path": "cosmetics/accessories/acc_head_003.png",
+      "external_preview_path": "cosmetics/previews/acc_head_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "0cf44f299a0e874f43c9b23ebdfdf005df7cdf78a60339ed16d67ec1468e2a52",
+      "size_bytes": 115764
+    },
+    {
+      "item_id": "acc_head_004",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_005",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_006",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_007",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_008",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_009",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_010",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_011",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_012",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_013",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_014",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_015",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_016",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_017",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_018",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_019",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_head_020",
+      "slot": "HEADWEAR",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_001",
+      "slot": "FACE",
+      "external_image_path": "cosmetics/accessories/acc_face_001.png",
+      "external_preview_path": "cosmetics/previews/acc_face_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "a0714d2cf3584f968fab98da82cc4c373ffad8559c596f178d3e0149384219ff",
+      "size_bytes": 61694
+    },
+    {
+      "item_id": "acc_face_002",
+      "slot": "FACE",
+      "external_image_path": "cosmetics/accessories/acc_face_002.png",
+      "external_preview_path": "cosmetics/previews/acc_face_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "918c749251e208a50c24151b5b8df0b5a971d2490a6a498f74d574531fd6c14a",
+      "size_bytes": 88609
+    },
+    {
+      "item_id": "acc_face_003",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_004",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_005",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_006",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_007",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_008",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_009",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_010",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_011",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_012",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_013",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_014",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_face_015",
+      "slot": "FACE",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_001",
+      "slot": "NECK",
+      "external_image_path": "cosmetics/accessories/acc_neck_001.png",
+      "external_preview_path": "cosmetics/previews/acc_neck_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "327ec25eb0ae690daf106195ad54c7493ef5fbd11d732f7dcfa91e40ec615a9d",
+      "size_bytes": 96157
+    },
+    {
+      "item_id": "acc_neck_002",
+      "slot": "NECK",
+      "external_image_path": "cosmetics/accessories/acc_neck_002.png",
+      "external_preview_path": "cosmetics/previews/acc_neck_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "fef1bb25476524ac97b69b480b20d693e9c1cbd313550b6d6565a45ddb8742e3",
+      "size_bytes": 74050
+    },
+    {
+      "item_id": "acc_neck_003",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_004",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_005",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_006",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_007",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_008",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_009",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_010",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_011",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_012",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_013",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_014",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_neck_015",
+      "slot": "NECK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_001",
+      "slot": "BACK",
+      "external_image_path": "cosmetics/accessories/acc_back_001.png",
+      "external_preview_path": "cosmetics/previews/acc_back_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "25b672bc8ec4e3dec4125aa17d00ec070d231a8fd6a9293d30394f0419b0b095",
+      "size_bytes": 121795
+    },
+    {
+      "item_id": "acc_back_002",
+      "slot": "BACK",
+      "external_image_path": "cosmetics/accessories/acc_back_002.png",
+      "external_preview_path": "cosmetics/previews/acc_back_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "90010d00385ab011d95f25e2c9d184a02c6f0f123a7a44af08d93a082349f0cf",
+      "size_bytes": 98223
+    },
+    {
+      "item_id": "acc_back_003",
+      "slot": "BACK",
+      "external_image_path": "cosmetics/accessories/acc_back_003.png",
+      "external_preview_path": "cosmetics/previews/acc_back_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "07fee090ce125e64aa29f2c2c563321f3098ffa358505edf5b9491a6e0e75da7",
+      "size_bytes": 104088
+    },
+    {
+      "item_id": "acc_back_004",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_005",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_006",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_007",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_008",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_009",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_010",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_011",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_012",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_013",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_014",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_back_015",
+      "slot": "BACK",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_001",
+      "slot": "HANDHELD",
+      "external_image_path": "cosmetics/accessories/acc_hand_001.png",
+      "external_preview_path": "cosmetics/previews/acc_hand_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "a8962c5445009c3f5e41c6067f2b896a0c2adddbe69e6d035a312d574195c46d",
+      "size_bytes": 121184
+    },
+    {
+      "item_id": "acc_hand_002",
+      "slot": "HANDHELD",
+      "external_image_path": "cosmetics/accessories/acc_hand_002.png",
+      "external_preview_path": "cosmetics/previews/acc_hand_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "352774d8cca15aa54e0e8fceb15d00c0ace327d49c62bd8794602912190eb9a9",
+      "size_bytes": 58924
+    },
+    {
+      "item_id": "acc_hand_003",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_004",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_005",
+      "slot": "HANDHELD",
+      "external_image_path": "cosmetics/accessories/acc_hand_005.png",
+      "external_preview_path": "cosmetics/previews/acc_hand_005.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "8a59d70ff6cf1ef9d02767adea53eb458c2082a59f8d0654a940f1de6c36a0e1",
+      "size_bytes": 78777
+    },
+    {
+      "item_id": "acc_hand_006",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_007",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_008",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_009",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_010",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_011",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_012",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_013",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_014",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_hand_015",
+      "slot": "HANDHELD",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_001",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "cosmetics/accessories/acc_body_001.png",
+      "external_preview_path": "cosmetics/previews/acc_body_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "34c40423d9bc8aad4f97b2ede3e8cfe739e659d1c5811b8991f02c9ac6d594b4",
+      "size_bytes": 83509
+    },
+    {
+      "item_id": "acc_body_002",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "cosmetics/accessories/acc_body_002.png",
+      "external_preview_path": "cosmetics/previews/acc_body_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "36ee6889b390ab6427cd6638775c430c1c2db18aa02d458cb18f04a0e28bca5b",
+      "size_bytes": 124722
+    },
+    {
+      "item_id": "acc_body_003",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_004",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_005",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_006",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_007",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_008",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_009",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_body_010",
+      "slot": "BODY_ACCESSORY",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_aura_001",
+      "slot": "AURA",
+      "external_image_path": "cosmetics/effects/acc_aura_001.png",
+      "external_preview_path": "cosmetics/previews/acc_aura_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "c0d798067270cbe840872ece4576406809aab8cc41dec0c9d723a843190ce422",
+      "size_bytes": 89662
+    },
+    {
+      "item_id": "acc_aura_002",
+      "slot": "AURA",
+      "external_image_path": "cosmetics/effects/acc_aura_002.png",
+      "external_preview_path": "cosmetics/previews/acc_aura_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "b3d6a867a9425f54920c16c7aae6c2cb41f0dc5efc02f6ea1339b6176a0f955e",
+      "size_bytes": 75258
+    },
+    {
+      "item_id": "acc_aura_003",
+      "slot": "AURA",
+      "external_image_path": "cosmetics/effects/acc_aura_003.png",
+      "external_preview_path": "cosmetics/previews/acc_aura_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "80e989b9c7a09960c9b413e05af77a43b705a92586322a172754543a9411aa22",
+      "size_bytes": 63418
+    },
+    {
+      "item_id": "acc_aura_004",
+      "slot": "AURA",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_trail_001",
+      "slot": "TRAIL",
+      "external_image_path": "cosmetics/effects/acc_trail_001.png",
+      "external_preview_path": "cosmetics/previews/acc_trail_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "fdf0f1d25af6b29312b204f4fdc18d3f27ef0f8efc675fa13024ca8570bd3195",
+      "size_bytes": 61970
+    },
+    {
+      "item_id": "acc_trail_002",
+      "slot": "TRAIL",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_trail_003",
+      "slot": "TRAIL",
+      "external_image_path": "",
+      "external_preview_path": "",
+      "bundled_vector_fallback": true,
+      "production_status": "GENERATION_PENDING",
+      "sha256": "",
+      "size_bytes": 0
+    },
+    {
+      "item_id": "acc_emote_001",
+      "slot": "EMOTE",
+      "external_image_path": "cosmetics/effects/acc_emote_001.png",
+      "external_preview_path": "cosmetics/previews/acc_emote_001.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "59153853bba7723b66a42d336a6f9e5011e0ab68cc3a2136e54b87ea8e0872fc",
+      "size_bytes": 88182
+    },
+    {
+      "item_id": "acc_emote_002",
+      "slot": "EMOTE",
+      "external_image_path": "cosmetics/effects/acc_emote_002.png",
+      "external_preview_path": "cosmetics/previews/acc_emote_002.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "0ef76bada5db4af11b16271184219b54b7f2cbfec64c2d4b759077ebeda34400",
+      "size_bytes": 82107
+    },
+    {
+      "item_id": "acc_emote_003",
+      "slot": "EMOTE",
+      "external_image_path": "cosmetics/effects/acc_emote_003.png",
+      "external_preview_path": "cosmetics/previews/acc_emote_003.png",
+      "bundled_vector_fallback": true,
+      "production_status": "PRODUCTION_READY",
+      "sha256": "a4ae42b95a9a712b1c0d135441faad95d70fa77cbb284d9cbcb1ff2408eecdd8",
+      "size_bytes": 121175
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": 2,
+  "character_id": "VOCABLOOM_MASCOT_001",
+  "slots": [
+    {
+      "slot": "OUTFIT",
+      "max_equipped": 1,
+      "default_item_id": "cos_outfit_001",
+      "z_order": 60,
+      "anchor": "body_anchor"
+    },
+    {
+      "slot": "HEADWEAR",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 130,
+      "anchor": "head_anchor"
+    },
+    {
+      "slot": "FACE",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 120,
+      "anchor": "face_anchor"
+    },
+    {
+      "slot": "NECK",
+      "max_equipped": 1,
+      "default_item_id": "acc_neck_001",
+      "z_order": 90,
+      "anchor": "neck_anchor"
+    },
+    {
+      "slot": "BACK",
+      "max_equipped": 1,
+      "default_item_id": "acc_back_001",
+      "z_order": 30,
+      "anchor": "back_anchor"
+    },
+    {
+      "slot": "HANDHELD",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 140,
+      "anchor": "right_hand_anchor"
+    },
+    {
+      "slot": "BODY_ACCESSORY",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 70,
+      "anchor": "body_anchor"
+    },
+    {
+      "slot": "AURA",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 10,
+      "anchor": "aura_anchor"
+    },
+    {
+      "slot": "TRAIL",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 20,
+      "anchor": "ground_anchor"
+    },
+    {
+      "slot": "EMOTE_POSE",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 160,
+      "anchor": "emote_anchor"
+    },
+    {
+      "slot": "EMOTE",
+      "max_equipped": 1,
+      "default_item_id": null,
+      "z_order": 160,
+      "anchor": "emote_anchor"
+    }
+  ],
+  "conflict_rules": [
+    {
+      "rule_id": "full_helmet_blocks_face_mask",
+      "when_tag": "FULL_HELMET",
+      "source_slot": "HEADWEAR",
+      "conflicts_with_slot": "FACE",
+      "conflicts_with_tags": [
+        "BULKY_MASK",
+        "VISOR"
+      ],
+      "action": "AUTO_UNEQUIP_CONFLICTING",
+      "hide_leaf_sprout": true
+    },
+    {
+      "rule_id": "cape_outfit_blocks_back_cape",
+      "when_tag": "INTEGRATED_CAPE",
+      "source_slot": "OUTFIT",
+      "conflicts_with_slot": "BACK",
+      "conflicts_with_tags": [
+        "CAPE"
+      ],
+      "action": "AUTO_UNEQUIP_CONFLICTING",
+      "hide_leaf_sprout": false
+    },
+    {
+      "rule_id": "hood_hat_hides_leaf",
+      "when_tag": "COVERS_CROWN",
+      "source_slot": "HEADWEAR",
+      "conflicts_with_slot": null,
+      "conflicts_with_tags": [],
+      "action": "OCCLUDE_LEAF",
+      "hide_leaf_sprout": true
+    },
+    {
+      "rule_id": "two_handed_prop_arm_override",
+      "when_tag": "BOTH_HANDS",
+      "source_slot": "HANDHELD",
+      "conflicts_with_slot": null,
+      "conflicts_with_tags": [],
+      "action": "ARM_MODE_DUAL_HOLD",
+      "hide_leaf_sprout": false
+    }
+  ]
+}

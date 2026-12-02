@@ -1,0 +1,353 @@
+package com.example.domain.logic
+
+import com.example.domain.model.WordEntry
+import kotlin.math.abs
+import kotlin.random.Random
+
+enum class QuizQuestionType(val label: String) {
+    MEANING_EN_TO_TH("Meaning Match"),
+    HEADWORD_FROM_MEANING("Word Recall"),
+    CONTEXT_CLOZE("Sentence Blank"),
+    PART_OF_SPEECH("Part of Speech")
+}
+
+data class QuizQuestion(
+    val id: String,
+    val wordEntry: WordEntry,
+    val type: QuizQuestionType,
+    val prompt: String,
+    val subtitleHint: String?,
+    val options: List<String>,
+    val correctOptionIndex: Int,
+    val explanation: String
+)
+
+object QuizGenerator {
+
+    private val CONFUSABLE_FAMILIES = listOf(
+        // Personal & possessive pronouns / determiners
+        setOf("i", "me", "my", "mine", "myself"),
+        setOf("you", "your", "yours", "yourself", "yourselves"),
+        setOf("he", "him", "his", "himself"),
+        setOf("she", "her", "hers", "herself"),
+        setOf("it", "its", "itself"),
+        setOf("we", "us", "our", "ours", "ourselves"),
+        setOf("they", "them", "their", "theirs", "themselves"),
+        // Cross-pronoun possessive / pronoun family (very common beginner confusion)
+        setOf("your", "you", "our", "my", "their", "his", "her", "its", "yours"),
+        // Demonstratives & Quantifiers
+        setOf("this", "that", "these", "those"),
+        setOf("some", "any", "all", "every", "each", "both", "neither", "either", "none"),
+        setOf("many", "much", "few", "little", "several", "more", "most", "less", "least"),
+        // WH Questions
+        setOf("who", "whom", "whose", "which", "what", "where", "when", "why", "how"),
+        // Prepositions
+        setOf("in", "on", "at", "by", "to", "for", "with", "from", "about", "into", "through", "under", "over", "above", "below", "between"),
+        // Common Auxiliaries / Modals
+        setOf("can", "could", "may", "might", "must", "shall", "should", "will", "would"),
+        setOf("do", "did", "does", "done", "have", "has", "had", "be", "is", "am", "are", "was", "were"),
+        // Common Adverbs of Frequency & Time
+        setOf("always", "usually", "often", "sometimes", "rarely", "seldom", "never"),
+        setOf("now", "then", "soon", "later", "already", "yet", "still", "today", "yesterday", "tomorrow"),
+        // Common Numbers / Ordinals
+        setOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"),
+        setOf("first", "second", "third", "fourth", "fifth", "last", "next"),
+        // Colors
+        setOf("red", "blue", "green", "yellow", "orange", "purple", "black", "white", "gray", "brown", "pink"),
+        // Common Core Opposites / Adjective Clusters
+        setOf("good", "bad", "great", "fine", "nice", "terrible", "wonderful"),
+        setOf("big", "small", "large", "little", "huge", "tiny", "giant"),
+        setOf("hot", "cold", "warm", "cool"),
+        setOf("easy", "hard", "difficult", "simple"),
+        setOf("high", "low", "tall", "short"),
+        setOf("fast", "slow", "quick", "rapid"),
+        setOf("old", "new", "young", "fresh"),
+        setOf("happy", "sad", "angry", "calm", "excited", "scared"),
+        setOf("right", "wrong", "true", "false", "correct"),
+        setOf("light", "dark", "bright", "dim"),
+        // Common Action Verbs
+        setOf("look", "see", "watch", "notice", "view"),
+        setOf("hear", "listen", "sound"),
+        setOf("say", "tell", "speak", "talk", "chat"),
+        setOf("go", "come", "leave", "arrive", "reach"),
+        setOf("buy", "sell", "pay", "cost", "spend"),
+        setOf("give", "take", "receive", "bring", "send"),
+        setOf("eat", "drink", "cook", "taste"),
+        setOf("run", "walk", "jump", "ride", "drive")
+    )
+
+    fun isNaturalExampleSentence(sentence: String, lemma: String): Boolean {
+        if (sentence.length < 15) return false
+        val lower = sentence.lowercase().trim()
+        val lowerLemma = lemma.lowercase().trim()
+        // Reject synthetic placeholder generation artifacts
+        if (lower.startsWith("practice using")) return false
+        if (lower.contains("clear english sentence")) return false
+        if (lower.contains("use the word")) return false
+        if (lower.contains("sentence using")) return false
+        if (lower.contains("example sentence for")) return false
+        if (lower.startsWith("the word \"") && lower.contains("means")) return false
+        // Must contain lemma as a distinct word
+        val pattern = "\\b${Regex.escape(lowerLemma)}\\b".toRegex(RegexOption.IGNORE_CASE)
+        if (!pattern.containsMatchIn(sentence)) return false
+        if (sentence.split("\\s+".toRegex()).size < 4) return false
+        return true
+    }
+
+    private fun getPrimaryMeaning(entry: WordEntry): String? {
+        return entry.meanings.firstOrNull { it.languageCode == "th" }?.definition
+            ?: entry.meanings.firstOrNull()?.definition
+    }
+
+    private fun scoreDistractorCandidate(
+        target: WordEntry,
+        candidate: WordEntry,
+        targetMeaning: String,
+        candMeaning: String
+    ): Int {
+        var score = 0
+        val targetLemmaLower = target.lemma.lowercase().trim()
+        val candLemmaLower = candidate.lemma.lowercase().trim()
+
+        // 1. Direct Confusable Family Match:
+        val inSameFamily = CONFUSABLE_FAMILIES.any { family ->
+            targetLemmaLower in family && candLemmaLower in family
+        }
+        if (inSameFamily) {
+            score += 800
+        }
+
+        // 2. Part of Speech Alignment:
+        if (candidate.partOfSpeech == target.partOfSpeech) {
+            score += 300
+        } else {
+            score -= 250 // Strongly penalize mismatching POS
+        }
+
+        // 3. Thai Translation Semantic / Syntactic Role Alignment:
+        val targetIsPossessive = targetMeaning.startsWith("ของ")
+        val candIsPossessive = candMeaning.startsWith("ของ")
+        if (targetIsPossessive && candIsPossessive) {
+            score += 450
+        } else if (targetIsPossessive != candIsPossessive) {
+            if (targetIsPossessive) score -= 350
+        }
+
+        val targetIsAdjPrefix = targetMeaning.startsWith("ที่") || targetMeaning.startsWith("น่า") || targetMeaning.startsWith("อัน")
+        val candIsAdjPrefix = candMeaning.startsWith("ที่") || candMeaning.startsWith("น่า") || candMeaning.startsWith("อัน")
+        if (targetIsAdjPrefix && candIsAdjPrefix) {
+            score += 150
+        }
+
+        val targetIsActionNoun = targetMeaning.startsWith("การ")
+        val candIsActionNoun = candMeaning.startsWith("การ")
+        if (targetIsActionNoun && candIsActionNoun) {
+            score += 150
+        }
+
+        val targetIsStateNoun = targetMeaning.startsWith("ความ")
+        val candIsStateNoun = candMeaning.startsWith("ความ")
+        if (targetIsStateNoun && candIsStateNoun) {
+            score += 150
+        }
+
+        // 4. Same CEFR Level:
+        if (!target.cefrLevel.isNullOrBlank() && target.cefrLevel.equals(candidate.cefrLevel, ignoreCase = true)) {
+            score += 100
+        }
+
+        // 5. Shared Classification Schemes / Wordbooks:
+        val targetSchemes = target.classifications.map { "${it.scheme}:${it.value}" }.toSet()
+        val candSchemes = candidate.classifications.map { "${it.scheme}:${it.value}" }.toSet()
+        val sharedCount = targetSchemes.intersect(candSchemes).size
+        score += sharedCount * 25
+
+        // 6. Length and form similarity:
+        val lenDiff = abs(targetLemmaLower.length - candLemmaLower.length)
+        if (lenDiff <= 1) score += 30
+        else if (lenDiff <= 2) score += 15
+
+        if (targetLemmaLower.firstOrNull() == candLemmaLower.firstOrNull()) {
+            score += 20
+        }
+
+        return score
+    }
+
+    private fun selectMeaningDistractors(
+        target: WordEntry,
+        primaryMeaning: String,
+        distractorPool: List<WordEntry>,
+        random: Random
+    ): List<String> {
+        val eligible = distractorPool.filter { c ->
+            c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
+        }.mapNotNull { c ->
+            val meaning = getPrimaryMeaning(c)
+            if (meaning.isNullOrBlank() || meaning == primaryMeaning) null
+            else c to meaning
+        }.distinctBy { it.second }
+
+        if (eligible.size < 3) return emptyList()
+
+        val scored = eligible.map { (cand, meaning) ->
+            val score = scoreDistractorCandidate(target, cand, primaryMeaning, meaning)
+            Triple(cand, meaning, score)
+        }.sortedByDescending { it.third }
+
+        // Take top candidates and shuffle with random for variety
+        val topCandidates = scored.take(8).map { it.second }.shuffled(random)
+        return topCandidates.take(3)
+    }
+
+    private fun selectHeadwordDistractors(
+        target: WordEntry,
+        primaryMeaning: String,
+        distractorPool: List<WordEntry>,
+        random: Random
+    ): List<String> {
+        val eligible = distractorPool.filter { c ->
+            c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
+        }.distinctBy { it.lemma.lowercase() }
+
+        if (eligible.size < 3) return emptyList()
+
+        val scored = eligible.map { cand ->
+            val candMeaning = getPrimaryMeaning(cand) ?: ""
+            val score = scoreDistractorCandidate(target, cand, primaryMeaning, candMeaning)
+            cand to score
+        }.sortedByDescending { it.second }
+
+        val topCandidates = scored.take(8).map { it.first.lemma }.shuffled(random)
+        return topCandidates.take(3)
+    }
+
+    fun generateQuestions(
+        pool: List<WordEntry>,
+        questionCount: Int = 8,
+        random: Random = Random.Default,
+        distractorPool: List<WordEntry> = pool
+    ): List<QuizQuestion> {
+        if (pool.isEmpty() || distractorPool.size < 4) return emptyList()
+        val selected = pool.shuffled(random).take(questionCount.coerceAtMost(pool.size))
+        return selected.mapIndexedNotNull { idx, target ->
+            val availableTypes = buildList {
+                if (target.meanings.any { it.languageCode == "th" }) {
+                    add(QuizQuestionType.MEANING_EN_TO_TH)
+                    add(QuizQuestionType.HEADWORD_FROM_MEANING)
+                } else if (target.meanings.isNotEmpty()) {
+                    add(QuizQuestionType.MEANING_EN_TO_TH)
+                    add(QuizQuestionType.HEADWORD_FROM_MEANING)
+                }
+                // Only allow CONTEXT_CLOZE if there is a natural, non-synthetic sentence
+                if (target.examples.any { ex -> isNaturalExampleSentence(ex.sentence, target.lemma) }) {
+                    add(QuizQuestionType.CONTEXT_CLOZE)
+                }
+                add(QuizQuestionType.PART_OF_SPEECH)
+            }
+            val type = availableTypes[idx % availableTypes.size]
+            buildQuestion(idx, target, distractorPool, type, random)
+        }
+    }
+
+    private fun buildQuestion(
+        idx: Int,
+        target: WordEntry,
+        pool: List<WordEntry>,
+        type: QuizQuestionType,
+        random: Random
+    ): QuizQuestion? {
+        val primaryMeaning = getPrimaryMeaning(target) ?: return null
+
+        return when (type) {
+            QuizQuestionType.MEANING_EN_TO_TH -> {
+                val distractors = selectMeaningDistractors(target, primaryMeaning, pool, random)
+                if (distractors.size < 3) return null
+                val options = (distractors + primaryMeaning).shuffled(random)
+                val ipa = (target.usIpa ?: target.ukIpa)?.takeIf { it.isNotBlank() }
+                val hint = if (ipa != null) "การออกเสียง: $ipa" else "เลือกความหมายภาษาไทยที่ถูกต้อง"
+                QuizQuestion(
+                    id = "q_${idx}_${target.id}",
+                    wordEntry = target,
+                    type = type,
+                    prompt = target.lemma,
+                    subtitleHint = hint,
+                    options = options,
+                    correctOptionIndex = options.indexOf(primaryMeaning),
+                    explanation = "${target.lemma} (${target.partOfSpeech.shortCode}) แปลว่า \"$primaryMeaning\""
+                )
+            }
+
+            QuizQuestionType.HEADWORD_FROM_MEANING -> {
+                val distractors = selectHeadwordDistractors(target, primaryMeaning, pool, random)
+                if (distractors.size < 3) return null
+                val options = (distractors + target.lemma).shuffled(random)
+                QuizQuestion(
+                    id = "q_${idx}_${target.id}",
+                    wordEntry = target,
+                    type = type,
+                    prompt = primaryMeaning,
+                    subtitleHint = "เลือกคำศัพท์ภาษาอังกฤษ (${target.partOfSpeech.label}) ที่มีความหมายนี้",
+                    options = options,
+                    correctOptionIndex = options.indexOf(target.lemma),
+                    explanation = "\"$primaryMeaning\" ตรงกับคำว่า ${target.lemma} (${target.partOfSpeech.label})"
+                )
+            }
+
+            QuizQuestionType.CONTEXT_CLOZE -> {
+                val example = target.examples.firstOrNull {
+                    isNaturalExampleSentence(it.sentence, target.lemma)
+                } ?: return null
+                val blanked = example.sentence.replace(
+                    Regex("\\b${Regex.escape(target.lemma)}\\b", RegexOption.IGNORE_CASE),
+                    "_____"
+                )
+                val distractors = selectHeadwordDistractors(target, primaryMeaning, pool, random)
+                if (distractors.size < 3) return null
+                val options = (distractors + target.lemma).shuffled(random)
+                val cleanTranslation = example.translation?.takeIf {
+                    it.isNotBlank() && !it.contains("ประโยคตัวอย่างใช้คำว่า", ignoreCase = true)
+                }
+                val explanationText = if (!cleanTranslation.isNullOrBlank()) {
+                    "ประโยคเต็ม: \"${example.sentence}\"\nคำแปล: \"$cleanTranslation\""
+                } else {
+                    "ประโยคเต็ม: \"${example.sentence}\"\nคำศัพท์: ${target.lemma} (${target.partOfSpeech.label}) แปลว่า \"$primaryMeaning\""
+                }
+                QuizQuestion(
+                    id = "q_${idx}_${target.id}",
+                    wordEntry = target,
+                    type = type,
+                    prompt = blanked,
+                    subtitleHint = "เลือกคำศัพท์ (${target.partOfSpeech.label}) ที่เติมลงในช่องว่างของประโยคนี้ให้ถูกต้อง",
+                    options = options,
+                    correctOptionIndex = options.indexOf(target.lemma),
+                    explanation = explanationText
+                )
+            }
+
+            QuizQuestionType.PART_OF_SPEECH -> {
+                val naturalExample = target.examples.firstOrNull {
+                    isNaturalExampleSentence(it.sentence, target.lemma)
+                }?.sentence
+                val correctPos = target.partOfSpeech.label
+                val allPos = listOf("noun", "verb", "adjective", "adverb", "preposition", "phrase")
+                val distractors = allPos.filter { it != correctPos }.shuffled(random).take(3)
+                val options = (distractors + correctPos).shuffled(random)
+                QuizQuestion(
+                    id = "q_${idx}_${target.id}",
+                    wordEntry = target,
+                    type = type,
+                    prompt = if (naturalExample != null) {
+                        "คำว่า \"${target.lemma}\" ในประโยคนี้ทำหน้าที่อะไร?\n\"$naturalExample\""
+                    } else {
+                        "คำว่า \"${target.lemma}\" ในความหมาย \"$primaryMeaning\" ทำหน้าที่อะไร?"
+                    },
+                    subtitleHint = "ระบุหน้าที่ของคำ (Part of Speech) ให้ถูกต้อง",
+                    options = options,
+                    correctOptionIndex = options.indexOf(correctPos),
+                    explanation = "คำว่า \"${target.lemma}\" ในบริบทนี้เป็น ${target.partOfSpeech.label}"
+                )
+            }
+        }
+    }
+}

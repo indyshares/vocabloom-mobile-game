@@ -1,0 +1,4237 @@
+{
+  "schema_version": 2,
+  "character_id": "VOCABLOOM_MASCOT_001",
+  "total_items": 201,
+  "production_ready_count": 30,
+  "generation_pending_count": 171,
+  "items": [
+    {
+      "item_id": "cos_outfit_001",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Trailblazer Explorer Poncho",
+      "name_th": "เสื้อคลุมนักสำรวจทางไกล",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_adv_001.png",
+      "preview_path": "cosmetics/previews/outfit_adv_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 202922,
+      "sha256": "587bae677446a1d7220ac139c925f0c441a1804de93585fdb91d6872aec6c856"
+    },
+    {
+      "item_id": "cos_outfit_002",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Safari Khaki Vest",
+      "name_th": "เสื้อกั๊กซาฟารีสีทราย",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_003",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Mountaineer Parka",
+      "name_th": "เสื้อกันหนาวนักปีนเขา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_004",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Pirate Captain Coat",
+      "name_th": "เสื้อคลุมกัปตันโจรสลัด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_005",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Desert Nomad Tunic",
+      "name_th": "เสื้อนักเดินทางทะเลทราย",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_006",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Jungle Scout Uniform",
+      "name_th": "ชุดลูกเสือผจญภัยป่าลึก",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_007",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Polar Fur Anorak",
+      "name_th": "ชุดขนสัตว์ขั้วโลกเหนือ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_008",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Deep-Sea Diver Suit",
+      "name_th": "ชุดนักประดาน้ำลึก",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_009",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Canyon Ranger Jacket",
+      "name_th": "แจ็กเก็ตผู้พิทักษ์แคนยอน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_010",
+      "slot": "OUTFIT",
+      "sub_category": "ADVENTURE_EXPLORER",
+      "name_en": "Sky-Ship Aviator Suit",
+      "name_th": "ชุดนักบินเรือเหาะฟ้า",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_011",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Apprentice Starry Robe",
+      "name_th": "เสื้อคลุมจอมเวทฝึกหัด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_012",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Forest Druid Cloak",
+      "name_th": "ผ้าคลุมดรูอิดแห่งพงไพร",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_013",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Arcane Wizard Robe",
+      "name_th": "เสื้อคลุมจอมเวทอักขระทอง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_fan_003.png",
+      "preview_path": "cosmetics/previews/outfit_fan_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 256351,
+      "sha256": "5baa33dfeba26037bd76fa822e52fbc36268c901bde028886e441fcb204da9bc"
+    },
+    {
+      "item_id": "cos_outfit_014",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Potion Alchemist Apron",
+      "name_th": "ผ้ากันเปื้อนนักปรุงยา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_015",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Moonlight Witch Cape",
+      "name_th": "ผ้าคลุมแม่มดแสงจันทร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_016",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Runic Battlemage Coat",
+      "name_th": "เสื้อคลุมนักรบเวทมนตร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_017",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Fairy Blossom Tunic",
+      "name_th": "ชุดภูตบุปผาเรืองแสง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_018",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Crystal Seer Mantle",
+      "name_th": "ผ้าคลุมผู้หยั่งรู้ผลึก",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_019",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Chrono-Mage Garb",
+      "name_th": "อาภรณ์จอมเวทกาลเวลา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_020",
+      "slot": "OUTFIT",
+      "sub_category": "FANTASY_MAGIC",
+      "name_en": "Celestial Oracle Robe",
+      "name_th": "ชุดมหาพยากรณ์แห่งดวงดาว",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_021",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Velvet Squire Tunic",
+      "name_th": "เสื้อกำมะหยี่อัศวินฝึกหัด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_022",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Courtyard Herald Tabard",
+      "name_th": "เสื้อคลุมผู้ประกาศราชสำนัก",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_023",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Royal Scholar Coat",
+      "name_th": "เสื้อคลุมราชบัณฑิตกำมะหยี่",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_roy_003.png",
+      "preview_path": "cosmetics/previews/outfit_roy_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 204565,
+      "sha256": "21409856bd0f0421429f377c57b6012e91604b64921788f1dcce800f5aa97723"
+    },
+    {
+      "item_id": "cos_outfit_024",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Noble Waltz Tailcoat",
+      "name_th": "ทักซิโด้ขุนนางเต้นรำ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_025",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Velvet Duchess Gown",
+      "name_th": "ชุดราตรีกำมะหยี่หรูหรา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_026",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Golden Paladin Surcoat",
+      "name_th": "เกราะผ้าคลุมอัศวินทองคำ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_027",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Imperial Admiral Coat",
+      "name_th": "เสื้อคลุมจอมพลจักรวรรดิ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_028",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Crown Regent Mantle",
+      "name_th": "ผ้าคลุมผู้สำเร็จราชการ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_029",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Sovereign Velvet Cape",
+      "name_th": "ผ้าคลุมราชันย์ขลิบทอง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_030",
+      "slot": "OUTFIT",
+      "sub_category": "ROYAL_NOBLE",
+      "name_en": "Diamond Monarch Regalia",
+      "name_th": "ฉลองพระองค์เพชรมงกุฎ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_031",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Sprout Gardener Overalls",
+      "name_th": "เอี๊ยมชาวสวนดอกไม้",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_nat_001.png",
+      "preview_path": "cosmetics/previews/outfit_nat_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 160071,
+      "sha256": "6b603d829fab49ded04f532ad9635059b9df991b8ec69ec6fc8c14b26b98e0cc"
+    },
+    {
+      "item_id": "cos_outfit_032",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Moss Woodland Tunic",
+      "name_th": "ชุดมอสส์แห่งป่าใหญ่",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_033",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Raindrop Leaf Cape",
+      "name_th": "ผ้าคลุมใบไม้หยาดฝน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_034",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Sunpetal Blossom Dress",
+      "name_th": "ชุดกลีบดอกทานตะวัน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_035",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Tidal Wave Kimono",
+      "name_th": "กิโมโนเกลียวคลื่นสมุทร",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_036",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Zephyr Cloud Robe",
+      "name_th": "เสื้อคลุมสายลมปุยเมฆ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_037",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Amber Autumn Sweater",
+      "name_th": "ไหมพรมใบไม้ร่วงสีอำพัน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_038",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Frost Crystal Coat",
+      "name_th": "เสื้อคลุมผลึกน้ำแข็ง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_039",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Ember Flame Haori",
+      "name_th": "ฮาโอริเปลวเพลิงอบอุ่น",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_040",
+      "slot": "OUTFIT",
+      "sub_category": "NATURE_ELEMENTAL",
+      "name_en": "Aurora Spirit Garment",
+      "name_th": "อาภรณ์แสงเหนือเรืองรอง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_041",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Cadet Flight Suit",
+      "name_th": "ชุดนักบินอวกาศฝึกหัด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_spc_001.png",
+      "preview_path": "cosmetics/previews/outfit_spc_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 188850,
+      "sha256": "192587b56724612ec72b9a5ce01ed1ef920b38a02bed34f5de55fac58981fca1"
+    },
+    {
+      "item_id": "cos_outfit_042",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Orbital EVA Spacesuit",
+      "name_th": "ชุดอวกาศเดินวงโคจร",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_043",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Starlight Pilot Jacket",
+      "name_th": "แจ็กเก็ตนักบินแสงดาว",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_044",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Nebula Explorer Suit",
+      "name_th": "ชุดสำรวจเนบิวลา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_045",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Lunar Rover Jumpsuit",
+      "name_th": "ชุดปฏิบัติการดวงจันทร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_046",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Comet Racer Armor",
+      "name_th": "เกราะนักแข่งดาวหาง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_047",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Saturn Ring Mantle",
+      "name_th": "ผ้าคลุมวงแหวนดาวเสาร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_048",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Pulsar Tech-Robe",
+      "name_th": "เสื้อคลุมพลังงานพัลซาร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_049",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Black-Hole Void Cloak",
+      "name_th": "ผ้าคลุมห้วงอวกาศมืด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_050",
+      "slot": "OUTFIT",
+      "sub_category": "SPACE_GALAXY",
+      "name_en": "Cosmic Guardian Exo-Suit",
+      "name_th": "เกราะผู้พิทักษ์จักรวาล",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_051",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Junior Lab Coat",
+      "name_th": "เสื้อกาวน์นักวิทย์น้อย",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_052",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Steampunk Brass Vest",
+      "name_th": "เสื้อกั๊กเฟืองทองเหลือง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_053",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Robotics Tinkerer Apron",
+      "name_th": "ผ้ากันเปื้อนนักประดิษฐ์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_054",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Cyber Neon Hoodie",
+      "name_th": "ฮู้ดดี้ไซเบอร์นีออน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_055",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Holo-Coder Jacket",
+      "name_th": "แจ็กเก็ตโปรแกรมเมอร์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_056",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Quantum Physicist Coat",
+      "name_th": "เสื้อคลุมนักฟิสิกส์ควอนตัม",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_057",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Bio-Botanist Suit",
+      "name_th": "ชุดนักพฤกษศาสตร์ชีวภาพ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_058",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Mecha Wing Frame",
+      "name_th": "โครงชุดกลไกปีกเหล็ก",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_059",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Nanotech Circuit Suit",
+      "name_th": "ชุดวงจรนาโนเทคโนโลยี",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_060",
+      "slot": "OUTFIT",
+      "sub_category": "SCIENCE_TECH",
+      "name_en": "Hologram Architect Robe",
+      "name_th": "เสื้อคลุมสถาปนิกโฮโลแกรม",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_061",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Prep Academy Blazer",
+      "name_th": "เบลเซอร์นักเรียนดีเด่น",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_062",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Academic Library Cardigan",
+      "name_th": "คาร์ดิแกนบรรณารักษ์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_aca_002.png",
+      "preview_path": "cosmetics/previews/outfit_aca_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 168477,
+      "sha256": "1ed685cb42876d2936d94e33194b3e46fb6c0b24586709c67f329976e8114e12"
+    },
+    {
+      "item_id": "cos_outfit_063",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Oxford Tweed Suit",
+      "name_th": "สูททวีดบัณฑิตอ็อกซ์ฟอร์ด",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_064",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Grammar Prefect Uniform",
+      "name_th": "เครื่องแบบหัวหน้าห้องภาษา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_065",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Debate Club Tailcoat",
+      "name_th": "ชุดชมรมโต้วาที",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_066",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Classics Professor Robe",
+      "name_th": "เสื้อคลุมศาสตราจารย์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_067",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Calligraphy Kimono",
+      "name_th": "กิโมโนนักคัดลายมือ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_068",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Honor Roll Sweater-Vest",
+      "name_th": "เสื้อกั๊กไหมพรมเกียรตินิยม",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_069",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Valedictorian Gown",
+      "name_th": "ชุดครุยบัณฑิตเกียรตินิยม",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_070",
+      "slot": "OUTFIT",
+      "sub_category": "ACADEMIC_SCHOLAR",
+      "name_en": "Dean's Ceremonial Robe",
+      "name_th": "ฉลองครุยคณบดีทองคำ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_071",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Songkran Floral Shirt",
+      "name_th": "เสื้อลายดอกเทศกาลสงกรานต์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_072",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Loy Krathong Thai Silk",
+      "name_th": "ชุดผ้าไหมไทยลอยกระทง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_073",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Cozy Winter Knit",
+      "name_th": "สเวตเตอร์ถักฤดูหนาว",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_074",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Cherry Blossom Yukata",
+      "name_th": "ยูกาตะซากุระบาน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_075",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Lantern Tangzhuang",
+      "name_th": "ชุดจีนเทศกาลโคมไฟ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_076",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Autumn Harvest Flannel",
+      "name_th": "เสื้อลายสก็อตเก็บเกี่ยว",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_077",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Pumpkin Trickster Cape",
+      "name_th": "ผ้าคลุมฟักทองฮาโลวีน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_078",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Snowman Pom-Pom Coat",
+      "name_th": "เสื้อโค้ทตุ๊กตาหิมะ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_079",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "New Year Sparkle Tux",
+      "name_th": "สูทประกายแสงปีใหม่",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_080",
+      "slot": "OUTFIT",
+      "sub_category": "SEASONAL_FESTIVAL",
+      "name_en": "Summer Beach Aloha",
+      "name_th": "เสื้อฮาวายรับลมร้อน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_081",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Griffin Rider Armor",
+      "name_th": "เกราะอัศวินขี่กริฟฟิน",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_082",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Phoenix Feather Mantle",
+      "name_th": "ผ้าคลุมขนนกฟีนิกซ์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/outfits/outfit_myt_002.png",
+      "preview_path": "cosmetics/previews/outfit_myt_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 206772,
+      "sha256": "7ce1378b31370d31e19b5b9be424cad7448444727549ccbabec5362d35c93408"
+    },
+    {
+      "item_id": "cos_outfit_083",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Kitsune Shrine Robe",
+      "name_th": "ชุดศาลเจ้าจิ้งจอกเก้าหาง",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_084",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Valkyrie Winged Mail",
+      "name_th": "เกราะปีกเทพธิดาวัลคีรี",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_085",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Dragonscale Tunic",
+      "name_th": "ชุดเกล็ดมังกรโบราณ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_086",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Pegasus Cloud Armor",
+      "name_th": "เกราะเพกาซัสแห่งสวรรค์",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_087",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Thunderbird Cloak",
+      "name_th": "ผ้าคลุมวิหคสายฟ้า",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_088",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Unicorn Starlight Robe",
+      "name_th": "ชุดคลุมยูนิคอร์นแสงดาว",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_089",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Leviathan Tide Scale",
+      "name_th": "เกราะเกล็ดมังกรสมุทร",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_090",
+      "slot": "OUTFIT",
+      "sub_category": "MYTHICAL_LEGENDARY",
+      "name_en": "Eternal Sun-Bird Regalia",
+      "name_th": "ฉลององค์สุริยปักษา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_091",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Pastel Painter Smock",
+      "name_th": "เสื้อคลุมจิตรกรสีพาสเทล",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_092",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Lo-Fi Musician Hoodie",
+      "name_th": "ฮู้ดดี้นักดนตรีชิลๆ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_093",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Pastry Chef Apron",
+      "name_th": "ชุดเชฟขนมอบแสนอร่อย",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_094",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Origami Paper Tunic",
+      "name_th": "ชุดพับกระดาษโอริกามิ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_095",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Clay Sculptor Overalls",
+      "name_th": "เอี๊ยมนักปั้นดินเผา",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_096",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Cozy Pajama Onesie",
+      "name_th": "ชุดนอนแสนอบอุ่น",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_097",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Retro Pixel Bomber",
+      "name_th": "แจ็กเก็ตเรโทรพิกเซล",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_098",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Tea-Ceremony Robe",
+      "name_th": "ชุดพิธีชงชาสงบใจ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_099",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Stained-Glass Cloak",
+      "name_th": "ผ้าคลุมกระจกสีวิจิตร",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "INTEGRATED_CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "cos_outfit_100",
+      "slot": "OUTFIT",
+      "sub_category": "CREATIVE_SPECIAL",
+      "name_en": "Golden Director Suit",
+      "name_th": "สูทผู้กำกับทองคำ",
+      "layer": "OUTFIT_BODY",
+      "z_order": 60,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TAILORED_GARMENT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_leaf",
+      "slot": "HEADWEAR",
+      "sub_category": "NATURE_CROWN",
+      "name_en": "Signature Sprout Leaf",
+      "name_th": "ใบไม้อ่อนประจำตัวนกฮูก",
+      "layer": "HEADWEAR",
+      "z_order": 130,
+      "attachment_anchors": [
+        "leaf_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_head_leaf.png",
+      "preview_path": "cosmetics/previews/acc_head_leaf.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "SPROUT_LEAF"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 60354,
+      "sha256": "bbedd40d4525e791fa96fa97af564bfa4395d2270a08bf821fe76040723ccce4"
+    },
+    {
+      "item_id": "acc_head_001",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Explorer Pith Helmet",
+      "name_th": "หมวกนักสำรวจคลาสสิก",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_head_001.png",
+      "preview_path": "cosmetics/previews/acc_head_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 86707,
+      "sha256": "68c92ee605274c0af1902bf883daaf07d21ff61c4063a74460ba2212942f47bf"
+    },
+    {
+      "item_id": "acc_head_002",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Pointed Star Wizard Hat",
+      "name_th": "หมวกจอมเวทดวงดาว",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_head_002.png",
+      "preview_path": "cosmetics/previews/acc_head_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT",
+        "COVERS_CROWN"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 86130,
+      "sha256": "6335eb9380d5fe8e6ef56c85dd5389b9cd1d03e9b17e0aa2382657086ac58a64"
+    },
+    {
+      "item_id": "acc_head_003",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Royal Gold Crown",
+      "name_th": "มงกุฎทองคำอัญมณี",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_head_003.png",
+      "preview_path": "cosmetics/previews/acc_head_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CROWN"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 115764,
+      "sha256": "0cf44f299a0e874f43c9b23ebdfdf005df7cdf78a60339ed16d67ec1468e2a52"
+    },
+    {
+      "item_id": "acc_head_004",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Astro Space Helmet",
+      "name_th": "หมวกนักบินอวกาศแก้วใส",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "FULL_HELMET",
+        "COVERS_CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_005",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Scholar Mortarboard",
+      "name_th": "หมวกรับปริญญาบัณฑิต",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_006",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Spring Blossom Pin",
+      "name_th": "กิ๊บดอกไม้ผลิบาน",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "LIGHT_CLIP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_007",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Artist Velvet Beret",
+      "name_th": "หมวกเบเร่ต์ศิลปิน",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_008",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Aviator Pilot Cap",
+      "name_th": "หมวกนักบินพร้อมแว่นคาด",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT",
+        "COVERS_CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_009",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Chef Tall Toque",
+      "name_th": "หมวกเชฟทรงสูง",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_010",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Forest Leaf Hood",
+      "name_th": "ฮู้ดใบไม้เขียว",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HOOD",
+        "COVERS_CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_011",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Cat-Ear Headphones",
+      "name_th": "หูฟังหูแมวสไตล์เทค",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HEADBAND"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_012",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Laurel Victory Wreath",
+      "name_th": "ช่อมะกอกแห่งชัยชนะ",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_013",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Winter Pom-Pom Beanie",
+      "name_th": "หมวกไหมพรมปอมปอม",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT",
+        "COVERS_CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_014",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Steampunk Top Hat",
+      "name_th": "หมวกทรงสูงสตีมพังก์",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_015",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Pirate Tricorne Hat",
+      "name_th": "หมวกกัปตันโจรสลัด",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_016",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Celestial Halo Ring",
+      "name_th": "วงแหวนแสงศักดิ์สิทธิ์",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HALO"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_017",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Knight Plumed Helm",
+      "name_th": "หมวกเกราะอัศวินขนนก",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "FULL_HELMET",
+        "COVERS_CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_018",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Straw Sun Hat",
+      "name_th": "หมวกฟางรับลมร้อน",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HAT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_019",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Kitsune Festival Mask-Band",
+      "name_th": "หน้ากากจิ้งจอกคาดหน้าผาก",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "HEADBAND"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_head_020",
+      "slot": "HEADWEAR",
+      "sub_category": "HEADWEAR",
+      "name_en": "Sovereign Archmage Tiara",
+      "name_th": "รัดเกล้าจอมเวทสูงสุด",
+      "layer": "HEADWEAR_LAYER",
+      "z_order": 130,
+      "attachment_anchors": [
+        "head_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CROWN"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_001",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Round Scholar Glasses",
+      "name_th": "แว่นตากลมบัณฑิต",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_face_001.png",
+      "preview_path": "cosmetics/previews/acc_face_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "GLASSES"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 61694,
+      "sha256": "a0714d2cf3584f968fab98da82cc4c373ffad8559c596f178d3e0149384219ff"
+    },
+    {
+      "item_id": "acc_face_002",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Brass Monocle",
+      "name_th": "แว่นตาข้างเดียวทองเหลือง",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_face_002.png",
+      "preview_path": "cosmetics/previews/acc_face_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "MONOCLE"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 88609,
+      "sha256": "918c749251e208a50c24151b5b8df0b5a971d2490a6a498f74d574531fd6c14a"
+    },
+    {
+      "item_id": "acc_face_003",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Cyber Neon Visor",
+      "name_th": "แว่นตาดิจิทัลไซเบอร์",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "VISOR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_004",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Star Cheek Stickers",
+      "name_th": "สติกเกอร์แก้มรูปดาว",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEEK_DECAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_005",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Heart Blush Stickers",
+      "name_th": "สติกเกอร์แก้มหัวใจ",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEEK_DECAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_006",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Masquerade Half-Mask",
+      "name_th": "หน้ากากงานเต้นรำ",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BULKY_MASK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_007",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Brass Aviator Goggles",
+      "name_th": "แว่นตานักสำรวจลม",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "VISOR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_008",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Half-Rim Reading Frames",
+      "name_th": "แว่นอ่านหนังสือครึ่งกรอบ",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "GLASSES"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_009",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Hero Leaf Bandage",
+      "name_th": "พลาสเตอร์แก้มนักผจญภัย",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEEK_DECAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_010",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Summer Star Shades",
+      "name_th": "แว่นกันแดดทรงเก๋",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "GLASSES"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_011",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Sparkle Mustache",
+      "name_th": "หนวดสุภาพบุรุษจอมปราชญ์",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "FACE_DECAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_012",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Alchemist Lens Loupe",
+      "name_th": "แว่นขยายนักเล่นแร่",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "VISOR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_013",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Frost Crystal Face-Paint",
+      "name_th": "ลวดลายผลึกน้ำแข็ง",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEEK_DECAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_014",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Holo Translator Eyepiece",
+      "name_th": "จอมองภาพนักแปลภาษา",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "VISOR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_face_015",
+      "slot": "FACE",
+      "sub_category": "FACE",
+      "name_en": "Royal Golden Mask",
+      "name_th": "หน้ากากทองคำราชสำนัก",
+      "layer": "FACE_LAYER",
+      "z_order": 120,
+      "attachment_anchors": [
+        "face_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BULKY_MASK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_001",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Starter Coral Scarf",
+      "name_th": "ผ้าพันคอสีส้มแดงคู่ใจ",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_neck_001.png",
+      "preview_path": "cosmetics/previews/acc_neck_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "SCARF"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 96157,
+      "sha256": "327ec25eb0ae690daf106195ad54c7493ef5fbd11d732f7dcfa91e40ec615a9d"
+    },
+    {
+      "item_id": "acc_neck_002",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Red Scholar Bowtie",
+      "name_th": "โบไทสีแดงบัณฑิต",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_neck_002.png",
+      "preview_path": "cosmetics/previews/acc_neck_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BOWTIE"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 74050,
+      "sha256": "fef1bb25476524ac97b69b480b20d693e9c1cbd313550b6d6565a45ddb8742e3"
+    },
+    {
+      "item_id": "acc_neck_003",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Golden Compass Pendant",
+      "name_th": "จี้เข็มทิศทองคำ",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PENDANT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_004",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Champion Gold Medallion",
+      "name_th": "เหรียญเกียรติยศทองคำ",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PENDANT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_005",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Cozy Plaid Muffler",
+      "name_th": "ผ้าพันคอไหมพรมลายสก็อต",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "SCARF"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_006",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Royal Silk Cravat",
+      "name_th": "ผ้าผูกคอไหมราชสำนัก",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TIE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_007",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Tropical Flower Lei",
+      "name_th": "พวงมาลัยดอกไม้สดใส",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "COLLAR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_008",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Jingle Gold Bell Collar",
+      "name_th": "ปลอกคอกระดิ่งทอง",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "COLLAR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_009",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Emerald Brooch Ribbon",
+      "name_th": "โบว์เข็มกลัดมรกต",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BOWTIE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_010",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Starlight Choker",
+      "name_th": "สร้อยคอแสงดารา",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PENDANT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_011",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Academy Striped Necktie",
+      "name_th": "เนกไทลายทางนักเรียน",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TIE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_012",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Alchemist Vial Necklace",
+      "name_th": "สร้อยขวดยานำโชค",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PENDANT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_013",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Winter Fluffy Collar",
+      "name_th": "ปกคอขนปุยกันหนาว",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "SCARF"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_014",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Pearl Ribbon Ruff",
+      "name_th": "ปกคอจีบประดับมุก",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "COLLAR"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_neck_015",
+      "slot": "NECK",
+      "sub_category": "NECK",
+      "name_en": "Astral Rune Torc",
+      "name_th": "สร้อยคออักขระเวท",
+      "layer": "NECK_LAYER",
+      "z_order": 90,
+      "attachment_anchors": [
+        "neck_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PENDANT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_001",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Explorer Bedroll Backpack",
+      "name_th": "เป้เดินทางผูกผ้าห่มม้วน",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_back_001.png",
+      "preview_path": "cosmetics/previews/acc_back_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BACKPACK"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 121795,
+      "sha256": "25b672bc8ec4e3dec4125aa17d00ec070d231a8fd6a9293d30394f0419b0b095"
+    },
+    {
+      "item_id": "acc_back_002",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Crystal Fairy Wings",
+      "name_th": "ปีกนางฟ้าคริสตัลใส",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_back_002.png",
+      "preview_path": "cosmetics/previews/acc_back_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WINGS"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 98223,
+      "sha256": "90010d00385ab011d95f25e2c9d184a02c6f0f123a7a44af08d93a082349f0cf"
+    },
+    {
+      "item_id": "acc_back_003",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Crimson Hero Mini Cape",
+      "name_th": "ผ้าคลุมฮีโร่สีแดง",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_back_003.png",
+      "preview_path": "cosmetics/previews/acc_back_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CAPE"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 104088,
+      "sha256": "07fee090ce125e64aa29f2c2c563321f3098ffa358505edf5b9491a6e0e75da7"
+    },
+    {
+      "item_id": "acc_back_004",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Rocket Explorer Jetpack",
+      "name_th": "เจ็ตแพ็กนักบินอวกาศ",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PACK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_005",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Leather Book Satchel",
+      "name_th": "กระเป๋าสะพายสมุดบันทึก",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BACKPACK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_006",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Angel Feather Wings",
+      "name_th": "ปีกขนนกสีขาวบริสุทธิ์",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WINGS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_007",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Monarch Butterfly Wings",
+      "name_th": "ปีกผีเสื้อลายสีส้มทอง",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WINGS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_008",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Ancient Scroll Quiver",
+      "name_th": "กระบอกคัมภีร์โบราณ",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PACK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_009",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Clockwork Brass Key",
+      "name_th": "ไขลานทองเหลือง",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "MECHANICAL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_010",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Dragon Ember Wings",
+      "name_th": "ปีกมังกรเพลิง",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WINGS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_011",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Starry Velvet Cloak",
+      "name_th": "ผ้าคลุมกำมะหยี่ประดับดาว",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_012",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Botanist Flower Basket",
+      "name_th": "ตะกร้าดอกไม้เก็บคำศัพท์",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BACKPACK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_013",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Cyber Hologram Wings",
+      "name_th": "ปีกโฮโลแกรมไซเบอร์",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WINGS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_014",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Acoustic Mini Guitar",
+      "name_th": "กีตาร์โปร่งสะพายหลัง",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PACK"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_back_015",
+      "slot": "BACK",
+      "sub_category": "BACK",
+      "name_en": "Phoenix Radiant Mantle",
+      "name_th": "ผ้าคลุมแสงฟีนิกซ์",
+      "layer": "BACK_LAYER",
+      "z_order": 30,
+      "attachment_anchors": [
+        "back_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CAPE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_001",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Open Dictionary Tome",
+      "name_th": "คัมภีร์พจนานุกรมเรืองแสง",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_hand_001.png",
+      "preview_path": "cosmetics/previews/acc_hand_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BOTH_HANDS",
+        "BOOK"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 121184,
+      "sha256": "a8962c5445009c3f5e41c6067f2b896a0c2adddbe69e6d035a312d574195c46d"
+    },
+    {
+      "item_id": "acc_hand_002",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Crystal Star Wand",
+      "name_th": "คทาผลึกดาวเวทมนตร์",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_hand_002.png",
+      "preview_path": "cosmetics/previews/acc_hand_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WAND"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 58924,
+      "sha256": "352774d8cca15aa54e0e8fceb15d00c0ace327d49c62bd8794602912190eb9a9"
+    },
+    {
+      "item_id": "acc_hand_003",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Brass Magnifying Glass",
+      "name_th": "แว่นขยายนักสืบคำศัพท์",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TOOL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_004",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Golden Feather Quill",
+      "name_th": "ปากกาขนนกทองคำ",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TOOL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_005",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Warm Brass Mini Lantern",
+      "name_th": "ตะเกียงทองเหลืองอบอุ่น",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_hand_005.png",
+      "preview_path": "cosmetics/previews/acc_hand_005.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "LANTERN"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 78777,
+      "sha256": "8a59d70ff6cf1ef9d02767adea53eb458c2082a59f8d0654a940f1de6c36a0e1"
+    },
+    {
+      "item_id": "acc_hand_006",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Vocabloom Trophy Cup",
+      "name_th": "ถ้วยรางวัลผู้พิชิต",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TROPHY"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_007",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Explorer Brass Telescope",
+      "name_th": "กล้องส่องทางไกลทองเหลือง",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TOOL"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_008",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Artist Wooden Palette",
+      "name_th": "จานสีศิลปิน",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BOTH_HANDS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_009",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Druid Oak Staff",
+      "name_th": "ไม้เท้าพฤกษา",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "STAFF"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_010",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Origami Paper Airplane",
+      "name_th": "เครื่องบินกระดาษสื่อสาร",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PROP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_011",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Glowing Potion Flask",
+      "name_th": "ขวดน้ำยาเรืองแสง",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PROP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_012",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Scroll of Wisdom",
+      "name_th": "ม้วนคัมภีร์ปัญญา",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PROP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_013",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Compass Map Folio",
+      "name_th": "แผนที่ขุมทรัพย์ภาษา",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "BOTH_HANDS"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_014",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Rainbow Pinwheel",
+      "name_th": "กังหันลมสีรุ้ง",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PROP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_hand_015",
+      "slot": "HANDHELD",
+      "sub_category": "HANDHELD",
+      "name_en": "Astral Star Globe",
+      "name_th": "ลูกแก้วจำลองดวงดาว",
+      "layer": "HANDHELD_LAYER",
+      "z_order": 140,
+      "attachment_anchors": [
+        "right_hand_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "PROP"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_001",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Explorer Leather Utility Belt",
+      "name_th": "เข็มขัดหนังนักผจญภัย",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_body_001.png",
+      "preview_path": "cosmetics/previews/acc_body_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WAIST_BELT"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 83509,
+      "sha256": "34c40423d9bc8aad4f97b2ede3e8cfe739e659d1c5811b8991f02c9ac6d594b4"
+    },
+    {
+      "item_id": "acc_body_002",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Crimson Gold Honor Sash",
+      "name_th": "สายสะพายเกียรติยศขลิบทอง",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "cosmetics/accessories/acc_body_002.png",
+      "preview_path": "cosmetics/previews/acc_body_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_SASH"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 124722,
+      "sha256": "36ee6889b390ab6427cd6638775c430c1c2db18aa02d458cb18f04a0e28bca5b"
+    },
+    {
+      "item_id": "acc_body_003",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Gold Star Lapel Pin",
+      "name_th": "เข็มกลัดดาวทองเกียรติยศ",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_BADGE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_004",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Alchemist Potion Bandolier",
+      "name_th": "สายสะพายขวดยาเล็ก",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_SASH"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_005",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Owl Crest Shoulder Pauldron",
+      "name_th": "เกราะไหล่ตรานกฮูก",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "SHOULDER"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_006",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Silk Ribbon Waistband",
+      "name_th": "ผ้าคาดเอวริบบิ้นไหม",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WAIST_BELT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_007",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Brass Pocket Watch Chain",
+      "name_th": "สายสร้อยนาฬิกาพก",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_BADGE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_008",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Botanist Flower Corsage",
+      "name_th": "เข็มกลัดดอกไม้ติดอก",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_BADGE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_009",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Scholar Merit Medal",
+      "name_th": "เหรียญตราเรียนดี",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "CHEST_BADGE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_body_010",
+      "slot": "BODY_ACCESSORY",
+      "sub_category": "BODY_ACCESSORY",
+      "name_en": "Royal Gold Waist Cord",
+      "name_th": "เชือกถักทองคาดเอว",
+      "layer": "BODY_ACCESSORY_LAYER",
+      "z_order": 70,
+      "attachment_anchors": [
+        "body_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "WAIST_BELT"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_aura_001",
+      "slot": "AURA",
+      "sub_category": "AURA",
+      "name_en": "Golden Sparkles Aura",
+      "name_th": "ออร่าประกายดาวทองคำ",
+      "layer": "AURA_LAYER",
+      "z_order": 10,
+      "attachment_anchors": [
+        "aura_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_aura_001.png",
+      "preview_path": "cosmetics/previews/acc_aura_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "AURA_RING"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 89662,
+      "sha256": "c0d798067270cbe840872ece4576406809aab8cc41dec0c9d723a843190ce422"
+    },
+    {
+      "item_id": "acc_aura_002",
+      "slot": "AURA",
+      "sub_category": "AURA",
+      "name_en": "Cherry Blossom Petals Aura",
+      "name_th": "ออร่ากลีบซากุระร่ายรำ",
+      "layer": "AURA_LAYER",
+      "z_order": 10,
+      "attachment_anchors": [
+        "aura_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_aura_002.png",
+      "preview_path": "cosmetics/previews/acc_aura_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "AURA_RING"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 75258,
+      "sha256": "b3d6a867a9425f54920c16c7aae6c2cb41f0dc5efc02f6ea1339b6176a0f955e"
+    },
+    {
+      "item_id": "acc_aura_003",
+      "slot": "AURA",
+      "sub_category": "AURA",
+      "name_en": "Arcane Rune Halo",
+      "name_th": "วงแหวนอักขระเวทมนตร์",
+      "layer": "AURA_LAYER",
+      "z_order": 10,
+      "attachment_anchors": [
+        "aura_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_aura_003.png",
+      "preview_path": "cosmetics/previews/acc_aura_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "AURA_RING"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 63418,
+      "sha256": "80e989b9c7a09960c9b413e05af77a43b705a92586322a172754543a9411aa22"
+    },
+    {
+      "item_id": "acc_aura_004",
+      "slot": "AURA",
+      "sub_category": "AURA",
+      "name_en": "Galaxy Starlight Orbit",
+      "name_th": "วงโคจรหมู่ดาวกาแล็กซี",
+      "layer": "AURA_LAYER",
+      "z_order": 10,
+      "attachment_anchors": [
+        "aura_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "AURA_RING"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_trail_001",
+      "slot": "TRAIL",
+      "sub_category": "TRAIL",
+      "name_en": "Rainbow Stardust Trail",
+      "name_th": "เส้นแสงละอองดาวสีรุ้ง",
+      "layer": "TRAIL_LAYER",
+      "z_order": 20,
+      "attachment_anchors": [
+        "ground_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_trail_001.png",
+      "preview_path": "cosmetics/previews/acc_trail_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TRAIL_RIBBON"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 61970,
+      "sha256": "fdf0f1d25af6b29312b204f4fdc18d3f27ef0f8efc675fa13024ca8570bd3195"
+    },
+    {
+      "item_id": "acc_trail_002",
+      "slot": "TRAIL",
+      "sub_category": "TRAIL",
+      "name_en": "Green Leaf Flutter Trail",
+      "name_th": "เส้นทางใบไม้ปลิวไสว",
+      "layer": "TRAIL_LAYER",
+      "z_order": 20,
+      "attachment_anchors": [
+        "ground_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TRAIL_PARTICLE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_trail_003",
+      "slot": "TRAIL",
+      "sub_category": "TRAIL",
+      "name_en": "Pixel Star Spark Trail",
+      "name_th": "เส้นแสงดาวพิกเซล",
+      "layer": "TRAIL_LAYER",
+      "z_order": 20,
+      "attachment_anchors": [
+        "ground_anchor"
+      ],
+      "sprite_path": "",
+      "preview_path": "",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "TRAIL_PARTICLE"
+      ],
+      "production_status": "GENERATION_PENDING",
+      "size_bytes": 0,
+      "sha256": ""
+    },
+    {
+      "item_id": "acc_emote_001",
+      "slot": "EMOTE",
+      "sub_category": "EMOTE",
+      "name_en": "Heart Bloom Emote",
+      "name_th": "อีโมตหัวใจเบ่งบาน",
+      "layer": "EMOTE_LAYER",
+      "z_order": 160,
+      "attachment_anchors": [
+        "emote_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_emote_001.png",
+      "preview_path": "cosmetics/previews/acc_emote_001.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "EMOTE_ICON"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 88182,
+      "sha256": "59153853bba7723b66a42d336a6f9e5011e0ab68cc3a2136e54b87ea8e0872fc"
+    },
+    {
+      "item_id": "acc_emote_002",
+      "slot": "EMOTE",
+      "sub_category": "EMOTE",
+      "name_en": "Eureka Lightbulb Emote",
+      "name_th": "อีโมตปิ๊งไอเดียสว่างวาบ",
+      "layer": "EMOTE_LAYER",
+      "z_order": 160,
+      "attachment_anchors": [
+        "emote_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_emote_002.png",
+      "preview_path": "cosmetics/previews/acc_emote_002.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "EMOTE_ICON"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 82107,
+      "sha256": "0ef76bada5db4af11b16271184219b54b7f2cbfec64c2d4b759077ebeda34400"
+    },
+    {
+      "item_id": "acc_emote_003",
+      "slot": "EMOTE",
+      "sub_category": "EMOTE",
+      "name_en": "Golden Fanfare Emote",
+      "name_th": "อีโมตถ้วยชัยชนะเฉลิมฉลอง",
+      "layer": "EMOTE_LAYER",
+      "z_order": 160,
+      "attachment_anchors": [
+        "emote_anchor"
+      ],
+      "sprite_path": "cosmetics/effects/acc_emote_003.png",
+      "preview_path": "cosmetics/previews/acc_emote_003.png",
+      "uses_base_rig_fallback": true,
+      "compatibility_tags": [
+        "EMOTE_ICON"
+      ],
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 121175,
+      "sha256": "a4ae42b95a9a712b1c0d135441faad95d70fa77cbb284d9cbcb1ff2408eecdd8"
+    }
+  ]
+}

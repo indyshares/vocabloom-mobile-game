@@ -1,0 +1,380 @@
+{
+  "schema_version": 2,
+  "character_id": "VOCABLOOM_MASCOT_001",
+  "sprite_sheets": [
+    {
+      "sheet_id": "anim_idle_4x3",
+      "path": "character/animations/anim_idle_4x3.png",
+      "cols": 4,
+      "rows": 3,
+      "frame_width": 256,
+      "frame_height": 256,
+      "total_frames": 12,
+      "fps": 6,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 813483,
+      "sha256": "2088b73c75a32441c787dbe0e7c58f6f16dbb18fc192fcfeec91ea7995c64702"
+    },
+    {
+      "sheet_id": "anim_reactions_4x3",
+      "path": "character/animations/anim_reactions_4x3.png",
+      "cols": 4,
+      "rows": 3,
+      "frame_width": 256,
+      "frame_height": 256,
+      "total_frames": 12,
+      "fps": 8,
+      "production_status": "PRODUCTION_READY",
+      "size_bytes": 815323,
+      "sha256": "0a3ed7d76604175512b9013c69c4defe7f876df0378d0de225bafac7ae778c97"
+    }
+  ],
+  "priority_tiers": [
+    {
+      "tier": 7,
+      "name": "RANK_UP",
+      "interruptible": false
+    },
+    {
+      "tier": 6,
+      "name": "LEVEL_UP",
+      "interruptible_by": [
+        "RANK_UP"
+      ]
+    },
+    {
+      "tier": 5,
+      "name": "ACHIEVEMENT",
+      "interruptible_by": [
+        "RANK_UP",
+        "LEVEL_UP"
+      ]
+    },
+    {
+      "tier": 4,
+      "name": "MISSION_COMPLETE",
+      "interruptible_by": [
+        "RANK_UP",
+        "LEVEL_UP",
+        "ACHIEVEMENT"
+      ]
+    },
+    {
+      "tier": 3,
+      "name": "REACTION",
+      "interruptible_by": [
+        "RANK_UP",
+        "LEVEL_UP",
+        "ACHIEVEMENT",
+        "MISSION_COMPLETE"
+      ]
+    },
+    {
+      "tier": 2,
+      "name": "CUSTOM_POSE",
+      "interruptible": true
+    },
+    {
+      "tier": 1,
+      "name": "IDLE",
+      "interruptible": true
+    }
+  ],
+  "states": [
+    {
+      "state": "IDLE",
+      "loop": true,
+      "duration_ms": 2400,
+      "priority": 1,
+      "sheet_id": "anim_idle_4x3",
+      "frame_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rig_bob_amp": 0.015,
+      "rig_tilt_deg": 1.5,
+      "rig_jump_y": 0.0,
+      "expression": "NEUTRAL",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "BLINK",
+      "loop": false,
+      "duration_ms": 320,
+      "priority": 1,
+      "sheet_id": "anim_idle_4x3",
+      "frame_indices": [
+        6,
+        7,
+        8
+      ],
+      "rig_bob_amp": 0.005,
+      "rig_tilt_deg": 0.5,
+      "rig_jump_y": 0.0,
+      "expression": "BLINK",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "LOOK_AROUND",
+      "loop": false,
+      "duration_ms": 1400,
+      "priority": 1,
+      "sheet_id": "anim_idle_4x3",
+      "frame_indices": [
+        9,
+        10,
+        11
+      ],
+      "rig_bob_amp": 0.01,
+      "rig_tilt_deg": 4.0,
+      "rig_jump_y": 0.0,
+      "expression": "NEUTRAL",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "HAPPY",
+      "loop": false,
+      "duration_ms": 1200,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        0
+      ],
+      "rig_bob_amp": 0.045,
+      "rig_tilt_deg": 5.0,
+      "rig_jump_y": -0.02,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "THINKING",
+      "loop": true,
+      "duration_ms": 2000,
+      "priority": 2,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        1
+      ],
+      "rig_bob_amp": 0.015,
+      "rig_tilt_deg": -6.0,
+      "rig_jump_y": 0.0,
+      "expression": "THINKING",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "READING",
+      "loop": true,
+      "duration_ms": 2200,
+      "priority": 2,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        2
+      ],
+      "rig_bob_amp": 0.012,
+      "rig_tilt_deg": 3.0,
+      "rig_jump_y": 0.0,
+      "expression": "READING",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "WALKING",
+      "loop": true,
+      "duration_ms": 950,
+      "priority": 2,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        3
+      ],
+      "rig_bob_amp": 0.032,
+      "rig_tilt_deg": 6.0,
+      "rig_jump_y": -0.01,
+      "expression": "NEUTRAL",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "JUMP",
+      "loop": false,
+      "duration_ms": 900,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        4
+      ],
+      "rig_bob_amp": 0.08,
+      "rig_tilt_deg": 3.0,
+      "rig_jump_y": -0.08,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "WAVE",
+      "loop": false,
+      "duration_ms": 1100,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        5
+      ],
+      "rig_bob_amp": 0.025,
+      "rig_tilt_deg": 4.0,
+      "rig_jump_y": 0.0,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "DANCE",
+      "loop": true,
+      "duration_ms": 1100,
+      "priority": 2,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        6
+      ],
+      "rig_bob_amp": 0.045,
+      "rig_tilt_deg": 8.0,
+      "rig_jump_y": -0.02,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "CELEBRATE",
+      "loop": false,
+      "duration_ms": 1500,
+      "priority": 4,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        7
+      ],
+      "rig_bob_amp": 0.065,
+      "rig_tilt_deg": 6.0,
+      "rig_jump_y": -0.05,
+      "expression": "CELEBRATE",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "CORRECT",
+      "loop": false,
+      "duration_ms": 950,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        8
+      ],
+      "rig_bob_amp": 0.055,
+      "rig_tilt_deg": 4.5,
+      "rig_jump_y": -0.03,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "WRONG",
+      "loop": false,
+      "duration_ms": 950,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        9
+      ],
+      "rig_bob_amp": 0.012,
+      "rig_tilt_deg": -7.0,
+      "rig_jump_y": 0.01,
+      "expression": "SAD",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "SAD",
+      "loop": false,
+      "duration_ms": 1100,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        9
+      ],
+      "rig_bob_amp": 0.01,
+      "rig_tilt_deg": -5.0,
+      "rig_jump_y": 0.015,
+      "expression": "SAD",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "SLEEP",
+      "loop": true,
+      "duration_ms": 3200,
+      "priority": 2,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        10
+      ],
+      "rig_bob_amp": 0.01,
+      "rig_tilt_deg": -2.0,
+      "rig_jump_y": 0.02,
+      "expression": "SLEEP",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "SURPRISE",
+      "loop": false,
+      "duration_ms": 1000,
+      "priority": 3,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        11
+      ],
+      "rig_bob_amp": 0.04,
+      "rig_tilt_deg": 2.0,
+      "rig_jump_y": -0.04,
+      "expression": "SURPRISE",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "LEVEL_UP",
+      "loop": false,
+      "duration_ms": 1800,
+      "priority": 6,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        7
+      ],
+      "rig_bob_amp": 0.075,
+      "rig_tilt_deg": 5.0,
+      "rig_jump_y": -0.07,
+      "expression": "CELEBRATE",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "RANK_UP",
+      "loop": false,
+      "duration_ms": 2200,
+      "priority": 7,
+      "sheet_id": "anim_reactions_4x3",
+      "frame_indices": [
+        4,
+        7
+      ],
+      "rig_bob_amp": 0.085,
+      "rig_tilt_deg": 6.0,
+      "rig_jump_y": -0.08,
+      "expression": "CELEBRATE",
+      "uses_base_rig_fallback": true
+    },
+    {
+      "state": "CUSTOM_POSE",
+      "loop": true,
+      "duration_ms": 2000,
+      "priority": 2,
+      "sheet_id": "anim_idle_4x3",
+      "frame_indices": [
+        11
+      ],
+      "rig_bob_amp": 0.02,
+      "rig_tilt_deg": 2.5,
+      "rig_jump_y": 0.0,
+      "expression": "HAPPY",
+      "uses_base_rig_fallback": true
+    }
+  ]
+}

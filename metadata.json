@@ -1,0 +1,6 @@
+{
+  "name": "VOCABLOOM",
+  "description": "Offline-first single-player casual English vocabulary game with POS-specific flashcards, spaced repetition, quizzes, pronunciation practice, and controlled Supabase dataset updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
