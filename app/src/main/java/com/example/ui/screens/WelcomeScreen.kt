@@ -131,31 +131,6 @@ fun WelcomeScreen(
             }
 
             if (onboardingStep == 1) {
-                // Full-body animated Chicken Mascot stage + speech pill
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = c.surfaceElevated,
-                    border = BorderStroke(1.5.dp, c.primary.copy(alpha = 0.40f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = c.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = s.get("splash_tagline"),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = c.textPrimary
-                        )
-                    }
-                }
-
                 VocabloomAnimatedMascot(
                     animationState = MascotAnimationState.WAVE,
                     motionQuality = MotionQuality.NORMAL,

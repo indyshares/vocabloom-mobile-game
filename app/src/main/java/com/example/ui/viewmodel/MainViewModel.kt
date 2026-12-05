@@ -24,6 +24,7 @@ import com.example.domain.model.LevelInfo
 import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.MascotAudioEvent
 import com.example.domain.model.MascotMood
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PersonalStats
 import com.example.domain.model.PlayerProfile
 import com.example.domain.model.PlayerRank
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -62,7 +64,15 @@ data class HomeUiState(
     val activeJourneyNodeId: String? = null,
     val activeCourseTrack: VocabCourseTrack = VocabCourseCatalog.findById(null),
     val courseTrackSummaries: List<CourseTrackSummary> = emptyList(),
+    val modeSessionSnapshots: Map<String, ModeSessionSnapshot> = emptyMap(),
     val isLoaded: Boolean = false
+)
+
+private data class HomeUiMeta(
+    val rewardPopup: Pair<Int, Int>?,
+    val levelUp: Int?,
+    val celebrated: Boolean,
+    val snapshots: Map<String, ModeSessionSnapshot>
 )
 
 class MainViewModel(
@@ -80,6 +90,10 @@ class MainViewModel(
             container.gamificationRepository.ensureLocalProfile()
             container.sourceGamePackageManager.ensureCorePackageRegistered()
             container.economyAndCosmeticRepository.ensureCatalogAndStartersLoaded()
+            runCatching {
+                val (_, savedFilter) = container.settingsRepository.savedCustomPlayConfig.first()
+                container.customPlayFilter.value = savedFilter
+            }
             // Check updates strictly once per app open when online
             val online = container.isNetworkAvailable()
             container.datasetRepository.checkForUpdatesOnLaunchIfNeeded(online)
@@ -109,9 +123,10 @@ class MainViewModel(
     private val uiEventFlow = combine(
         rewardPopupFlow,
         levelUpFlow,
-        justCelebratedFlow
-    ) { rewardPopup, levelUp, celebrated ->
-        Triple(rewardPopup, levelUp, celebrated)
+        justCelebratedFlow,
+        container.settingsRepository.modeSessionSnapshots
+    ) { rewardPopup, levelUp, celebrated, snapshots ->
+        HomeUiMeta(rewardPopup, levelUp, celebrated, snapshots)
     }
 
     val homeState: StateFlow<HomeUiState> = combine(
@@ -120,7 +135,9 @@ class MainViewModel(
         container.economyAndCosmeticRepository.observeEquippedBySlot(),
         uiEventFlow
     ) { values, catalog, equippedIds, uiEvents ->
-        val (rewardPopup, levelUp, celebrated) = uiEvents
+        val rewardPopup = uiEvents.rewardPopup
+        val levelUp = uiEvents.levelUp
+        val celebrated = uiEvents.celebrated
         val settings = values[0] as AppSettings
         val profile = values[1] as PlayerProfile
         val dueCount = values[2] as Int
@@ -256,6 +273,7 @@ class MainViewModel(
             activeJourneyNodeId = GamificationEngine.findActiveJourneyNodeId(stats.journeyUnits),
             activeCourseTrack = activeTrack,
             courseTrackSummaries = trackSummaries,
+            modeSessionSnapshots = uiEvents.snapshots,
             isLoaded = true
         )
     }.stateIn(
@@ -273,6 +291,12 @@ class MainViewModel(
     fun selectCourseTrack(trackId: String) {
         viewModelScope.launch {
             container.settingsRepository.setActiveCourseTrackId(trackId)
+        }
+    }
+
+    fun setSrsTargetRetention(retention: Float) {
+        viewModelScope.launch {
+            container.settingsRepository.setSrsTargetRetention(retention)
         }
     }
 

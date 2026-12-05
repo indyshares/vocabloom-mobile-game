@@ -10,6 +10,7 @@ import com.example.domain.logic.MascotReactionBus
 import com.example.domain.model.Accent
 import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.ReviewRating
 import com.example.domain.model.SessionFilter
@@ -34,9 +35,12 @@ data class ReviewUiState(
     val reviewedCount: Int = 0,
     val xpEarned: Int = 0,
     val selectedAccent: Accent = Accent.US,
+    val targetRetention: Float = 0.90f,
     val activeFilter: SessionFilter = SessionFilter(),
     val isLoading: Boolean = true,
-    val showFilterSheet: Boolean = false
+    val showFilterSheet: Boolean = false,
+    val activeFallbackMode: String? = null,
+    val isReplayingSnapshot: Boolean = false
 ) {
     val currentCard: WordEntry? get() = dueCards.getOrNull(currentIndex)
     val isAllCaughtUp: Boolean get() = !isLoading && (dueCards.isEmpty() || currentIndex >= dueCards.size)
@@ -46,7 +50,8 @@ class ReviewViewModel(
     private val container: AppContainer,
     private val useCustomFilter: Boolean = false,
     private val initialCefr: String? = null,
-    private val journeyNodeId: String? = null
+    private val journeyNodeId: String? = null,
+    private val replayPreviousSet: Boolean = false
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReviewUiState())
@@ -59,10 +64,10 @@ class ReviewViewModel(
     private var journeyRecorded: Boolean = false
 
     init {
-        loadDueCards()
+        loadDueCards(useReplay = replayPreviousSet)
     }
 
-    fun loadDueCards() {
+    fun loadDueCards(useReplay: Boolean = false) {
         viewModelScope.launch {
             journeyRecorded = false
             _uiState.update { it.copy(isLoading = true) }
@@ -84,11 +89,32 @@ class ReviewViewModel(
                 )
                 else -> _uiState.value.activeFilter
             }
-            var filtered = filterDueCards(allDueCards, initialFilter)
+            val modeId = if (useCustomFilter) "custom_play" else "review"
+            var filtered: List<WordEntry> = emptyList()
+            var replayed = false
+            if (useReplay && journeyNodeId.isNullOrBlank()) {
+                val snap = container.settingsRepository.getModeSessionSnapshotOnce(trackId, modeId)
+                if (snap != null && snap.wordEntryIds.isNotEmpty()) {
+                    filtered = container.vocabularyRepository.getWordEntriesByIds(snap.wordEntryIds)
+                    replayed = filtered.isNotEmpty()
+                }
+            }
+            if (filtered.isEmpty()) {
+                filtered = filterDueCards(allDueCards, initialFilter)
+            }
             if (filtered.isEmpty() && !journeyNodeId.isNullOrBlank()) {
-                filtered = container.vocabularyRepository.getSessionWordEntries(
-                    initialFilter.copy(sessionSize = 5, unlearnedFirst = false)
-                )
+                if (initialCefr != null) {
+                    filtered = container.vocabularyRepository.getJourneyUnitCohortEntries(
+                        trackId = trackId,
+                        cefr = initialCefr,
+                        unitSize = 5
+                    )
+                }
+                if (filtered.isEmpty()) {
+                    filtered = container.vocabularyRepository.getSessionWordEntries(
+                        initialFilter.copy(sessionSize = 5, unlearnedFirst = false)
+                    )
+                }
                 if (filtered.isEmpty() && initialFilter.effectiveWordbooks.isNotEmpty()) {
                     filtered = container.vocabularyRepository.getSessionWordEntries(
                         initialFilter.copy(cefrLevel = null, cefrLevels = emptySet(), sessionSize = 5, unlearnedFirst = false)
@@ -108,6 +134,18 @@ class ReviewViewModel(
                     }
                 }
             }
+            if (journeyNodeId.isNullOrBlank() && filtered.isNotEmpty()) {
+                container.settingsRepository.saveModeSessionSnapshot(
+                    ModeSessionSnapshot(
+                        modeId = modeId,
+                        courseTrackId = trackId,
+                        wordEntryIds = filtered.take(30).map { it.id },
+                        previewWords = filtered.take(4).map { it.lemma },
+                        lastScorePercent = null,
+                        updatedAtMs = System.currentTimeMillis()
+                    )
+                )
+            }
             _uiState.update {
                 it.copy(
                     dueCards = filtered,
@@ -115,11 +153,65 @@ class ReviewViewModel(
                     currentIndex = 0,
                     isRevealed = false,
                     selectedAccent = settings.preferredAccent,
+                    targetRetention = settings.srsTargetRetention,
                     activeFilter = initialFilter,
-                    isLoading = false
+                    isLoading = false,
+                    activeFallbackMode = if (replayed) "replay" else null,
+                    isReplayingSnapshot = replayed
                 )
             }
         }
+    }
+
+    fun setTargetRetention(retention: Float) {
+        viewModelScope.launch {
+            container.settingsRepository.setSrsTargetRetention(retention)
+            _uiState.update { it.copy(targetRetention = retention) }
+        }
+    }
+
+    fun practiceLeeches() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val settings = container.settingsRepository.settings.first()
+            val leeches = container.vocabularyRepository.getLeechWordEntries(settings.activeCourseTrackId, limit = 10)
+            _uiState.update {
+                it.copy(
+                    dueCards = leeches,
+                    currentIndex = 0,
+                    isRevealed = false,
+                    isLoading = false,
+                    activeFallbackMode = "leeches",
+                    isReplayingSnapshot = false
+                )
+            }
+        }
+    }
+
+    fun practiceUpcomingAhead() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val settings = container.settingsRepository.settings.first()
+            val upcoming = container.vocabularyRepository.getUpcomingReviewEntries(
+                trackId = settings.activeCourseTrackId,
+                nowMs = System.currentTimeMillis(),
+                limit = 10
+            )
+            _uiState.update {
+                it.copy(
+                    dueCards = upcoming,
+                    currentIndex = 0,
+                    isRevealed = false,
+                    isLoading = false,
+                    activeFallbackMode = "ahead",
+                    isReplayingSnapshot = false
+                )
+            }
+        }
+    }
+
+    fun replayLastReviewSet() {
+        loadDueCards(useReplay = true)
     }
 
     fun selectWordbook(wordbookId: String?) {
@@ -308,10 +400,11 @@ class ReviewViewModel(
         private val container: AppContainer,
         private val useCustomFilter: Boolean = false,
         private val initialCefr: String? = null,
-        private val journeyNodeId: String? = null
+        private val journeyNodeId: String? = null,
+        private val replayPreviousSet: Boolean = false
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ReviewViewModel(container, useCustomFilter, initialCefr, journeyNodeId) as T
+            ReviewViewModel(container, useCustomFilter, initialCefr, journeyNodeId, replayPreviousSet) as T
     }
 }

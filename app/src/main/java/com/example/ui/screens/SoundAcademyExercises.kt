@@ -44,7 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.data.audio.ShadowRecordingState
+import com.example.data.speech.SpeechCaptureState
 import com.example.domain.logic.ExerciseEvaluationResult
+import com.example.domain.logic.PronunciationCheckResult
 import com.example.domain.model.ExerciseOption
 import com.example.domain.model.SoundExercise
 import com.example.domain.model.SoundExerciseType
@@ -77,7 +79,11 @@ fun SoundExerciseCard(
     onStopRecording: () -> Unit,
     onPlayRecording: () -> Unit,
     onStopPlayback: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    speechCaptureState: SpeechCaptureState = SpeechCaptureState.Idle,
+    shadowPronResult: PronunciationCheckResult? = null,
+    onStartLiveMic: ((String, String?) -> Unit)? = null,
+    onStopLiveMic: (() -> Unit)? = null
 ) {
     val c = ClayTheme.colors
     val context = LocalContext.current
@@ -419,6 +425,19 @@ fun SoundExerciseCard(
                                 )
                             }
                         }
+                    }
+
+                    val targetSpeech = exercise.speechText.trim()
+                    if (targetSpeech.isNotBlank() && onStartLiveMic != null && onStopLiveMic != null) {
+                        LiveSpeechPracticeCard(
+                            targetWord = targetSpeech,
+                            targetIpa = exercise.targetIpa,
+                            captureState = speechCaptureState,
+                            pronResult = shadowPronResult,
+                            isThai = isThai,
+                            onStartCheck = { onStartLiveMic(targetSpeech, exercise.targetIpa) },
+                            onStopCheck = onStopLiveMic
+                        )
                     }
 
                     OptionListColumn(

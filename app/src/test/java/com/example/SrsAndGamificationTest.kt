@@ -48,6 +48,31 @@ class SrsAndGamificationTest {
     }
 
     @Test
+    fun `fsrs scheduler prevents ease hell, models retrievability decay, and scales by target retention`() {
+        var now = 1_700_000_000_000L
+        var state = SrsScheduler.scheduleNext("w_fsrs", null, ReviewRating.GOOD, now)
+        repeat(4) {
+            now += 86_400_000L
+            state = SrsScheduler.scheduleNext("w_fsrs", state, ReviewRating.AGAIN, now)
+        }
+        // Recovering with GOOD must lift easeFactor >= 1.85 instead of trapping at 1.3
+        now += 86_400_000L
+        val recovered = SrsScheduler.scheduleNext("w_fsrs", state, ReviewRating.GOOD, now)
+        assertTrue("Expected FSRS Ease Hell recovery >= 1.85, was ${recovered.easeFactor}", recovered.easeFactor >= 1.85)
+
+        // Retrievability decays over elapsed days
+        val freshPct = SrsScheduler.retrievabilityPercent(recovered, now)
+        val laterPct = SrsScheduler.retrievabilityPercent(recovered, now + 10 * 86_400_000L)
+        assertTrue("Expected recall % to decay ($freshPct -> $laterPct)", laterPct < freshPct)
+
+        // Lower target retention (0.85) yields longer intervals than stricter target retention (0.95)
+        val steady = SrsScheduler.scheduleNext("w_ret", null, ReviewRating.GOOD, now)
+        val nextAt85 = SrsScheduler.scheduleNext("w_ret", steady, ReviewRating.GOOD, now + 86_400_000L, targetRetention = 0.85)
+        val nextAt95 = SrsScheduler.scheduleNext("w_ret", steady, ReviewRating.GOOD, now + 86_400_000L, targetRetention = 0.95)
+        assertTrue("0.85 retention interval (${nextAt85.intervalDays}) should exceed 0.95 (${nextAt95.intervalDays})", nextAt85.intervalDays > nextAt95.intervalDays)
+    }
+
+    @Test
     fun `gamification engine updates streaks across day boundaries and levels up`() {
         val (s1, l1) = GamificationEngine.updateStreak(0, 0, null, "2026-11-20")
         assertEquals(1, s1)

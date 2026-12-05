@@ -105,6 +105,20 @@ class SoundAcademyTest {
         assertNotNull(SourceGameModuleId.fromId("sound_academy_uk_audio"))
         assertNotNull(SourceGameModuleId.fromId("sound_academy_us_audio"))
         assertNotNull(SourceGameModuleId.fromId("sound_academy_illustrations"))
+
+        val mouthDrawables = listOf(
+            "sa_sagittal_base",
+            "sa_mouth_front_bilabial",
+            "sa_mouth_front_labiodental",
+            "sa_mouth_front_dental",
+            "sa_mouth_front_rounded",
+            "sa_mouth_front_spread",
+            "sa_mouth_front_open"
+        )
+        mouthDrawables.forEach { name ->
+            val id = context.resources.getIdentifier(name, "drawable", context.packageName)
+            assertTrue("Expected CC0 mouth vector drawable '$name' to exist", id != 0)
+        }
     }
 
     @Test
@@ -276,11 +290,17 @@ class SoundAcademyTest {
             composeTestRule.waitUntilExactlyOneExists(hasTestTag("sa_hub_list"), timeoutMillis = 6000)
             composeTestRule.onNodeWithTag("sa_mascot").assertIsDisplayed()
 
-            // Switch to IPA Chart and Minimal Pairs tabs, then back to 10 Modules
+            // Switch to IPA Chart (with Thai Hotspots & dual-view mouth) and Minimal Pairs (with Ear Test) tabs
             composeTestRule.onNodeWithTag("sa_tab_ipa_chart").performClick()
             composeTestRule.waitUntilExactlyOneExists(hasTestTag("sa_mouth_diagram"), timeoutMillis = 4000)
+            composeTestRule.onNodeWithTag("sa_hotspot_c_theta").performClick()
+            composeTestRule.onNodeWithTag("sa_hub_list").performScrollToNode(hasTestTag("sa_chart_tab_vowels"))
             composeTestRule.onNodeWithTag("sa_chart_tab_vowels").performClick()
+            composeTestRule.onNodeWithTag("sa_hub_list").performScrollToNode(hasTestTag("sa_tab_minimal_pairs"))
             composeTestRule.onNodeWithTag("sa_tab_minimal_pairs").performClick()
+            composeTestRule.onNodeWithTag("sa_hub_list").performScrollToNode(hasTestTag("sa_minimal_pair_ear_test"))
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("sa_minimal_pair_ear_test"), timeoutMillis = 4000)
+            composeTestRule.onNodeWithTag("sa_hub_list").performScrollToNode(hasTestTag("sa_tab_course"))
             composeTestRule.onNodeWithTag("sa_tab_course").performClick()
 
             // Open Module 1 -> Lesson 1 -> jump to Review and complete lesson

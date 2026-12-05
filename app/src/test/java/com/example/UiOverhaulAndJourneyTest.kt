@@ -208,6 +208,8 @@ class UiOverhaulAndJourneyTest {
         val owner = createTestOwner()
         try {
             runBlocking {
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
                 container.settingsRepository.setOnboardingCompleted(false)
                 container.settingsRepository.setLanguage(AppLanguage.THAI)
                 container.datasetRepository.ensureStarterDatasetInstalled()
@@ -265,7 +267,13 @@ class UiOverhaulAndJourneyTest {
         } finally {
             composeTestRule.runOnUiThread { owner.viewModelStore.clear() }
             composeTestRule.waitForIdle()
-            runCatching { runBlocking(kotlinx.coroutines.Dispatchers.IO) { container.awaitPendingWork() } }
+            runCatching {
+                runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    container.awaitPendingWork()
+                    container.settingsRepository.clearModeSessionSnapshots()
+                    container.settingsRepository.setActiveCourseTrackId("core_cefr")
+                }
+            }
             runCatching { container.database.close() }
         }
     }

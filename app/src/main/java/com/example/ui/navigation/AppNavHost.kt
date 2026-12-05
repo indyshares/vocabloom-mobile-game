@@ -224,11 +224,12 @@ fun EnglishFlashcardApp(
             route: String,
             custom: Boolean = false,
             cefr: String = "",
-            nodeId: String = ""
+            nodeId: String = "",
+            replay: Boolean = false
         ) {
             val clean = route.substringBefore("?")
             mainViewModel.recordContinueActivity(clean)
-            navController.navigate("$clean?custom=$custom&cefr=$cefr&nodeId=$nodeId")
+            navController.navigate("$clean?custom=$custom&cefr=$cefr&nodeId=$nodeId&replay=$replay")
         }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -376,18 +377,18 @@ fun EnglishFlashcardApp(
                             PlayHubScreen(
                                 state = homeState,
                                 onSelectCourseTrack = { mainViewModel.selectCourseTrack(it) },
-                                onPlayContinue = { modeRoute ->
+                                onPlayContinue = { modeRoute, replay ->
                                     when (modeRoute) {
-                                        "quiz", AppRoutes.QUIZ -> launchLearningMode(AppRoutes.QUIZ)
-                                        "pronunciation", AppRoutes.PRONUNCIATION -> launchLearningMode(AppRoutes.PRONUNCIATION)
-                                        "review", AppRoutes.REVIEW -> launchLearningMode(AppRoutes.REVIEW)
-                                        else -> launchLearningMode(AppRoutes.FLASHCARDS)
+                                        "quiz", AppRoutes.QUIZ -> launchLearningMode(AppRoutes.QUIZ, replay = replay)
+                                        "pronunciation", AppRoutes.PRONUNCIATION -> launchLearningMode(AppRoutes.PRONUNCIATION, replay = replay)
+                                        "review", AppRoutes.REVIEW -> launchLearningMode(AppRoutes.REVIEW, replay = replay)
+                                        else -> launchLearningMode(AppRoutes.FLASHCARDS, replay = replay)
                                     }
                                 },
-                                onPlayFlashcards = { launchLearningMode(AppRoutes.FLASHCARDS) },
-                                onOpenQuiz = { launchLearningMode(AppRoutes.QUIZ) },
-                                onOpenPronunciation = { launchLearningMode(AppRoutes.PRONUNCIATION) },
-                                onOpenReview = { launchLearningMode(AppRoutes.REVIEW) },
+                                onPlayFlashcards = { replay -> launchLearningMode(AppRoutes.FLASHCARDS, replay = replay) },
+                                onOpenQuiz = { replay -> launchLearningMode(AppRoutes.QUIZ, replay = replay) },
+                                onOpenPronunciation = { replay -> launchLearningMode(AppRoutes.PRONUNCIATION, replay = replay) },
+                                onOpenReview = { replay -> launchLearningMode(AppRoutes.REVIEW, replay = replay) },
                                 onOpenSoundAcademy = { navController.navigate(AppRoutes.SOUND_ACADEMY) },
                                 onOpenCustomPlay = { navController.navigate(AppRoutes.CUSTOM_PLAY) }
                             )
@@ -398,12 +399,12 @@ fun EnglishFlashcardApp(
                             CustomPlayScreen(
                                 viewModel = vm,
                                 onBack = { navController.popBackStack() },
-                                onLaunchMode = { mode ->
+                                onLaunchMode = { mode, replay ->
                                     when (mode) {
-                                        CustomPlayMode.FLASHCARDS -> launchLearningMode(AppRoutes.FLASHCARDS, custom = true)
-                                        CustomPlayMode.QUIZ -> launchLearningMode(AppRoutes.QUIZ, custom = true)
-                                        CustomPlayMode.PRONUNCIATION -> launchLearningMode(AppRoutes.PRONUNCIATION, custom = true)
-                                        CustomPlayMode.REVIEW -> launchLearningMode(AppRoutes.REVIEW, custom = true)
+                                        CustomPlayMode.FLASHCARDS -> launchLearningMode(AppRoutes.FLASHCARDS, custom = true, replay = replay)
+                                        CustomPlayMode.QUIZ -> launchLearningMode(AppRoutes.QUIZ, custom = true, replay = replay)
+                                        CustomPlayMode.PRONUNCIATION -> launchLearningMode(AppRoutes.PRONUNCIATION, custom = true, replay = replay)
+                                        CustomPlayMode.REVIEW -> launchLearningMode(AppRoutes.REVIEW, custom = true, replay = replay)
                                     }
                                 }
                             )
@@ -535,22 +536,25 @@ fun EnglishFlashcardApp(
                         }
 
                         composable(
-                            route = "${AppRoutes.FLASHCARDS}?custom={custom}&cefr={cefr}&nodeId={nodeId}",
+                            route = "${AppRoutes.FLASHCARDS}?custom={custom}&cefr={cefr}&nodeId={nodeId}&replay={replay}",
                             arguments = listOf(
                                 navArgument("custom") { type = NavType.BoolType; defaultValue = false },
                                 navArgument("cefr") { type = NavType.StringType; defaultValue = "" },
-                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" }
+                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" },
+                                navArgument("replay") { type = NavType.BoolType; defaultValue = false }
                             )
                         ) { backStack ->
                             val useCustom = backStack.arguments?.getBoolean("custom") ?: false
                             val cefr = backStack.arguments?.getString("cefr").orEmpty().ifBlank { null }
                             val nodeId = backStack.arguments?.getString("nodeId").orEmpty().ifBlank { null }
+                            val replay = backStack.arguments?.getBoolean("replay") ?: false
                             val vm: FlashcardsViewModel = viewModel(
                                 factory = FlashcardsViewModel.Factory(
                                     container = container,
                                     useCustomFilter = useCustom,
                                     initialCefr = cefr,
-                                    journeyNodeId = nodeId
+                                    journeyNodeId = nodeId,
+                                    replayPreviousSet = replay
                                 )
                             )
                             FlashcardsScreen(
@@ -562,22 +566,25 @@ fun EnglishFlashcardApp(
                         }
 
                         composable(
-                            route = "${AppRoutes.QUIZ}?custom={custom}&cefr={cefr}&nodeId={nodeId}",
+                            route = "${AppRoutes.QUIZ}?custom={custom}&cefr={cefr}&nodeId={nodeId}&replay={replay}",
                             arguments = listOf(
                                 navArgument("custom") { type = NavType.BoolType; defaultValue = false },
                                 navArgument("cefr") { type = NavType.StringType; defaultValue = "" },
-                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" }
+                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" },
+                                navArgument("replay") { type = NavType.BoolType; defaultValue = false }
                             )
                         ) { backStack ->
                             val useCustom = backStack.arguments?.getBoolean("custom") ?: false
                             val cefr = backStack.arguments?.getString("cefr").orEmpty().ifBlank { null }
                             val nodeId = backStack.arguments?.getString("nodeId").orEmpty().ifBlank { null }
+                            val replay = backStack.arguments?.getBoolean("replay") ?: false
                             val vm: QuizViewModel = viewModel(
                                 factory = QuizViewModel.Factory(
                                     container = container,
                                     useCustomFilter = useCustom,
                                     initialCefr = cefr,
-                                    journeyNodeId = nodeId
+                                    journeyNodeId = nodeId,
+                                    replayPreviousSet = replay
                                 )
                             )
                             QuizScreen(
@@ -589,22 +596,25 @@ fun EnglishFlashcardApp(
                         }
 
                         composable(
-                            route = "${AppRoutes.PRONUNCIATION}?custom={custom}&cefr={cefr}&nodeId={nodeId}",
+                            route = "${AppRoutes.PRONUNCIATION}?custom={custom}&cefr={cefr}&nodeId={nodeId}&replay={replay}",
                             arguments = listOf(
                                 navArgument("custom") { type = NavType.BoolType; defaultValue = false },
                                 navArgument("cefr") { type = NavType.StringType; defaultValue = "" },
-                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" }
+                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" },
+                                navArgument("replay") { type = NavType.BoolType; defaultValue = false }
                             )
                         ) { backStack ->
                             val useCustom = backStack.arguments?.getBoolean("custom") ?: false
                             val cefr = backStack.arguments?.getString("cefr").orEmpty().ifBlank { null }
                             val nodeId = backStack.arguments?.getString("nodeId").orEmpty().ifBlank { null }
+                            val replay = backStack.arguments?.getBoolean("replay") ?: false
                             val vm: PronunciationViewModel = viewModel(
                                 factory = PronunciationViewModel.Factory(
                                     container = container,
                                     useCustomFilter = useCustom,
                                     initialCefr = cefr,
-                                    journeyNodeId = nodeId
+                                    journeyNodeId = nodeId,
+                                    replayPreviousSet = replay
                                 )
                             )
                             PronunciationScreen(
@@ -616,22 +626,25 @@ fun EnglishFlashcardApp(
                         }
 
                         composable(
-                            route = "${AppRoutes.REVIEW}?custom={custom}&cefr={cefr}&nodeId={nodeId}",
+                            route = "${AppRoutes.REVIEW}?custom={custom}&cefr={cefr}&nodeId={nodeId}&replay={replay}",
                             arguments = listOf(
                                 navArgument("custom") { type = NavType.BoolType; defaultValue = false },
                                 navArgument("cefr") { type = NavType.StringType; defaultValue = "" },
-                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" }
+                                navArgument("nodeId") { type = NavType.StringType; defaultValue = "" },
+                                navArgument("replay") { type = NavType.BoolType; defaultValue = false }
                             )
                         ) { backStack ->
                             val useCustom = backStack.arguments?.getBoolean("custom") ?: false
                             val cefr = backStack.arguments?.getString("cefr").orEmpty().ifBlank { null }
                             val nodeId = backStack.arguments?.getString("nodeId").orEmpty().ifBlank { null }
+                            val replay = backStack.arguments?.getBoolean("replay") ?: false
                             val vm: ReviewViewModel = viewModel(
                                 factory = ReviewViewModel.Factory(
                                     container = container,
                                     useCustomFilter = useCustom,
                                     initialCefr = cefr,
-                                    journeyNodeId = nodeId
+                                    journeyNodeId = nodeId,
+                                    replayPreviousSet = replay
                                 )
                             )
                             ReviewScreen(

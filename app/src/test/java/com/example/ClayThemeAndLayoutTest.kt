@@ -158,6 +158,8 @@ class ClayThemeAndLayoutTest {
         val owner = createTestOwner()
         try {
             runBlocking {
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
                 container.settingsRepository.setOnboardingCompleted(true)
                 container.settingsRepository.setLanguage(AppLanguage.THAI)
                 container.settingsRepository.setThemeMode(ThemeMode.DARK)
@@ -281,6 +283,12 @@ class ClayThemeAndLayoutTest {
             owner.viewModelStore.clear()
         }
         composeTestRule.waitForIdle()
+        runCatching {
+            runBlocking {
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
+            }
+        }
         val sqliteDb = container.database.openHelper.writableDatabase
         val deadline = System.currentTimeMillis() + 2000L
         while (sqliteDb.inTransaction() && System.currentTimeMillis() < deadline) {

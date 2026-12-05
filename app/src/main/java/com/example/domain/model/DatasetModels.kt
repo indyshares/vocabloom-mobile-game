@@ -50,7 +50,8 @@ data class AppSettings(
     val motionQuality: MotionQuality = MotionQuality.NORMAL,
     val graphicsProfileMode: GraphicsProfileMode = GraphicsProfileMode.AUTO,
     val lastUpdateCheckMs: Long = 0L,
-    val activeCourseTrackId: String = VocabCourseCatalog.DEFAULT_TRACK_ID
+    val activeCourseTrackId: String = VocabCourseCatalog.DEFAULT_TRACK_ID,
+    val srsTargetRetention: Float = 0.90f
 )
 
 enum class CustomPlayMode(val label: String) {

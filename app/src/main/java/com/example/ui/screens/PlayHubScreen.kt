@@ -47,26 +47,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.MascotAnimationState
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.ui.components.VocabloomAnimatedMascot
 import com.example.ui.components.clay.ClayActionTile
 import com.example.ui.components.clay.ClayButton
 import com.example.ui.components.clay.ClayButtonStyle
 import com.example.ui.components.clay.ClayCard
+import com.example.ui.components.clay.ClayDialog
 import com.example.ui.components.clay.ClayElevatedCard
 import com.example.ui.components.clay.ClayFilterChip
 import com.example.ui.i18n.appStrings
 import com.example.ui.theme.AppTheme
 import com.example.ui.viewmodel.HomeUiState
 
+private data class PendingModeLaunch(
+    val modeId: String,
+    val modeTitle: String,
+    val snapshot: ModeSessionSnapshot,
+    val onLaunch: (Boolean) -> Unit
+)
+
 @Composable
 fun PlayHubScreen(
     state: HomeUiState,
     onSelectCourseTrack: (String) -> Unit = {},
-    onPlayContinue: (String) -> Unit,
-    onPlayFlashcards: () -> Unit,
-    onOpenQuiz: () -> Unit,
-    onOpenPronunciation: () -> Unit,
-    onOpenReview: () -> Unit,
+    onPlayContinue: (String, Boolean) -> Unit,
+    onPlayFlashcards: (Boolean) -> Unit,
+    onOpenQuiz: (Boolean) -> Unit,
+    onOpenPronunciation: (Boolean) -> Unit,
+    onOpenReview: (Boolean) -> Unit,
     onOpenSoundAcademy: () -> Unit,
     onOpenCustomPlay: () -> Unit,
     modifier: Modifier = Modifier
@@ -77,6 +86,25 @@ fun PlayHubScreen(
     val stats = state.personalStats
     val isThai = state.settings.language == AppLanguage.THAI
     var showCourseSwitcherDialog by remember { mutableStateOf(false) }
+    var pendingModeLaunch by remember { mutableStateOf<PendingModeLaunch?>(null) }
+
+    fun triggerModeWithHistoryCheck(
+        modeId: String,
+        modeTitle: String,
+        launcher: (Boolean) -> Unit
+    ) {
+        val snap = state.modeSessionSnapshots["${state.activeCourseTrack.id}::$modeId"]
+        if (snap == null || snap.wordEntryIds.isEmpty()) {
+            launcher(false)
+        } else {
+            pendingModeLaunch = PendingModeLaunch(
+                modeId = modeId,
+                modeTitle = modeTitle,
+                snapshot = snap,
+                onLaunch = launcher
+            )
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -274,9 +302,19 @@ fun PlayHubScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    val continueModeTitle = when (continueTargetRoute) {
+                        "quiz" -> s.get("mode_quiz")
+                        "pronunciation" -> s.get("mode_pronunciation")
+                        "review" -> s.get("mode_review")
+                        else -> s.get("mode_flashcards")
+                    }
                     ClayButton(
                         text = continueCtaLabel,
-                        onClick = { onPlayContinue(continueTargetRoute) },
+                        onClick = {
+                            triggerModeWithHistoryCheck(continueTargetRoute, continueModeTitle) { replay ->
+                                onPlayContinue(continueTargetRoute, replay)
+                            }
+                        },
                         style = ClayButtonStyle.PRIMARY,
                         minHeight = 54.dp,
                         modifier = Modifier
@@ -369,26 +407,40 @@ fun PlayHubScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    val flashSnap = state.modeSessionSnapshots["${state.activeCourseTrack.id}::flashcards"]
                     GameModeCard(
                         title = s.get("mode_flashcards"),
-                        subtitle = s.get("mode_flashcards_sub"),
+                        subtitle = if (flashSnap != null && flashSnap.wordEntryIds.isNotEmpty()) {
+                            "${s.get("mode_flashcards_sub")} • ${s.format("session_saved_count_chip", "count" to flashSnap.wordEntryIds.size)}"
+                        } else {
+                            s.get("mode_flashcards_sub")
+                        },
                         icon = Icons.Rounded.Style,
                         accentColor = c.primary,
                         containerTint = c.primaryContainer,
                         iconTint = c.onPrimaryContainer,
-                        onClick = onPlayFlashcards,
+                        onClick = {
+                            triggerModeWithHistoryCheck("flashcards", s.get("mode_flashcards"), onPlayFlashcards)
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("mode_flashcards_card")
                     )
+                    val quizSnap = state.modeSessionSnapshots["${state.activeCourseTrack.id}::quiz"]
                     GameModeCard(
                         title = s.get("mode_quiz"),
-                        subtitle = s.get("mode_quiz_sub"),
+                        subtitle = if (quizSnap != null && quizSnap.wordEntryIds.isNotEmpty()) {
+                            "${s.get("mode_quiz_sub")} • ${s.format("session_saved_count_chip", "count" to quizSnap.wordEntryIds.size)}"
+                        } else {
+                            s.get("mode_quiz_sub")
+                        },
                         icon = Icons.Rounded.Quiz,
                         accentColor = c.secondary,
                         containerTint = c.secondaryContainer,
                         iconTint = c.onSecondaryContainer,
-                        onClick = onOpenQuiz,
+                        onClick = {
+                            triggerModeWithHistoryCheck("quiz", s.get("mode_quiz"), onOpenQuiz)
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("mode_quiz_card")
@@ -399,14 +451,21 @@ fun PlayHubScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    val pronSnap = state.modeSessionSnapshots["${state.activeCourseTrack.id}::pronunciation"]
                     GameModeCard(
                         title = s.get("mode_pronunciation"),
-                        subtitle = s.get("mode_pronunciation_sub"),
+                        subtitle = if (pronSnap != null && pronSnap.wordEntryIds.isNotEmpty()) {
+                            "${s.get("mode_pronunciation_sub")} • ${s.format("session_saved_count_chip", "count" to pronSnap.wordEntryIds.size)}"
+                        } else {
+                            s.get("mode_pronunciation_sub")
+                        },
                         icon = Icons.Rounded.GraphicEq,
                         accentColor = c.success,
                         containerTint = c.successContainer,
                         iconTint = c.onSuccessContainer,
-                        onClick = onOpenPronunciation,
+                        onClick = {
+                            triggerModeWithHistoryCheck("pronunciation", s.get("mode_pronunciation"), onOpenPronunciation)
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("mode_pronunciation_card")
@@ -424,7 +483,9 @@ fun PlayHubScreen(
                         iconTint = c.onWarningContainer,
                         badgeCount = state.dueReviewCount,
                         badgeContentColor = c.onWarning,
-                        onClick = onOpenReview,
+                        onClick = {
+                            triggerModeWithHistoryCheck("review", s.get("mode_review"), onOpenReview)
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("mode_review_card")
@@ -490,5 +551,101 @@ fun PlayHubScreen(
             onSelectTrack = onSelectCourseTrack,
             onDismiss = { showCourseSwitcherDialog = false }
         )
+    }
+
+    pendingModeLaunch?.let { pending ->
+        SessionContentChooserDialog(
+            modeTitle = pending.modeTitle,
+            snapshot = pending.snapshot,
+            isThai = isThai,
+            onReplayPrevious = {
+                val go = pending.onLaunch
+                pendingModeLaunch = null
+                go(true)
+            },
+            onStartNew = {
+                val go = pending.onLaunch
+                pendingModeLaunch = null
+                go(false)
+            },
+            onDismiss = { pendingModeLaunch = null }
+        )
+    }
+}
+
+@Composable
+internal fun SessionContentChooserDialog(
+    modeTitle: String,
+    snapshot: ModeSessionSnapshot,
+    isThai: Boolean,
+    onReplayPrevious: () -> Unit,
+    onStartNew: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val s = appStrings()
+    val c = AppTheme.colors
+    ClayDialog(
+        onDismissRequest = onDismiss,
+        title = s.format("session_chooser_title", "mode" to modeTitle),
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Replay,
+                contentDescription = null,
+                tint = c.primary
+            )
+        },
+        confirmButton = {
+            ClayButton(
+                text = s.get("session_choice_new_cta"),
+                onClick = onStartNew,
+                style = ClayButtonStyle.PRIMARY,
+                minHeight = 50.dp,
+                leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.onPrimary) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("session_choice_new")
+            )
+        },
+        dismissButton = {
+            ClayButton(
+                text = s.get("session_choice_replay_cta"),
+                onClick = onReplayPrevious,
+                style = ClayButtonStyle.OUTLINE,
+                minHeight = 50.dp,
+                leadingIcon = { Icon(Icons.Rounded.Replay, contentDescription = null, tint = c.primary) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("session_choice_replay")
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier.testTag("session_mode_chooser_dialog"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = s.format("session_chooser_desc", "count" to snapshot.wordEntryIds.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.textPrimary
+            )
+            snapshot.lastScorePercent?.let { score ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.secondaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (isThai) {
+                            "ผลคะแนนรอบล่าสุด: $score% • ${snapshot.wordEntryIds.size} คำ"
+                        } else {
+                            "Last round score: $score% • ${snapshot.wordEntryIds.size} words"
+                        },
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = c.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
     }
 }

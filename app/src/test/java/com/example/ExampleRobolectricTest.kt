@@ -310,6 +310,8 @@ class ExampleRobolectricTest {
         val owner = createTestOwner()
         try {
             runBlocking {
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
                 container.settingsRepository.setOnboardingCompleted(true)
                 container.settingsRepository.setLanguage(AppLanguage.THAI)
                 container.datasetRepository.ensureStarterDatasetInstalled()
@@ -343,6 +345,15 @@ class ExampleRobolectricTest {
             composeTestRule.onNodeWithTag("quiz_pos_all").performScrollTo().assertIsDisplayed()
             composeTestRule.onNodeWithTag("quiz_config_done_button").performClick()
             composeTestRule.waitForIdle()
+            composeTestRule.onNode(androidx.compose.ui.test.hasContentDescription("ปิด")).performClick()
+
+            // Verify tapping Quiz a second time offers "เล่นเนื้อหาชุดเดิม" vs "เริ่มเนื้อหาชุดใหม่"
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("mode_quiz_card"), timeoutMillis = 5000)
+            composeTestRule.onNodeWithTag("mode_quiz_card").performScrollTo().performClick()
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("session_mode_chooser_dialog"), timeoutMillis = 4000)
+            composeTestRule.onNodeWithTag("session_choice_replay").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("session_choice_new").assertIsDisplayed().performClick()
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("quiz_option_0"), timeoutMillis = 6000)
             composeTestRule.onNode(androidx.compose.ui.test.hasContentDescription("ปิด")).performClick()
 
             // 2. Pronunciation Mode fits full-screen without scrolling & houses UK/US, speed, TTS, and wordbooks in Configure Menu
@@ -384,6 +395,8 @@ class ExampleRobolectricTest {
         val owner = createTestOwner()
         try {
             runBlocking {
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
                 container.settingsRepository.setOnboardingCompleted(true)
                 container.settingsRepository.setLanguage(AppLanguage.THAI)
                 container.datasetRepository.ensureStarterDatasetInstalled()
@@ -461,6 +474,8 @@ class ExampleRobolectricTest {
         runCatching {
             runBlocking(kotlinx.coroutines.Dispatchers.IO) {
                 container.awaitPendingWork()
+                container.settingsRepository.clearModeSessionSnapshots()
+                container.settingsRepository.setActiveCourseTrackId("core_cefr")
             }
             val sqliteDb = container.database.openHelper.writableDatabase
             val deadline = System.currentTimeMillis() + 2000L

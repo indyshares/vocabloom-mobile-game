@@ -15,12 +15,18 @@ import com.example.domain.model.AmbientSoundId
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppSettings
 import com.example.domain.model.ContinueLearningState
+import com.example.domain.model.CustomPlayMode
 import com.example.domain.model.GraphicsProfileMode
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.MotionQuality
+import com.example.domain.model.PartOfSpeech
+import com.example.domain.model.SessionFilter
 import com.example.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "english_flashcard_prefs")
 
@@ -69,6 +75,9 @@ class SettingsDataStore(private val context: Context) {
         val GRAPHICS_PROFILE_MODE = stringPreferencesKey("graphics_profile_mode")
         val LAST_UPDATE_CHECK_MS = longPreferencesKey("last_update_check_ms")
         val ACTIVE_COURSE_TRACK_ID = stringPreferencesKey("active_course_track_id")
+        val SRS_TARGET_RETENTION = floatPreferencesKey("srs_target_retention")
+        val MODE_SESSION_SNAPSHOTS_JSON = stringPreferencesKey("mode_session_snapshots_json")
+        val CUSTOM_PLAY_CONFIG_JSON = stringPreferencesKey("custom_play_config_json")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -113,8 +122,17 @@ class SettingsDataStore(private val context: Context) {
                 GraphicsProfileMode.entries.firstOrNull { it.name == raw }
             } ?: GraphicsProfileMode.AUTO,
             lastUpdateCheckMs = prefs[Keys.LAST_UPDATE_CHECK_MS] ?: 0L,
-            activeCourseTrackId = prefs[Keys.ACTIVE_COURSE_TRACK_ID]?.takeIf { it.isNotBlank() } ?: "core_cefr"
+            activeCourseTrackId = prefs[Keys.ACTIVE_COURSE_TRACK_ID]?.takeIf { it.isNotBlank() } ?: "core_cefr",
+            srsTargetRetention = (prefs[Keys.SRS_TARGET_RETENTION] ?: 0.90f).coerceIn(0.80f, 0.97f)
         )
+    }
+
+    val modeSessionSnapshotsFlow: Flow<Map<String, ModeSessionSnapshot>> = context.settingsDataStore.data.map { prefs ->
+        parseModeSnapshots(prefs[Keys.MODE_SESSION_SNAPSHOTS_JSON])
+    }
+
+    val savedCustomPlayConfigFlow: Flow<Pair<CustomPlayMode, SessionFilter>> = context.settingsDataStore.data.map { prefs ->
+        parseCustomPlayConfig(prefs[Keys.CUSTOM_PLAY_CONFIG_JSON])
     }
 
     val continueLearningFlow: Flow<ContinueLearningState> = context.settingsDataStore.data.map { prefs ->
@@ -264,6 +282,39 @@ class SettingsDataStore(private val context: Context) {
         }
     }
 
+    suspend fun setSrsTargetRetention(retention: Float) {
+        context.settingsDataStore.edit {
+            it[Keys.SRS_TARGET_RETENTION] = retention.coerceIn(0.80f, 0.97f)
+        }
+    }
+
+    suspend fun saveModeSessionSnapshot(snapshot: ModeSessionSnapshot) {
+        if (snapshot.wordEntryIds.isEmpty()) return
+        context.settingsDataStore.edit { prefs ->
+            val current = parseModeSnapshots(prefs[Keys.MODE_SESSION_SNAPSHOTS_JSON]).toMutableMap()
+            val key = "${snapshot.courseTrackId}::${snapshot.modeId}"
+            current[key] = snapshot
+            prefs[Keys.MODE_SESSION_SNAPSHOTS_JSON] = serializeModeSnapshots(current)
+        }
+    }
+
+    suspend fun getModeSessionSnapshotOnce(trackId: String, modeId: String): ModeSessionSnapshot? {
+        val raw = context.settingsDataStore.data.first()[Keys.MODE_SESSION_SNAPSHOTS_JSON]
+        return parseModeSnapshots(raw)["$trackId::$modeId"]
+    }
+
+    suspend fun clearModeSessionSnapshots() {
+        context.settingsDataStore.edit { prefs ->
+            prefs.remove(Keys.MODE_SESSION_SNAPSHOTS_JSON)
+        }
+    }
+
+    suspend fun saveCustomPlayConfig(mode: CustomPlayMode, filter: SessionFilter) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[Keys.CUSTOM_PLAY_CONFIG_JSON] = serializeCustomPlayConfig(mode, filter)
+        }
+    }
+
     suspend fun recordContinueLearning(
         modeRoute: String,
         wordbookId: String?,
@@ -301,5 +352,100 @@ class SettingsDataStore(private val context: Context) {
     suspend fun getDeviceStorageTreeUriOnce(): String? {
         return context.settingsDataStore.data.first()[Keys.DATASET_STORAGE_TREE_URI]
             ?.takeIf { it.isNotBlank() }
+    }
+
+    private fun parseModeSnapshots(raw: String?): Map<String, ModeSessionSnapshot> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            val result = LinkedHashMap<String, ModeSessionSnapshot>()
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val obj = root.optJSONObject(k) ?: continue
+                val idsArr = obj.optJSONArray("wordEntryIds") ?: JSONArray()
+                val ids = (0 until idsArr.length()).mapNotNull { i ->
+                    idsArr.optString(i).takeIf { it.isNotBlank() }
+                }
+                if (ids.isEmpty()) continue
+                val prevArr = obj.optJSONArray("previewWords") ?: JSONArray()
+                val previews = (0 until prevArr.length()).mapNotNull { i ->
+                    prevArr.optString(i).takeIf { it.isNotBlank() }
+                }
+                val lastScore = if (obj.has("lastScorePercent") && !obj.isNull("lastScorePercent")) {
+                    obj.optInt("lastScorePercent")
+                } else null
+                result[k] = ModeSessionSnapshot(
+                    modeId = obj.optString("modeId", k.substringAfter("::")),
+                    courseTrackId = obj.optString("courseTrackId", k.substringBefore("::")),
+                    wordEntryIds = ids,
+                    previewWords = previews,
+                    lastScorePercent = lastScore,
+                    customModeName = obj.optString("customModeName").takeIf { it.isNotBlank() },
+                    updatedAtMs = obj.optLong("updatedAtMs", 0L)
+                )
+            }
+            result
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun serializeModeSnapshots(map: Map<String, ModeSessionSnapshot>): String {
+        val root = JSONObject()
+        map.forEach { (k, snap) ->
+            val obj = JSONObject().apply {
+                put("modeId", snap.modeId)
+                put("courseTrackId", snap.courseTrackId)
+                put("wordEntryIds", JSONArray(snap.wordEntryIds))
+                put("previewWords", JSONArray(snap.previewWords))
+                if (snap.lastScorePercent != null) {
+                    put("lastScorePercent", snap.lastScorePercent)
+                }
+                if (!snap.customModeName.isNullOrBlank()) {
+                    put("customModeName", snap.customModeName)
+                }
+                put("updatedAtMs", snap.updatedAtMs)
+            }
+            root.put(k, obj)
+        }
+        return root.toString()
+    }
+
+    private fun parseCustomPlayConfig(raw: String?): Pair<CustomPlayMode, SessionFilter> {
+        if (raw.isNullOrBlank()) return CustomPlayMode.FLASHCARDS to SessionFilter(sessionSize = 10)
+        return runCatching {
+            val obj = JSONObject(raw)
+            val mode = CustomPlayMode.entries.firstOrNull {
+                it.name == obj.optString("mode")
+            } ?: CustomPlayMode.FLASHCARDS
+            val cefrsArr = obj.optJSONArray("cefrLevels") ?: JSONArray()
+            val cefrs = (0 until cefrsArr.length()).mapNotNull { cefrsArr.optString(it).takeIf { s -> s.isNotBlank() } }.toSet()
+            val posArr = obj.optJSONArray("partsOfSpeech") ?: JSONArray()
+            val pos = (0 until posArr.length()).mapNotNull { i ->
+                PartOfSpeech.entries.firstOrNull { it.name == posArr.optString(i) }
+            }.toSet()
+            val booksArr = obj.optJSONArray("wordbooks") ?: JSONArray()
+            val books = (0 until booksArr.length()).mapNotNull { booksArr.optString(it).takeIf { s -> s.isNotBlank() } }.toSet()
+            val filter = SessionFilter(
+                cefrLevels = cefrs,
+                partsOfSpeech = pos,
+                wordbooks = books,
+                favoritesOnly = obj.optBoolean("favoritesOnly", false),
+                unlearnedFirst = obj.optBoolean("unlearnedFirst", true),
+                sessionSize = obj.optInt("sessionSize", 10).coerceIn(5, 40)
+            )
+            mode to filter
+        }.getOrDefault(CustomPlayMode.FLASHCARDS to SessionFilter(sessionSize = 10))
+    }
+
+    private fun serializeCustomPlayConfig(mode: CustomPlayMode, filter: SessionFilter): String {
+        return JSONObject().apply {
+            put("mode", mode.name)
+            put("cefrLevels", JSONArray(filter.effectiveCefrLevels.toList()))
+            put("partsOfSpeech", JSONArray(filter.effectivePartsOfSpeech.map { it.name }))
+            put("wordbooks", JSONArray(filter.effectiveWordbooks.toList()))
+            put("favoritesOnly", filter.favoritesOnly)
+            put("unlearnedFirst", filter.unlearnedFirst)
+            put("sessionSize", filter.sessionSize)
+        }.toString()
     }
 }

@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,7 +59,6 @@ import com.example.ui.components.clay.ClayButtonStyle
 import com.example.ui.components.clay.ClayCard
 import com.example.ui.components.clay.ClayElevatedCard
 import com.example.ui.components.clay.ClayFilterChip
-import com.example.ui.components.clay.ClayIconButton
 import com.example.ui.components.clay.ClayProgressBar
 import com.example.ui.components.clay.ClayStatPill
 import com.example.ui.components.clay.ClayTopBar
@@ -172,7 +176,20 @@ fun SoundAcademyHubScreen(
                         onSelectAccent = { viewModel.setAccent(it) },
                         ukStudioInstalled = state.ukStudioInstalled,
                         usStudioInstalled = state.usStudioInstalled,
-                        isThai = isThai
+                        isThai = isThai,
+                        playbackSpeed = state.playbackSpeed,
+                        onSelectSpeed = { viewModel.setPlaybackSpeed(it) }
+                    )
+                }
+
+                item {
+                    ThaiHotspotsQuickStrip(
+                        isThai = isThai,
+                        selectedPhonemeId = state.selectedChartPhoneme?.id,
+                        onJumpToPhoneme = { phId ->
+                            selectedTab = 1
+                            viewModel.selectChartPhonemeById(phId)
+                        }
                     )
                 }
 
@@ -275,6 +292,18 @@ fun SoundAcademyHubScreen(
                     }
 
                     2 -> {
+                        if (course.minimalPairs.isNotEmpty()) {
+                            item {
+                                MinimalPairEarTestCard(
+                                    pairs = course.minimalPairs,
+                                    accent = state.activeAccent,
+                                    isThai = isThai,
+                                    onPlayWord = { pair, isWordA ->
+                                        viewModel.playMinimalPairWord(pair, isWordA = isWordA)
+                                    }
+                                )
+                            }
+                        }
                         items(course.minimalPairs, key = { it.id }) { pair ->
                             MinimalPairLabCard(
                                 pair = pair,
@@ -288,6 +317,189 @@ fun SoundAcademyHubScreen(
                 }
 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThaiHotspotsQuickStrip(
+    isThai: Boolean,
+    selectedPhonemeId: String?,
+    onJumpToPhoneme: (String) -> Unit
+) {
+    val c = ClayTheme.colors
+    val hotspots = remember(isThai) {
+        listOf(
+            "c_theta" to (if (isThai) "/θ/ think" else "/θ/ think"),
+            "c_eth" to (if (isThai) "/ð/ this" else "/ð/ this"),
+            "c_v" to (if (isThai) "/v/ ฟัน-ปาก" else "/v/ very"),
+            "c_z" to (if (isThai) "/z/ สั่นคอ" else "/z/ zoo"),
+            "c_r" to (if (isThai) "/r/ ห่อลิ้น" else "/r/ red"),
+            "c_l" to (if (isThai) "/l/ แตะเหงือก" else "/l/ led"),
+            "v_i_long" to (if (isThai) "/iː/ ยาว" else "/iː/ sheep"),
+            "v_i_short" to (if (isThai) "/ɪ/ สั้น" else "/ɪ/ ship")
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = if (isThai) "เสียงปราบเซียนของคนไทย (แตะเพื่อดูรูปปากทันที)" else "Thai-L1 Sound Hotspots (Tap for Mouth Studio)",
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = c.textSecondary
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            hotspots.forEach { (id, label) ->
+                ClayFilterChip(
+                    selected = selectedPhonemeId == id,
+                    onClick = { onJumpToPhoneme(id) },
+                    label = label,
+                    modifier = Modifier.testTag("sa_hotspot_$id")
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MinimalPairEarTestCard(
+    pairs: List<MinimalPairItem>,
+    accent: Accent,
+    isThai: Boolean,
+    onPlayWord: (MinimalPairItem, Boolean) -> Unit
+) {
+    val c = ClayTheme.colors
+    var pairIdx by remember(pairs) { mutableIntStateOf(0) }
+    var targetIsA by remember { mutableStateOf(true) }
+    var selectedIsA by remember { mutableStateOf<Boolean?>(null) }
+    var streak by remember { mutableIntStateOf(0) }
+
+    val pair = pairs[pairIdx.coerceIn(0, pairs.lastIndex)]
+    val answered = selectedIsA != null
+    val isCorrect = answered && selectedIsA == targetIsA
+
+    ClayElevatedCard(
+        containerColor = c.surfaceElevated,
+        borderColor = c.primary.copy(alpha = 0.45f),
+        cornerRadius = 22.dp,
+        contentPadding = PaddingValues(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("sa_minimal_pair_ear_test")
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.Hearing, contentDescription = null, tint = c.primary)
+                    Text(
+                        text = if (isThai) "ทายเสียงแยกคู่ (Ear Self-Test)" else "Minimal Pair Ear Self-Test",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = c.textPrimary
+                    )
+                }
+                ClayStatPill(
+                    text = if (isThai) "ต่อเนื่อง $streak" else "Streak $streak",
+                    accentColor = c.success,
+                    containerColor = c.successContainer
+                )
+            }
+            Text(
+                text = if (isThai) "คู่เทียบ: ${pair.contrastLabel} • กดฟังเสียงปริศนาแล้วเลือกคำที่ได้ยิน" else "Contrast: ${pair.contrastLabel} • Listen & identify the spoken word",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textSecondary
+            )
+            ClayButton(
+                text = if (isThai) "เล่นเสียงปริศนา" else "Play Mystery Word",
+                onClick = { onPlayWord(pair, targetIsA) },
+                style = ClayButtonStyle.SECONDARY,
+                minHeight = 46.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("sa_mp_quiz_play"),
+                leadingIcon = { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = c.onSecondary) }
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(true to pair.wordA, false to pair.wordB).forEach { (choiceIsA, word) ->
+                    val chosen = selectedIsA == choiceIsA
+                    val right = answered && targetIsA == choiceIsA
+                    val bg = when {
+                        right -> c.successContainer
+                        chosen && !isCorrect -> c.warningContainer
+                        else -> c.surfaceSecondary
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = bg,
+                        border = BorderStroke(if (chosen || right) 2.dp else 1.dp, if (right) c.success else c.border),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable {
+                                if (!answered) {
+                                    selectedIsA = choiceIsA
+                                    if (choiceIsA == targetIsA) streak++ else streak = 0
+                                }
+                            }
+                            .testTag(if (choiceIsA) "sa_mp_quiz_opt_a" else "sa_mp_quiz_opt_b")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = word,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = c.textPrimary
+                            )
+                            IpaText(
+                                text = if (choiceIsA) {
+                                    if (accent == Accent.UK) pair.ipaAUk else pair.ipaAUs
+                                } else {
+                                    if (accent == Accent.UK) pair.ipaBUk else pair.ipaBUs
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.primary
+                            )
+                        }
+                    }
+                }
+            }
+            if (answered) {
+                Text(
+                    text = if (isCorrect) {
+                        if (isThai) "ถูกต้อง! ${pair.tipTh}" else "Correct! ${pair.tipEn}"
+                    } else {
+                        val expectedWord = if (targetIsA) pair.wordA else pair.wordB
+                        if (isThai) "เฉลยคือ '$expectedWord' — ${pair.tipTh}" else "Spoken word was '$expectedWord' — ${pair.tipEn}"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isCorrect) c.success else c.warning
+                )
+                ClayButton(
+                    text = if (isThai) "ข้อถัดไป" else "Next Pair",
+                    onClick = {
+                        pairIdx = (pairIdx + 1) % pairs.size
+                        targetIsA = (pairIdx + streak) % 2 == 0
+                        selectedIsA = null
+                    },
+                    style = ClayButtonStyle.PRIMARY,
+                    minHeight = 44.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null, tint = c.onPrimary) }
+                )
             }
         }
     }

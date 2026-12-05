@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <!-- CC0-1.0 Labiodental Posture (/f, v/): upper incisors resting on lower lip -->
+    <path
+        android:fillColor="#FFFCECE6"
+        android:pathData="M16,12 L144,12 A12,12 0 0 1 156,24 L156,96 A12,12 0 0 1 144,108 L16,108 A12,12 0 0 1 4,96 L4,24 A12,12 0 0 1 16,12 Z" />
+    <!-- Dark oral gap behind teeth -->
+    <path
+        android:fillColor="#FF592533"
+        android:pathData="M34,54 Q80,46 126,54 Q114,68 80,68 Q46,68 34,54 Z" />
+    <!-- Upper teeth contacting lower lip -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFCCC0C8"
+        android:strokeWidth="1.5"
+        android:pathData="M44,50 L116,50 L114,66 Q80,69 46,66 Z" />
+    <!-- Upper lip raised slightly -->
+    <path
+        android:fillColor="#FFE57B8E"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M24,54 C46,34 66,34 80,40 C94,34 114,34 136,54 C114,48 46,48 24,54 Z" />
+    <!-- Lower lip tucked against upper teeth -->
+    <path
+        android:fillColor="#FFEE95A6"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M26,56 C52,65 108,65 134,56 C116,86 98,90 80,90 C62,90 44,86 26,56 Z" />
+</vector>

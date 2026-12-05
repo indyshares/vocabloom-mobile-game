@@ -153,7 +153,8 @@ class AppContainer(context: Context) {
         ReviewRepositoryImpl(
             db = database,
             reviewDao = database.reviewDao(),
-            gamificationRepository = gamificationRepoImpl
+            gamificationRepository = gamificationRepoImpl,
+            settingsStore = settingsDataStore
         )
     }
 

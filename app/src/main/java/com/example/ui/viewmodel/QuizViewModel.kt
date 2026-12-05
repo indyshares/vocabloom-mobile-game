@@ -10,9 +10,12 @@ import com.example.domain.logic.QuizGenerator
 import com.example.domain.logic.QuizQuestion
 import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.SessionFilter
 import com.example.domain.model.VocabCourseCatalog
+import com.example.domain.model.WordEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +37,13 @@ data class QuizUiState(
     val isLoading: Boolean = true,
     val selectedCefrFilter: String? = null,
     val activeFilter: SessionFilter = SessionFilter(),
-    val showFilterSheet: Boolean = false
+    val showFilterSheet: Boolean = false,
+    val selectedWrongContrastNote: String? = null,
+    val missedQuestions: List<QuizQuestion> = emptyList(),
+    val isRetryRound: Boolean = false,
+    val isReplayingSnapshot: Boolean = false,
+    val isJourneyNode: Boolean = false,
+    val isJourneyFailedRetryRequired: Boolean = false
 ) {
     val currentQuestion: QuizQuestion? get() = questions.getOrNull(currentIndex)
 }
@@ -43,7 +52,8 @@ class QuizViewModel(
     private val container: AppContainer,
     private val useCustomFilter: Boolean = false,
     private val initialCefr: String? = null,
-    private val journeyNodeId: String? = null
+    private val journeyNodeId: String? = null,
+    private val replayPreviousSet: Boolean = false
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuizUiState())
@@ -71,7 +81,7 @@ class QuizViewModel(
                     sessionSize = 8
                 )
             }
-            startQuizWithFilterInternal(initialFilter)
+            startQuizWithFilterInternal(initialFilter, useReplay = replayPreviousSet)
         }
     }
 
@@ -132,77 +142,202 @@ class QuizViewModel(
     }
 
     fun replayCurrentFilter() {
-        startQuizWithFilter(_uiState.value.activeFilter)
+        val currentWords = _uiState.value.questions.map { it.wordEntry }.distinctBy { it.id }
+        viewModelScope.launch {
+            if (currentWords.isNotEmpty()) {
+                val regenerated = withContext(Dispatchers.Default) {
+                    val all = container.vocabularyRepository.getAllActiveEntries()
+                    QuizGenerator.generateQuestions(
+                        pool = currentWords,
+                        questionCount = _uiState.value.questions.size.coerceAtLeast(6),
+                        distractorPool = all
+                    )
+                }
+                journeyRecordedForRound = false
+                sessionStartMs = System.currentTimeMillis()
+                _uiState.update {
+                    it.copy(
+                        questions = regenerated,
+                        currentIndex = 0,
+                        selectedOptionIndex = null,
+                        isAnswerSubmitted = false,
+                        correctCount = 0,
+                        comboCount = 0,
+                        xpEarned = 0,
+                        isComplete = false,
+                        selectedWrongContrastNote = null,
+                        missedQuestions = emptyList(),
+                        isRetryRound = false,
+                        isReplayingSnapshot = true,
+                        isJourneyFailedRetryRequired = false
+                    )
+                }
+            } else {
+                startQuizWithFilterInternal(_uiState.value.activeFilter, useReplay = true)
+            }
+        }
+    }
+
+    fun startNewQuiz() {
+        viewModelScope.launch {
+            startQuizWithFilterInternal(_uiState.value.activeFilter, useReplay = false)
+        }
+    }
+
+    fun startAdaptiveRetryRound() {
+        val missed = _uiState.value.missedQuestions
+        if (missed.isEmpty()) return
+        sessionStartMs = System.currentTimeMillis()
+        _uiState.update {
+            it.copy(
+                questions = missed,
+                currentIndex = 0,
+                selectedOptionIndex = null,
+                isAnswerSubmitted = false,
+                correctCount = 0,
+                comboCount = 0,
+                isComplete = false,
+                selectedWrongContrastNote = null,
+                missedQuestions = emptyList(),
+                isRetryRound = true,
+                isJourneyFailedRetryRequired = false
+            )
+        }
     }
 
     fun startQuizWithFilter(filter: SessionFilter) {
         viewModelScope.launch {
-            startQuizWithFilterInternal(filter)
+            startQuizWithFilterInternal(filter, useReplay = false)
         }
     }
 
-    private suspend fun startQuizWithFilterInternal(filter: SessionFilter) {
+    private suspend fun startQuizWithFilterInternal(
+        filter: SessionFilter,
+        useReplay: Boolean = false
+    ) {
         journeyRecordedForRound = false
         val singleCefr = filter.effectiveCefrLevels.singleOrNull()
+        val settings = container.settingsRepository.settings.first()
+        val trackId = if (!journeyNodeId.isNullOrBlank()) {
+            GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+        } else {
+            settings.activeCourseTrackId
+        }
+        val modeId = if (useCustomFilter) "custom_play" else "quiz"
+        val isJourney = !journeyNodeId.isNullOrBlank()
         _uiState.update {
             it.copy(
                 isLoading = true,
                 selectedCefrFilter = singleCefr,
-                activeFilter = filter
+                activeFilter = filter,
+                isJourneyNode = isJourney
             )
         }
-        val all = container.vocabularyRepository.getAllActiveEntries()
-        val questionTarget = if (filter.hasAnyFilter) filter.sessionSize.coerceAtLeast(6) else 8
-        var targetPool = if (filter.hasAnyFilter) {
-            container.vocabularyRepository.getSessionWordEntries(
-                filter.copy(sessionSize = questionTarget.coerceAtLeast(8), unlearnedFirst = false)
-            )
-        } else {
-            all
-        }
-        var generated = QuizGenerator.generateQuestions(
-            pool = targetPool,
-            questionCount = questionTarget,
-            distractorPool = all
-        )
-        // Ensure Journey nodes or sparse course+CEFR filters never produce 0 questions
-        if (generated.isEmpty() && filter.hasAnyFilter && !journeyNodeId.isNullOrBlank()) {
-            val trackOnly = filter.copy(
-                cefrLevel = null,
-                cefrLevels = emptySet(),
-                sessionSize = 8,
-                unlearnedFirst = false
-            )
-            if (trackOnly.effectiveWordbooks.isNotEmpty()) {
-                targetPool = container.vocabularyRepository.getSessionWordEntries(trackOnly)
-                generated = QuizGenerator.generateQuestions(
-                    pool = targetPool,
-                    questionCount = questionTarget,
-                    distractorPool = all
-                )
+        val generated = withContext(Dispatchers.Default) {
+            val all = container.vocabularyRepository.getAllActiveEntries()
+            val questionTarget = if (filter.hasAnyFilter) filter.sessionSize.coerceAtLeast(6) else 8
+
+            var targetPool: List<WordEntry> = emptyList()
+            if (useReplay && !isJourney) {
+                val snap = container.settingsRepository.getModeSessionSnapshotOnce(trackId, modeId)
+                if (snap != null && snap.wordEntryIds.isNotEmpty()) {
+                    targetPool = container.vocabularyRepository.getWordEntriesByIds(snap.wordEntryIds)
+                }
             }
-            if (generated.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
-                val cefrOnly = SessionFilter(
-                    cefrLevel = filter.cefrLevel,
-                    cefrLevels = filter.cefrLevels,
+
+            if (targetPool.isEmpty() && isJourney && initialCefr != null) {
+                val cohort = container.vocabularyRepository.getJourneyUnitCohortEntries(
+                    trackId = trackId,
+                    cefr = initialCefr,
+                    unitSize = 10
+                )
+                val isBoss = GamificationEngine.baseJourneyNodeId(journeyNodeId!!).endsWith("_boss")
+                targetPool = if (isBoss && cohort.isNotEmpty()) {
+                    val cefrOrder = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+                    val curIdx = cefrOrder.indexOf(initialCefr.uppercase()).coerceAtLeast(0)
+                    val priorLevels = cefrOrder.take(curIdx).toSet()
+                    val priorWords = if (priorLevels.isNotEmpty()) {
+                        val cohortIds = cohort.map { it.id }.toSet()
+                        all.filter { it.cefrLevel?.uppercase() in priorLevels && it.id !in cohortIds }
+                            .take(4)
+                    } else emptyList()
+                    (cohort + priorWords).distinctBy { it.id }
+                } else {
+                    cohort
+                }
+            }
+
+            if (targetPool.isEmpty()) {
+                targetPool = if (filter.hasAnyFilter) {
+                    container.vocabularyRepository.getSessionWordEntries(
+                        filter.copy(sessionSize = questionTarget.coerceAtLeast(8), unlearnedFirst = false)
+                    )
+                } else {
+                    all
+                }
+            }
+
+            var built = QuizGenerator.generateQuestions(
+                pool = targetPool,
+                questionCount = questionTarget,
+                distractorPool = all
+            )
+            // Ensure Journey nodes or sparse course+CEFR filters never produce 0 questions
+            if (built.isEmpty() && filter.hasAnyFilter && isJourney) {
+                val trackOnly = filter.copy(
+                    cefrLevel = null,
+                    cefrLevels = emptySet(),
                     sessionSize = 8,
                     unlearnedFirst = false
                 )
-                targetPool = container.vocabularyRepository.getSessionWordEntries(cefrOnly)
-                generated = QuizGenerator.generateQuestions(
-                    pool = targetPool,
-                    questionCount = questionTarget,
-                    distractorPool = all
-                )
+                if (trackOnly.effectiveWordbooks.isNotEmpty()) {
+                    targetPool = container.vocabularyRepository.getSessionWordEntries(trackOnly)
+                    built = QuizGenerator.generateQuestions(
+                        pool = targetPool,
+                        questionCount = questionTarget,
+                        distractorPool = all
+                    )
+                }
+                if (built.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
+                    val cefrOnly = SessionFilter(
+                        cefrLevel = filter.cefrLevel,
+                        cefrLevels = filter.cefrLevels,
+                        sessionSize = 8,
+                        unlearnedFirst = false
+                    )
+                    targetPool = container.vocabularyRepository.getSessionWordEntries(cefrOnly)
+                    built = QuizGenerator.generateQuestions(
+                        pool = targetPool,
+                        questionCount = questionTarget,
+                        distractorPool = all
+                    )
+                }
+                if (built.isEmpty()) {
+                    built = QuizGenerator.generateQuestions(
+                        pool = all,
+                        questionCount = questionTarget,
+                        distractorPool = all
+                    )
+                }
             }
-            if (generated.isEmpty()) {
-                generated = QuizGenerator.generateQuestions(
-                    pool = all,
-                    questionCount = questionTarget,
-                    distractorPool = all
-                )
-            }
+            built
         }
+        val replayed = useReplay && !isJourney && generated.isNotEmpty() &&
+            container.settingsRepository.getModeSessionSnapshotOnce(trackId, modeId) != null
+
+        if (!isJourney && generated.isNotEmpty()) {
+            container.settingsRepository.saveModeSessionSnapshot(
+                ModeSessionSnapshot(
+                    modeId = modeId,
+                    courseTrackId = trackId,
+                    wordEntryIds = generated.map { it.wordEntry.id }.distinct(),
+                    previewWords = generated.map { it.wordEntry.lemma }.distinct().take(4),
+                    lastScorePercent = null,
+                    updatedAtMs = System.currentTimeMillis()
+                )
+            )
+        }
+
         sessionStartMs = System.currentTimeMillis()
         _uiState.update {
             QuizUiState(
@@ -216,7 +351,13 @@ class QuizViewModel(
                 isComplete = false,
                 isLoading = false,
                 selectedCefrFilter = singleCefr,
-                activeFilter = filter
+                activeFilter = filter,
+                selectedWrongContrastNote = null,
+                missedQuestions = emptyList(),
+                isRetryRound = false,
+                isReplayingSnapshot = replayed,
+                isJourneyNode = isJourney,
+                isJourneyFailedRetryRequired = false
             )
         }
     }
@@ -257,13 +398,22 @@ class QuizViewModel(
             source = "quiz_answer"
         )
 
+        val contrastNote = if (!isCorrect) question.optionNotes[optionIndex] else null
+        val retryItem = if (!isCorrect && !question.isRetry) {
+            question.copy(id = "${question.id}_retry", isRetry = true)
+        } else null
+
         _uiState.update {
             it.copy(
                 selectedOptionIndex = optionIndex,
                 isAnswerSubmitted = true,
                 correctCount = if (isCorrect) it.correctCount + 1 else it.correctCount,
                 comboCount = newCombo,
-                xpEarned = it.xpEarned + earned
+                xpEarned = it.xpEarned + earned,
+                selectedWrongContrastNote = contrastNote,
+                missedQuestions = if (retryItem != null && it.missedQuestions.none { m -> m.wordEntry.id == retryItem.wordEntry.id }) {
+                    it.missedQuestions + retryItem
+                } else it.missedQuestions
             )
         }
 
@@ -295,32 +445,54 @@ class QuizViewModel(
                 it.copy(
                     currentIndex = it.currentIndex + 1,
                     selectedOptionIndex = null,
-                    isAnswerSubmitted = false
+                    isAnswerSubmitted = false,
+                    selectedWrongContrastNote = null
                 )
             }
         } else {
             val duration = (System.currentTimeMillis() - sessionStartMs).coerceAtLeast(1000L)
             val perfect = state.questions.isNotEmpty() && state.correctCount == state.questions.size
             val bonus = if (perfect) 25 else 10
-            container.gameAudioManager.playGameplaySfx(GameplaySfxEvent.QUIZ_SESSION_COMPLETE)
-            MascotReactionBus.emit(MascotAnimationState.CELEBRATE, "quiz_complete")
-            _uiState.update {
-                it.copy(
-                    isComplete = true,
-                    xpEarned = it.xpEarned + bonus
-                )
-            }
-            val shouldRecordJourney = !journeyNodeId.isNullOrBlank() && !journeyRecordedForRound
-            if (shouldRecordJourney) {
-                journeyRecordedForRound = true
-            }
             val pct = if (state.questions.isNotEmpty()) {
                 (state.correctCount * 100) / state.questions.size
             } else 100
+            val journeyFailed = !state.isRetryRound && !journeyNodeId.isNullOrBlank() && pct < 50
+
+            container.gameAudioManager.playGameplaySfx(GameplaySfxEvent.QUIZ_SESSION_COMPLETE)
+            MascotReactionBus.emit(
+                if (journeyFailed) MascotAnimationState.THINKING else MascotAnimationState.CELEBRATE,
+                "quiz_complete"
+            )
+            _uiState.update {
+                it.copy(
+                    isComplete = true,
+                    xpEarned = it.xpEarned + bonus,
+                    selectedWrongContrastNote = null,
+                    isJourneyFailedRetryRequired = journeyFailed
+                )
+            }
+            val shouldRecordJourney = !state.isRetryRound && !journeyNodeId.isNullOrBlank() && !journeyRecordedForRound
+            if (shouldRecordJourney) {
+                journeyRecordedForRound = true
+            }
             container.appScope.launch {
                 withContext(NonCancellable) {
                     if (shouldRecordJourney) {
                         container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId!!, pct)
+                    }
+                    if (journeyNodeId.isNullOrBlank() && !state.isRetryRound && state.questions.isNotEmpty()) {
+                        val settings = container.settingsRepository.settings.first()
+                        val modeId = if (useCustomFilter) "custom_play" else "quiz"
+                        container.settingsRepository.saveModeSessionSnapshot(
+                            ModeSessionSnapshot(
+                                modeId = modeId,
+                                courseTrackId = settings.activeCourseTrackId,
+                                wordEntryIds = state.questions.map { it.wordEntry.id }.distinct(),
+                                previewWords = state.questions.map { it.wordEntry.lemma }.distinct().take(4),
+                                lastScorePercent = pct,
+                                updatedAtMs = System.currentTimeMillis()
+                            )
+                        )
                     }
                     container.gamificationRepository.recordQuizSessionComplete(
                         correctCount = state.correctCount,
@@ -336,10 +508,11 @@ class QuizViewModel(
         private val container: AppContainer,
         private val useCustomFilter: Boolean = false,
         private val initialCefr: String? = null,
-        private val journeyNodeId: String? = null
+        private val journeyNodeId: String? = null,
+        private val replayPreviousSet: Boolean = false
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            QuizViewModel(container, useCustomFilter, initialCefr, journeyNodeId) as T
+            QuizViewModel(container, useCustomFilter, initialCefr, journeyNodeId, replayPreviousSet) as T
     }
 }

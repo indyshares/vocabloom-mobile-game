@@ -60,7 +60,7 @@ import com.example.ui.viewmodel.CustomPlayViewModel
 fun CustomPlayScreen(
     viewModel: CustomPlayViewModel,
     onBack: () -> Unit,
-    onLaunchMode: (CustomPlayMode) -> Unit,
+    onLaunchMode: (CustomPlayMode, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -170,6 +170,40 @@ fun CustomPlayScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // 0. Quick Presets
+                CustomFilterSection(title = s.get("custom_sec_presets")) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.testTag("custom_presets_row")
+                    ) {
+                        ClayFilterChip(
+                            selected = false,
+                            onClick = { viewModel.applyPreset("quick_10") },
+                            label = s.get("custom_preset_quick_10"),
+                            modifier = Modifier.testTag("custom_preset_quick_10")
+                        )
+                        ClayFilterChip(
+                            selected = false,
+                            onClick = { viewModel.applyPreset("favorites") },
+                            label = s.get("custom_preset_favorites"),
+                            modifier = Modifier.testTag("custom_preset_favorites")
+                        )
+                        ClayFilterChip(
+                            selected = false,
+                            onClick = { viewModel.applyPreset("oxford_core") },
+                            label = s.get("custom_preset_oxford_core"),
+                            modifier = Modifier.testTag("custom_preset_oxford_core")
+                        )
+                        ClayFilterChip(
+                            selected = false,
+                            onClick = { viewModel.applyPreset("academic") },
+                            label = s.get("custom_preset_academic"),
+                            modifier = Modifier.testTag("custom_preset_academic")
+                        )
+                    }
+                }
+
                 // 1. Mode Selection
                 CustomFilterSection(title = s.get("custom_sec_mode")) {
                     FlowRow(
@@ -354,7 +388,28 @@ fun CustomPlayScreen(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            // Bottom Start CTA
+            // Bottom Start CTAs (Replay Last Custom Set OR Start New Custom Set)
+            val savedSnap = state.lastCustomSnapshot
+            if (savedSnap != null && savedSnap.wordEntryIds.isNotEmpty()) {
+                ClayButton(
+                    text = s.format("custom_replay_cta", "count" to savedSnap.wordEntryIds.size),
+                    style = ClayButtonStyle.OUTLINE,
+                    onClick = {
+                        val mode = viewModel.commitFilterForPlay()
+                        onLaunchMode(mode, true)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("custom_replay_button"),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Replay,
+                            contentDescription = null
+                        )
+                    }
+                )
+            }
+
             ClayButton(
                 text = if (hasMatches) {
                     s.format(
@@ -369,7 +424,7 @@ fun CustomPlayScreen(
                 enabled = hasMatches,
                 onClick = {
                     val mode = viewModel.commitFilterForPlay()
-                    onLaunchMode(mode)
+                    onLaunchMode(mode, false)
                 },
                 modifier = Modifier
                     .fillMaxWidth()

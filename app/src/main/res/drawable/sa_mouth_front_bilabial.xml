@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <!-- CC0-1.0 Bilabial Posture (/p, b, m/): both lips gently pressed together -->
+    <path
+        android:fillColor="#FFFCECE6"
+        android:pathData="M16,12 L144,12 A12,12 0 0 1 156,24 L156,96 A12,12 0 0 1 144,108 L16,108 A12,12 0 0 1 4,96 L4,24 A12,12 0 0 1 16,12 Z" />
+    <!-- Upper lip -->
+    <path
+        android:fillColor="#FFE57B8E"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round"
+        android:pathData="M24,60 C46,42 64,40 80,46 C96,40 114,42 136,60 C112,62 48,62 24,60 Z" />
+    <!-- Lower lip -->
+    <path
+        android:fillColor="#FFEE95A6"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round"
+        android:pathData="M24,60 C48,62 112,62 136,60 C118,84 98,88 80,88 C62,88 42,84 24,60 Z" />
+    <!-- Pressed seal line -->
+    <path
+        android:strokeColor="#FF7D2E3F"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M26,60 Q80,63 134,60" />
+</vector>

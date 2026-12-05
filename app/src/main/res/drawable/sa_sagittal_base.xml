@@ -1,0 +1,69 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="240dp"
+    android:viewportWidth="320"
+    android:viewportHeight="240">
+    <!-- CC0-1.0 Original Vector Asset for VOCABLOOM Sound Academy: Sagittal Vocal Tract Reference -->
+
+    <!-- Head profile outer silhouette (left-facing) -->
+    <path
+        android:fillColor="#FFF5EEF8"
+        android:strokeColor="#FF8A7FA0"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M92,16 C188,12 268,48 278,128 L278,224 L176,224 L172,188 C132,188 106,182 88,170 C74,162 66,154 66,144 C66,136 74,132 82,130 C70,124 64,116 64,106 C64,96 76,92 86,90 L52,82 C44,78 44,68 52,60 L78,36 C82,24 86,18 92,16 Z" />
+
+    <!-- Nasal cavity -->
+    <path
+        android:fillColor="#FFE5E0F3"
+        android:strokeColor="#FF9E92B8"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M78,56 C106,36 164,34 210,48 C226,54 234,74 234,102 L222,102 C214,76 196,64 166,60 C128,56 96,62 78,66 Z" />
+
+    <!-- Oral & pharyngeal airway cavity -->
+    <path
+        android:fillColor="#FFFDEDF2"
+        android:pathData="M72,96 L96,94 C122,72 170,68 214,82 C236,92 246,120 246,162 L246,220 L216,220 L216,174 C180,174 128,168 88,162 L72,158 Z" />
+
+    <!-- Upper & lower teeth outlines -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF7A708F"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M80,92 L92,92 L91,110 L81,110 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF7A708F"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M81,142 L91,142 L92,158 L80,158 Z" />
+
+    <!-- Lips front contour -->
+    <path
+        android:fillColor="#FFF2A5B5"
+        android:strokeColor="#FFB75D73"
+        android:strokeWidth="2"
+        android:pathData="M62,92 C72,88 80,92 80,104 C80,110 72,110 64,106 C58,102 58,94 62,92 Z" />
+    <path
+        android:fillColor="#FFF2A5B5"
+        android:strokeColor="#FFB75D73"
+        android:strokeWidth="2"
+        android:pathData="M62,144 C70,138 80,140 80,148 C80,158 70,162 62,156 C58,152 58,148 62,144 Z" />
+
+    <!-- Alveolar ridge & hard palate roof guide -->
+    <path
+        android:strokeColor="#FF9E6478"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M92,92 C104,84 114,72 134,68 C164,62 198,68 220,86" />
+
+    <!-- Epiglottis & glottis anatomical landmark -->
+    <path
+        android:strokeColor="#FF8E7FA8"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M214,174 C222,184 224,200 222,220 M246,162 L246,220" />
+</vector>

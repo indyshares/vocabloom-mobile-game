@@ -14,10 +14,12 @@ import com.example.domain.logic.PronunciationCheckResult
 import com.example.domain.model.Accent
 import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.SessionFilter
 import com.example.domain.model.VocabCourseCatalog
 import com.example.domain.model.WordEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,7 +44,8 @@ data class PronunciationUiState(
     val micPermissionDenied: Boolean = false,
     val isLoading: Boolean = true,
     val isComplete: Boolean = false,
-    val showFilterSheet: Boolean = false
+    val showFilterSheet: Boolean = false,
+    val isReplayingSnapshot: Boolean = false
 ) {
     val currentEntry: WordEntry? get() = entries.getOrNull(currentIndex)
 }
@@ -51,7 +54,8 @@ class PronunciationViewModel(
     private val container: AppContainer,
     private val useCustomFilter: Boolean = false,
     private val initialCefr: String? = null,
-    private val journeyNodeId: String? = null
+    private val journeyNodeId: String? = null,
+    private val replayPreviousSet: Boolean = false
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PronunciationUiState())
@@ -92,17 +96,53 @@ class PronunciationViewModel(
                     sessionSize = if (isJourneySession) 5 else 40
                 )
             }
-            allEntries = container.vocabularyRepository.getAllActiveEntries()
-                .sortedByDescending { (it.syllableCount ?: 1) }
+            val modeId = if (useCustomFilter) "custom_play" else "pronunciation"
+            val (loadedAll, filtered, replayed) = withContext(Dispatchers.Default) {
+                val sortedAll = container.vocabularyRepository.getAllActiveEntries()
+                    .sortedWith(compareBy<WordEntry> { it.syllableCount ?: 1 }.thenBy { it.lemma.lowercase() })
 
-            val filtered = applyFilterToPool(allEntries, initialFilter)
+                var pool: List<WordEntry> = emptyList()
+                var didReplay = false
+                if (replayPreviousSet && !isJourneySession) {
+                    val snap = container.settingsRepository.getModeSessionSnapshotOnce(trackId, modeId)
+                    if (snap != null && snap.wordEntryIds.isNotEmpty()) {
+                        pool = container.vocabularyRepository.getWordEntriesByIds(snap.wordEntryIds)
+                        didReplay = pool.isNotEmpty()
+                    }
+                }
+                if (pool.isEmpty() && isJourneySession && initialCefr != null) {
+                    pool = container.vocabularyRepository.getJourneyUnitCohortEntries(
+                        trackId = trackId,
+                        cefr = initialCefr,
+                        unitSize = 5
+                    )
+                }
+                if (pool.isEmpty()) {
+                    pool = applyFilterToPool(sortedAll, initialFilter)
+                }
+                Triple(sortedAll, pool, didReplay)
+            }
+            allEntries = loadedAll
+            if (!isJourneySession && filtered.isNotEmpty()) {
+                container.settingsRepository.saveModeSessionSnapshot(
+                    ModeSessionSnapshot(
+                        modeId = modeId,
+                        courseTrackId = trackId,
+                        wordEntryIds = filtered.take(15).map { it.id },
+                        previewWords = filtered.take(4).map { it.lemma },
+                        lastScorePercent = null,
+                        updatedAtMs = System.currentTimeMillis()
+                    )
+                )
+            }
             _uiState.update {
                 it.copy(
                     entries = filtered,
                     selectedAccent = settings.preferredAccent,
                     activeFilter = initialFilter,
                     isLoading = false,
-                    isComplete = false
+                    isComplete = false,
+                    isReplayingSnapshot = replayed
                 )
             }
         }
@@ -321,8 +361,44 @@ class PronunciationViewModel(
             it.copy(
                 currentIndex = 0,
                 isComplete = false,
-                checkResult = null
+                checkResult = null,
+                isReplayingSnapshot = true
             )
+        }
+    }
+
+    fun startNewSession() {
+        journeyRecorded = false
+        container.pronunciationPlayer.stop()
+        container.speechRecognizer.resetState()
+        viewModelScope.launch {
+            val settings = container.settingsRepository.settings.first()
+            val filter = _uiState.value.activeFilter
+            val prevIds = _uiState.value.entries.take(15).map { it.id }.toSet()
+            val pool = applyFilterToPool(allEntries, filter)
+            val fresh = pool.filterNot { it.id in prevIds }.ifEmpty { pool }
+            val modeId = if (useCustomFilter) "custom_play" else "pronunciation"
+            if (!isJourneySession && fresh.isNotEmpty()) {
+                container.settingsRepository.saveModeSessionSnapshot(
+                    ModeSessionSnapshot(
+                        modeId = modeId,
+                        courseTrackId = settings.activeCourseTrackId,
+                        wordEntryIds = fresh.take(15).map { it.id },
+                        previewWords = fresh.take(4).map { it.lemma },
+                        lastScorePercent = null,
+                        updatedAtMs = System.currentTimeMillis()
+                    )
+                )
+            }
+            _uiState.update {
+                it.copy(
+                    entries = fresh,
+                    currentIndex = 0,
+                    isComplete = false,
+                    checkResult = null,
+                    isReplayingSnapshot = false
+                )
+            }
         }
     }
 
@@ -390,10 +466,11 @@ class PronunciationViewModel(
         private val container: AppContainer,
         private val useCustomFilter: Boolean = false,
         private val initialCefr: String? = null,
-        private val journeyNodeId: String? = null
+        private val journeyNodeId: String? = null,
+        private val replayPreviousSet: Boolean = false
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            PronunciationViewModel(container, useCustomFilter, initialCefr, journeyNodeId) as T
+            PronunciationViewModel(container, useCustomFilter, initialCefr, journeyNodeId, replayPreviousSet) as T
     }
 }

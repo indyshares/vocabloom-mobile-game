@@ -8,9 +8,11 @@ import com.example.domain.model.AppSettings
 import com.example.domain.model.BackupValidationResult
 import com.example.domain.model.CollectionGroup
 import com.example.domain.model.ContinueLearningState
+import com.example.domain.model.CustomPlayMode
 import com.example.domain.model.DailyRewardStatus
 import com.example.domain.model.DatasetManifest
 import com.example.domain.model.InstalledDataset
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PersonalStats
 import com.example.domain.model.PlayerProfile
 import com.example.domain.model.QuestProgress
@@ -30,6 +32,10 @@ import kotlinx.coroutines.flow.StateFlow
 interface VocabularyRepository {
     fun observeWordEntries(query: String? = null): Flow<List<WordEntry>>
     suspend fun getWordEntry(id: String): WordEntry?
+    suspend fun getWordEntriesByIds(ids: List<String>): List<WordEntry>
+    suspend fun getJourneyUnitCohortEntries(trackId: String, cefr: String, unitSize: Int = 10): List<WordEntry>
+    suspend fun getLeechWordEntries(trackId: String, limit: Int = 10): List<WordEntry>
+    suspend fun getUpcomingReviewEntries(trackId: String, nowMs: Long, limit: Int = 10): List<WordEntry>
     suspend fun getSessionWordEntries(filter: SessionFilter): List<WordEntry>
     suspend fun getAllActiveEntries(): List<WordEntry>
     suspend fun toggleFavorite(wordEntryId: String): Boolean
@@ -96,6 +102,8 @@ interface BackupRepository {
 interface SettingsRepository {
     val settings: Flow<AppSettings>
     val continueLearning: Flow<ContinueLearningState>
+    val modeSessionSnapshots: Flow<Map<String, ModeSessionSnapshot>>
+    val savedCustomPlayConfig: Flow<Pair<CustomPlayMode, SessionFilter>>
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setLanguage(language: AppLanguage)
     suspend fun setThemeMode(mode: ThemeMode)
@@ -128,5 +136,10 @@ interface SettingsRepository {
     suspend fun setGraphicsProfileMode(mode: GraphicsProfileMode)
     suspend fun setLastUpdateCheckMs(timestampMs: Long)
     suspend fun setActiveCourseTrackId(trackId: String)
+    suspend fun setSrsTargetRetention(retention: Float)
     suspend fun recordContinueLearning(modeRoute: String, wordbookId: String?, lastWordLemma: String?)
+    suspend fun saveModeSessionSnapshot(snapshot: ModeSessionSnapshot)
+    suspend fun getModeSessionSnapshotOnce(trackId: String, modeId: String): ModeSessionSnapshot?
+    suspend fun clearModeSessionSnapshots()
+    suspend fun saveCustomPlayConfig(mode: CustomPlayMode, filter: SessionFilter)
 }

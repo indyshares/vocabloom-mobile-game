@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <!-- CC0-1.0 Spread Lip Posture (/iː, ɪ, e/): corners pulled horizontally -->
+    <path
+        android:fillColor="#FFFCECE6"
+        android:pathData="M16,12 L144,12 A12,12 0 0 1 156,24 L156,96 A12,12 0 0 1 144,108 L16,108 A12,12 0 0 1 4,96 L4,24 A12,12 0 0 1 16,12 Z" />
+    <!-- Narrow wide opening -->
+    <path
+        android:fillColor="#FF592533"
+        android:pathData="M24,60 Q80,48 136,60 Q80,72 24,60 Z" />
+    <!-- Upper & lower teeth edges -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40,54 L120,54 L116,59 L44,59 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M44,62 L116,62 L114,66 L46,66 Z" />
+    <!-- Upper spread lip -->
+    <path
+        android:fillColor="#FFE57B8E"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M16,60 C42,40 66,40 80,45 C94,40 118,40 144,60 C116,52 44,52 16,60 Z" />
+    <!-- Lower spread lip -->
+    <path
+        android:fillColor="#FFEE95A6"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M16,60 C44,68 116,68 144,60 C122,82 100,84 80,84 C60,84 38,82 16,60 Z" />
+</vector>

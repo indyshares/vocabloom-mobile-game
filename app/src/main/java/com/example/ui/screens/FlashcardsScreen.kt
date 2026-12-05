@@ -160,11 +160,38 @@ fun FlashcardsScreen(
                         cardsPicked = state.cardsPickedCount,
                         cardsRated = state.cardsRatedCount,
                         xpEarned = state.xpEarnedThisSession,
-                        onPlayAgain = { viewModel.loadSession(state.filter) },
-                        onBackToMenu = onBack
+                        onPlayAgain = { viewModel.replayCurrentSet() },
+                        onBackToMenu = onBack,
+                        isMiniQuizReady = state.miniQuizQuestions.isNotEmpty(),
+                        miniQuizQuestions = state.miniQuizQuestions,
+                        miniQuizActive = state.miniQuizActive,
+                        miniQuizIndex = state.miniQuizIndex,
+                        miniQuizSelectedOption = state.miniQuizSelectedOption,
+                        miniQuizSubmitted = state.miniQuizSubmitted,
+                        miniQuizCorrectCount = state.miniQuizCorrectCount,
+                        miniQuizDone = state.miniQuizDone,
+                        onStartMiniQuiz = { viewModel.startMiniRetrievalCheck() },
+                        onAnswerMiniQuiz = { viewModel.answerMiniRetrieval(it) },
+                        onNextMiniQuiz = { viewModel.nextMiniRetrievalQuestion() },
+                        onStartNewSet = { viewModel.startNewSet() }
                     )
                 }
                 else -> {
+                    if (state.isReplayingSnapshot) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = c.secondaryContainer,
+                            border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.4f)),
+                            modifier = Modifier.testTag("flashcards_replay_badge")
+                        ) {
+                            Text(
+                                text = s.get("session_replaying_badge"),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = c.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
                     val card = state.currentCard!!
                     val scrollState = rememberScrollState()
                     val coroutineScope = rememberCoroutineScope()
@@ -391,7 +418,8 @@ fun FlashcardsScreen(
                         ClaySrsRatingBar(
                             card = card,
                             onRate = { viewModel.rateAndAdvance(it) },
-                            useTestTags = true
+                            useTestTags = true,
+                            targetRetention = state.targetRetention.toDouble()
                         )
                     }
 

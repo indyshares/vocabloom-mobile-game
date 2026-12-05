@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <!-- CC0-1.0 Dental Fricative Posture (/θ, ð/): tongue tip gently between teeth -->
+    <path
+        android:fillColor="#FFFCECE6"
+        android:pathData="M16,12 L144,12 A12,12 0 0 1 156,24 L156,96 A12,12 0 0 1 144,108 L16,108 A12,12 0 0 1 4,96 L4,24 A12,12 0 0 1 16,12 Z" />
+    <!-- Oral cavity -->
+    <path
+        android:fillColor="#FF592533"
+        android:pathData="M34,56 Q80,44 126,56 Q116,74 80,74 Q44,74 34,56 Z" />
+    <!-- Upper teeth -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFCCC0C8"
+        android:strokeWidth="1.4"
+        android:pathData="M44,48 L116,48 L114,58 L46,58 Z" />
+    <!-- Tongue tip protruding slightly between incisors -->
+    <path
+        android:fillColor="#FFF47A8F"
+        android:strokeColor="#FFC84B63"
+        android:strokeWidth="2"
+        android:pathData="M48,60 Q80,52 112,60 Q108,71 80,71 Q52,71 48,60 Z" />
+    <!-- Lower lip -->
+    <path
+        android:fillColor="#FFEE95A6"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M24,62 C48,70 112,70 136,62 C118,90 98,94 80,94 C62,94 42,90 24,62 Z" />
+    <!-- Upper lip -->
+    <path
+        android:fillColor="#FFE57B8E"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.2"
+        android:pathData="M24,56 C46,36 66,34 80,41 C94,34 114,36 136,56 C112,48 48,48 24,56 Z" />
+</vector>

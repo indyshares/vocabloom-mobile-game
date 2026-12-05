@@ -29,6 +29,16 @@ data class ContinueLearningState(
     val lastTimestampMs: Long = 0L
 )
 
+data class ModeSessionSnapshot(
+    val modeId: String,
+    val courseTrackId: String,
+    val wordEntryIds: List<String>,
+    val previewWords: List<String> = emptyList(),
+    val lastScorePercent: Int? = null,
+    val customModeName: String? = null,
+    val updatedAtMs: Long = 0L
+)
+
 data class DailyRewardStatus(
     val todayDate: String,
     val isClaimedToday: Boolean,

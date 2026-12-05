@@ -111,6 +111,12 @@ fun SoundLessonScreen(
 
             val steps = LessonStepKind.entries
             val activeStep = steps[state.currentStepIndex.coerceIn(0, steps.lastIndex)]
+            val activePhase = when (activeStep) {
+                LessonStepKind.DISCOVER, LessonStepKind.LISTEN -> 0
+                LessonStepKind.OBSERVE, LessonStepKind.UNDERSTAND -> 1
+                LessonStepKind.PRACTICE, LessonStepKind.CHALLENGE -> 2
+                LessonStepKind.REVIEW -> 3
+            }
 
             Column(
                 modifier = Modifier
@@ -118,6 +124,58 @@ fun SoundLessonScreen(
                     .padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // 4-Phase Visual Progress Pill Bar
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val phases = if (isThai) {
+                        listOf(0 to "I. ฟังแยก", 2 to "II. สตูดิโอปาก", 4 to "III. ฝึกจริง", 6 to "IV. สรุป")
+                    } else {
+                        listOf(0 to "I. Ear", 2 to "II. Mouth", 4 to "III. Drills", 6 to "IV. Summary")
+                    }
+                    phases.forEachIndexed { phaseIdx, (startStep, phaseTitle) ->
+                        val isDonePhase = phaseIdx < activePhase
+                        val isCurrentPhase = phaseIdx == activePhase
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = when {
+                                isCurrentPhase -> c.primaryContainer
+                                isDonePhase -> c.successContainer
+                                else -> c.surfaceSecondary
+                            },
+                            border = BorderStroke(
+                                width = if (isCurrentPhase) 1.5.dp else 1.dp,
+                                color = when {
+                                    isCurrentPhase -> c.primary
+                                    isDonePhase -> c.success
+                                    else -> c.border
+                                }
+                            ),
+                            onClick = { viewModel.goToStep(startStep) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("sa_phase_pill_$phaseIdx")
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                            ) {
+                                Text(
+                                    text = phaseTitle,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = when {
+                                        isCurrentPhase -> c.onPrimaryContainer
+                                        isDonePhase -> c.onSuccessContainer
+                                        else -> c.textSecondary
+                                    },
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+
                 ClayProgressBar(
                     progress = (activeStep.ordinal + 1).toFloat() / steps.size.toFloat(),
                     height = 8.dp,
@@ -144,7 +202,9 @@ fun SoundLessonScreen(
                     onSelectAccent = { viewModel.setAccent(it) },
                     ukStudioInstalled = state.ukStudioInstalled,
                     usStudioInstalled = state.usStudioInstalled,
-                    isThai = isThai
+                    isThai = isThai,
+                    playbackSpeed = state.playbackSpeed,
+                    onSelectSpeed = { viewModel.setPlaybackSpeed(it) }
                 )
                 AudioPlaybackOriginBadge(status = state.playbackStatus, isThai = isThai)
             }
@@ -174,9 +234,11 @@ fun SoundLessonScreen(
                     LessonStepKind.OBSERVE -> LessonObserveStep(
                         course = course,
                         lesson = lesson,
-                        accent = state.activeAccent,
+                        state = state,
                         isThai = isThai,
-                        onPlayPhoneme = { ph, slow -> viewModel.playPhoneme(ph, slow) }
+                        onPlayPhoneme = { ph, slow -> viewModel.playPhoneme(ph, slow) },
+                        onStartLiveMic = { word, ipa -> viewModel.startLiveMicCheck(word, ipa) },
+                        onStopLiveMic = { viewModel.stopLiveMicCheck() }
                     )
                     LessonStepKind.UNDERSTAND -> LessonUnderstandStep(
                         lesson = lesson,
@@ -452,11 +514,14 @@ private fun LessonListenStep(
 private fun LessonObserveStep(
     course: SoundCourse,
     lesson: SoundLesson,
-    accent: Accent,
+    state: SoundAcademyUiState,
     isThai: Boolean,
-    onPlayPhoneme: (com.example.domain.model.PhonemeSpec, Boolean) -> Unit
+    onPlayPhoneme: (com.example.domain.model.PhonemeSpec, Boolean) -> Unit,
+    onStartLiveMic: (String, String?) -> Unit,
+    onStopLiveMic: () -> Unit
 ) {
     val c = ClayTheme.colors
+    val accent = state.activeAccent
     val observed = remember(course, lesson) {
         lesson.observePhonemeIds.mapNotNull { course.phonemeById[it] }
     }
@@ -490,6 +555,15 @@ private fun LessonObserveStep(
             isThai = isThai,
             onPlayNormal = { onPlayPhoneme(active, false) },
             onPlaySlow = { onPlayPhoneme(active, true) }
+        )
+        LiveSpeechPracticeCard(
+            targetWord = active.exampleWord(accent),
+            targetIpa = active.exampleIpa(accent),
+            captureState = state.speechCaptureState,
+            pronResult = state.shadowPronResult,
+            isThai = isThai,
+            onStartCheck = { onStartLiveMic(active.exampleWord(accent), active.exampleIpa(accent)) },
+            onStopCheck = onStopLiveMic
         )
     } else {
         ClayCard(containerColor = c.surface, contentPadding = PaddingValues(14.dp)) {
@@ -571,7 +645,11 @@ private fun LessonExercisesStep(
             onStartRecording = { viewModel.startShadowRecording() },
             onStopRecording = { viewModel.stopShadowRecording() },
             onPlayRecording = { viewModel.playShadowRecording() },
-            onStopPlayback = { viewModel.stopShadowPlayback() }
+            onStopPlayback = { viewModel.stopShadowPlayback() },
+            speechCaptureState = state.speechCaptureState,
+            shadowPronResult = state.shadowPronResult,
+            onStartLiveMic = { word, ipa -> viewModel.startLiveMicCheck(word, ipa) },
+            onStopLiveMic = { viewModel.stopLiveMicCheck() }
         )
     }
 }

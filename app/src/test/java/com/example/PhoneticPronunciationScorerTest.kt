@@ -71,4 +71,33 @@ class PhoneticPronunciationScorerTest {
         assertEquals(PronunciationGrade.NEEDS_PRACTICE, result.grade)
         assertEquals("", result.recognizedText)
     }
+
+    @Test
+    fun `thai L1 dental fricative and final consonant diagnostics fire on typical substitutions`() {
+        val thResult = PhoneticPronunciationScorer.evaluate(
+            targetWord = "think",
+            targetIpa = "/θɪŋk/",
+            spokenHypotheses = listOf("tink"),
+            engineUsed = "Vosk Offline STT"
+        )
+        assertEquals(com.example.domain.logic.ThaiL1PitfallTag.DENTAL_FRICATIVE_TH, thResult.pitfallTag)
+        assertFalse(thResult.diagnosticTipTh.isNullOrBlank())
+
+        val voicedVsVoiceless = PhoneticPronunciationScorer.evaluate(
+            targetWord = "weather",
+            targetIpa = "/ˈweð.ər/",
+            spokenHypotheses = listOf("wetter"),
+            engineUsed = "Vosk Offline STT"
+        )
+        assertEquals(com.example.domain.logic.ThaiL1PitfallTag.DENTAL_FRICATIVE_TH, voicedVsVoiceless.pitfallTag)
+
+        val xSound = PhoneticPronunciationScorer.evaluate(
+            targetWord = "fix",
+            targetIpa = "/fɪks/",
+            spokenHypotheses = listOf("fix"),
+            engineUsed = "Vosk Offline STT"
+        )
+        assertEquals(100, xSound.scorePercent)
+        assertTrue("Expected phonetic code 'ks' in ${xSound.targetPhonetic}", xSound.targetPhonetic.contains("ks", ignoreCase = true))
+    }
 }

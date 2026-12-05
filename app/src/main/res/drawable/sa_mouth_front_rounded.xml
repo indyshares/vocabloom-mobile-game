@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <!-- CC0-1.0 Rounded Lip Posture (/w, uː, ɔː, ʊ/): small protruded oval opening -->
+    <path
+        android:fillColor="#FFFCECE6"
+        android:pathData="M16,12 L144,12 A12,12 0 0 1 156,24 L156,96 A12,12 0 0 1 144,108 L16,108 A12,12 0 0 1 4,96 L4,24 A12,12 0 0 1 16,12 Z" />
+    <!-- Outer rounded lip ring -->
+    <path
+        android:fillColor="#FFE88296"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="2.4"
+        android:pathData="M48,60 C48,34 112,34 112,60 C112,88 48,88 48,60 Z" />
+    <!-- Inner rounded airway aperture -->
+    <path
+        android:fillColor="#FF52202E"
+        android:strokeColor="#FFB34E63"
+        android:strokeWidth="1.8"
+        android:pathData="M64,60 C64,48 96,48 96,60 C96,74 64,74 64,60 Z" />
+</vector>

@@ -28,7 +28,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -153,14 +156,47 @@ fun QuizScreen(
                     val accuracy = if (state.questions.isNotEmpty()) {
                         (state.correctCount * 100) / state.questions.size
                     } else 0
-                    Box(
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState()),
-                        contentAlignment = Alignment.Center
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        if (state.isJourneyFailedRetryRequired) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = c.warningContainer,
+                                border = BorderStroke(1.5.dp, c.warning.copy(alpha = 0.55f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("quiz_journey_fail_banner")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.WarningAmber,
+                                        contentDescription = null,
+                                        tint = c.onWarningContainer
+                                    )
+                                    Text(
+                                        text = s.format("quiz_journey_fail_notice", "accuracy" to accuracy),
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = c.onWarningContainer
+                                    )
+                                }
+                            }
+                        }
+
                         LessonResultCard(
-                            title = s.get("quiz_finished"),
+                            title = if (state.isJourneyFailedRetryRequired) {
+                                s.get("quiz_journey_fail_title")
+                            } else {
+                                s.get("quiz_finished")
+                            },
                             subtitle = s.format(
                                 "quiz_score_summary",
                                 "correct" to state.correctCount,
@@ -169,14 +205,45 @@ fun QuizScreen(
                                 "xp" to state.xpEarned
                             ),
                             xpEarned = state.xpEarned,
-                            coinsEarned = (state.correctCount * 3).coerceAtLeast(10),
+                            coinsEarned = if (state.isJourneyFailedRetryRequired) 5 else (state.correctCount * 3).coerceAtLeast(10),
                             accuracyPercent = accuracy,
                             streakDays = 1,
-                            primaryLabel = s.get("quiz_play_new"),
-                            onPrimary = { viewModel.replayCurrentFilter() },
+                            primaryLabel = if (state.isJourneyFailedRetryRequired) {
+                                s.get("quiz_retry_stage_cta")
+                            } else {
+                                s.get("quiz_replay_same_cta")
+                            },
+                            onPrimary = {
+                                if (state.isJourneyFailedRetryRequired) viewModel.startNewQuiz()
+                                else viewModel.replayCurrentFilter()
+                            },
                             secondaryLabel = s.get("quiz_back_menu"),
                             onSecondary = onBack
                         )
+
+                        if (state.missedQuestions.isNotEmpty()) {
+                            ClayButton(
+                                text = s.format("quiz_adaptive_retry_cta", "count" to state.missedQuestions.size),
+                                style = ClayButtonStyle.SECONDARY,
+                                onClick = { viewModel.startAdaptiveRetryRound() },
+                                leadingIcon = { Icon(Icons.Rounded.Replay, contentDescription = null) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("quiz_adaptive_retry_button")
+                            )
+                        }
+
+                        if (!state.isJourneyNode) {
+                            ClayButton(
+                                text = s.get("quiz_start_new_set_cta"),
+                                style = ClayButtonStyle.OUTLINE,
+                                onClick = { viewModel.startNewQuiz() },
+                                leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("quiz_start_new_button")
+                            )
+                        }
                     }
                 }
                 state.currentQuestion != null -> {
@@ -233,9 +300,37 @@ fun QuizScreen(
                                                 )
                                             }
                                             q.wordEntry.cefrLevel?.let { CefrBadge(level = it) }
+                                            if (q.isRetry) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = c.warningContainer,
+                                                    modifier = Modifier.testTag("quiz_retry_badge")
+                                                ) {
+                                                    Text(
+                                                        text = s.get("quiz_retry_round_badge"),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                        color = c.onWarningContainer,
+                                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            } else if (state.isReplayingSnapshot) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = c.primaryContainer,
+                                                    modifier = Modifier.testTag("quiz_replay_badge")
+                                                ) {
+                                                    Text(
+                                                        text = s.get("session_replaying_badge"),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                        color = c.onPrimaryContainer,
+                                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                            }
                                         }
                                         val canPlayAudio = q.type == QuizQuestionType.MEANING_EN_TO_TH ||
                                             q.type == QuizQuestionType.PART_OF_SPEECH ||
+                                            q.type == QuizQuestionType.LISTENING_COMPREHENSION ||
                                             state.isAnswerSubmitted
 
                                         ClayIconButton(
@@ -260,6 +355,24 @@ fun QuizScreen(
                                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
                                         color = c.textPrimary
                                     )
+
+                                    if (q.type == QuizQuestionType.LISTENING_COMPREHENSION && !state.isAnswerSubmitted) {
+                                        ClayButton(
+                                            text = s.get("quiz_listening_play_cta"),
+                                            style = ClayButtonStyle.SECONDARY,
+                                            onClick = { viewModel.speakPromptWord() },
+                                            minHeight = 46.dp,
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                                    contentDescription = null
+                                                )
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("quiz_listening_play_button")
+                                        )
+                                    }
 
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -322,11 +435,16 @@ fun QuizScreen(
                         )
                     } else {
                         val gotItRight = state.selectedOptionIndex == q.correctOptionIndex
+                        val detailedExplanation = if (!gotItRight && !state.selectedWrongContrastNote.isNullOrBlank()) {
+                            "${state.selectedWrongContrastNote}\n\n${q.explanation}"
+                        } else {
+                            q.explanation
+                        }
                         AppLessonFeedbackBanner(
                             visible = true,
                             isCorrect = gotItRight,
                             title = if (gotItRight) s.get("quiz_correct_title") else s.get("quiz_wrong_title"),
-                            explanation = q.explanation,
+                            explanation = detailedExplanation,
                             continueLabel = if (state.currentIndex + 1 < state.questions.size) {
                                 s.get("quiz_continue_cta")
                             } else {

@@ -556,6 +556,40 @@
   "course_track_active_badge": "Active",
   "course_switch_cta": "Switch Course",
   "play_hub_track_label": "Active Vocabulary Course",
-  "play_hub_all_tracks_cta": "All Courses"
+  "play_hub_all_tracks_cta": "All Courses",
+
+  "session_chooser_title": "Choose Content • {mode}",
+  "session_chooser_desc": "Found your last practiced set ({count} words). Would you like to replay the same set or start fresh?",
+  "session_choice_replay_cta": "Replay Same Set",
+  "session_choice_new_cta": "Start New Set",
+  "session_saved_count_chip": "Last set: {count}",
+  "session_replaying_badge": "Replaying Last Set",
+
+  "flashcards_mini_quiz_title": "Quick Active Recall Check",
+  "flashcards_mini_quiz_cta": "Quick {count}-Word Recall Check",
+  "flashcards_mini_quiz_done": "Recall Check Complete: {correct}/{total} correct!",
+
+  "quiz_journey_fail_title": "Stage Not Passed Yet",
+  "quiz_journey_fail_notice": "You scored {accuracy}%. Reach at least 50% accuracy to pass this stage and earn stars!",
+  "quiz_retry_stage_cta": "Retry Stage",
+  "quiz_replay_same_cta": "Replay Same Set",
+  "quiz_start_new_set_cta": "Start New Set",
+  "quiz_adaptive_retry_cta": "Review Missed Questions ({count})",
+  "quiz_retry_round_badge": "Missed Retry",
+  "quiz_listening_play_cta": "Tap to Listen (No Spoilers)",
+
+  "review_fallback_leeches": "Practice Difficult Words (Leeches)",
+  "review_fallback_ahead": "Review Ahead (Upcoming)",
+  "review_fallback_replay": "Replay Last Review Set",
+  "review_fsrs_recall_chip": "Recall Prob: {pct}%",
+  "review_fsrs_stability_chip": "Stability: {days}d",
+  "review_fsrs_target_chip": "Target {pct}",
+
+  "custom_sec_presets": "Smart Presets",
+  "custom_preset_quick_10": "Quick 10 New",
+  "custom_preset_favorites": "Favorites Quiz",
+  "custom_preset_oxford_core": "Oxford A1–A2",
+  "custom_preset_academic": "IELTS / AWL",
+  "custom_replay_cta": "Replay Last Custom Set ({count} words)"
 }
 

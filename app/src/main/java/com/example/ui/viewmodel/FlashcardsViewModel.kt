@@ -7,9 +7,12 @@ import com.example.data.audio.AudioPlaybackState
 import com.example.di.AppContainer
 import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
+import com.example.domain.logic.QuizGenerator
+import com.example.domain.logic.QuizQuestion
 import com.example.domain.model.Accent
 import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.ReviewRating
 import com.example.domain.model.SessionFilter
@@ -36,10 +39,19 @@ data class FlashcardsUiState(
     val cardsRatedCount: Int = 0,
     val xpEarnedThisSession: Int = 0,
     val selectedAccent: Accent = Accent.US,
+    val targetRetention: Float = 0.90f,
     val isLoading: Boolean = true,
     val showFilterSheet: Boolean = false,
     val swipeFeedbackKey: String? = null,
-    val swipeFeedbackNonce: Long = 0L
+    val swipeFeedbackNonce: Long = 0L,
+    val isReplayingSnapshot: Boolean = false,
+    val miniQuizQuestions: List<QuizQuestion> = emptyList(),
+    val miniQuizActive: Boolean = false,
+    val miniQuizIndex: Int = 0,
+    val miniQuizSelectedOption: Int? = null,
+    val miniQuizSubmitted: Boolean = false,
+    val miniQuizCorrectCount: Int = 0,
+    val miniQuizDone: Boolean = false
 ) {
     val currentCard: WordEntry? get() = cards.getOrNull(currentIndex)
 }
@@ -48,7 +60,8 @@ class FlashcardsViewModel(
     private val container: AppContainer,
     private val useCustomFilter: Boolean = false,
     private val initialCefr: String? = null,
-    private val journeyNodeId: String? = null
+    private val journeyNodeId: String? = null,
+    private val replayPreviousSet: Boolean = false
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FlashcardsUiState())
@@ -82,55 +95,208 @@ class FlashcardsViewModel(
             _uiState.update {
                 it.copy(
                     selectedAccent = settings.preferredAccent,
+                    targetRetention = settings.srsTargetRetention,
                     filter = initialFilter
                 )
             }
-            loadSession(initialFilter)
+            loadSessionInternal(initialFilter, useReplay = replayPreviousSet)
         }
     }
 
     fun loadSession(filter: SessionFilter) {
         viewModelScope.launch {
-            journeyRecordedForRound = false
-            _uiState.update { it.copy(isLoading = true, filter = filter, showFilterSheet = false) }
-            pickedEntryIds.clear()
-            var sessionCards = container.vocabularyRepository.getSessionWordEntries(filter)
-            if (sessionCards.isEmpty() && !journeyNodeId.isNullOrBlank() && filter.hasAnyFilter) {
-                if (filter.effectiveWordbooks.isNotEmpty()) {
-                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
-                        filter.copy(cefrLevel = null, cefrLevels = emptySet())
-                    )
-                }
-                if (sessionCards.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
-                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
-                        SessionFilter(
-                            cefrLevel = filter.cefrLevel,
-                            cefrLevels = filter.cefrLevels,
-                            sessionSize = filter.sessionSize
-                        )
-                    )
-                }
-                if (sessionCards.isEmpty()) {
-                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
-                        SessionFilter(sessionSize = filter.sessionSize)
-                    )
-                }
-            }
-            container.settingsRepository.recordContinueLearning(
-                modeRoute = "flashcards",
-                wordbookId = filter.effectiveWordbooks.firstOrNull(),
-                lastWordLemma = sessionCards.firstOrNull()?.lemma
+            loadSessionInternal(filter, useReplay = false)
+        }
+    }
+
+    fun replayCurrentSet() {
+        val currentCards = _uiState.value.cards
+        if (currentCards.isEmpty()) {
+            loadSession(_uiState.value.filter)
+            return
+        }
+        journeyRecordedForRound = false
+        pickedEntryIds.clear()
+        _uiState.update {
+            it.copy(
+                currentIndex = 0,
+                isRevealed = false,
+                isSessionComplete = false,
+                cardsPickedCount = 0,
+                cardsRatedCount = 0,
+                xpEarnedThisSession = 0,
+                isReplayingSnapshot = true,
+                miniQuizActive = false,
+                miniQuizIndex = 0,
+                miniQuizSelectedOption = null,
+                miniQuizSubmitted = false,
+                miniQuizCorrectCount = 0,
+                miniQuizDone = false
             )
+        }
+    }
+
+    fun startNewSet() {
+        viewModelScope.launch {
+            loadSessionInternal(_uiState.value.filter, useReplay = false)
+        }
+    }
+
+    private suspend fun loadSessionInternal(filter: SessionFilter, useReplay: Boolean) {
+        journeyRecordedForRound = false
+        _uiState.update { it.copy(isLoading = true, filter = filter, showFilterSheet = false) }
+        pickedEntryIds.clear()
+
+        val settings = container.settingsRepository.settings.first()
+        val trackId = if (!journeyNodeId.isNullOrBlank()) {
+            GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+        } else {
+            settings.activeCourseTrackId
+        }
+        val modeId = if (useCustomFilter) "custom_play" else "flashcards"
+
+        var sessionCards: List<WordEntry> = emptyList()
+        var replayed = false
+        if (useReplay && journeyNodeId.isNullOrBlank()) {
+            val snap = container.settingsRepository.getModeSessionSnapshotOnce(trackId, modeId)
+            if (snap != null && snap.wordEntryIds.isNotEmpty()) {
+                sessionCards = container.vocabularyRepository.getWordEntriesByIds(snap.wordEntryIds)
+                replayed = sessionCards.isNotEmpty()
+            }
+        }
+
+        if (sessionCards.isEmpty() && !journeyNodeId.isNullOrBlank() && initialCefr != null) {
+            sessionCards = container.vocabularyRepository.getJourneyUnitCohortEntries(
+                trackId = trackId,
+                cefr = initialCefr,
+                unitSize = 10
+            )
+        }
+
+        if (sessionCards.isEmpty()) {
+            sessionCards = container.vocabularyRepository.getSessionWordEntries(filter)
+        }
+        if (sessionCards.isEmpty() && !journeyNodeId.isNullOrBlank() && filter.hasAnyFilter) {
+            if (filter.effectiveWordbooks.isNotEmpty()) {
+                sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                    filter.copy(cefrLevel = null, cefrLevels = emptySet())
+                )
+            }
+            if (sessionCards.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
+                sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                    SessionFilter(
+                        cefrLevel = filter.cefrLevel,
+                        cefrLevels = filter.cefrLevels,
+                        sessionSize = filter.sessionSize
+                    )
+                )
+            }
+            if (sessionCards.isEmpty()) {
+                sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                    SessionFilter(sessionSize = filter.sessionSize)
+                )
+            }
+        }
+
+        if (journeyNodeId.isNullOrBlank() && sessionCards.isNotEmpty()) {
+            container.settingsRepository.saveModeSessionSnapshot(
+                ModeSessionSnapshot(
+                    modeId = modeId,
+                    courseTrackId = trackId,
+                    wordEntryIds = sessionCards.map { it.id },
+                    previewWords = sessionCards.take(4).map { it.lemma },
+                    lastScorePercent = null,
+                    updatedAtMs = System.currentTimeMillis()
+                )
+            )
+        }
+
+        val miniCheck = if (sessionCards.size >= 2) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val allForDistractors = container.vocabularyRepository.getAllActiveEntries()
+                QuizGenerator.generateQuestions(
+                    pool = sessionCards,
+                    questionCount = minOf(3, sessionCards.size),
+                    distractorPool = allForDistractors
+                )
+            }
+        } else emptyList()
+
+        container.settingsRepository.recordContinueLearning(
+            modeRoute = "flashcards",
+            wordbookId = filter.effectiveWordbooks.firstOrNull(),
+            lastWordLemma = sessionCards.firstOrNull()?.lemma
+        )
+        _uiState.update {
+            it.copy(
+                cards = sessionCards,
+                currentIndex = 0,
+                isRevealed = false,
+                isSessionComplete = false,
+                cardsPickedCount = 0,
+                cardsRatedCount = 0,
+                xpEarnedThisSession = 0,
+                targetRetention = settings.srsTargetRetention,
+                isLoading = false,
+                isReplayingSnapshot = replayed,
+                miniQuizQuestions = miniCheck,
+                miniQuizActive = false,
+                miniQuizIndex = 0,
+                miniQuizSelectedOption = null,
+                miniQuizSubmitted = false,
+                miniQuizCorrectCount = 0,
+                miniQuizDone = false
+            )
+        }
+    }
+
+    fun startMiniRetrievalCheck() {
+        if (_uiState.value.miniQuizQuestions.isEmpty()) return
+        _uiState.update {
+            it.copy(
+                miniQuizActive = true,
+                miniQuizIndex = 0,
+                miniQuizSelectedOption = null,
+                miniQuizSubmitted = false,
+                miniQuizCorrectCount = 0,
+                miniQuizDone = false
+            )
+        }
+    }
+
+    fun answerMiniRetrieval(optionIdx: Int) {
+        val st = _uiState.value
+        val q = st.miniQuizQuestions.getOrNull(st.miniQuizIndex) ?: return
+        if (st.miniQuizSubmitted) return
+        val correct = optionIdx == q.correctOptionIndex
+        container.gameAudioManager.playGameplaySfx(
+            if (correct) GameplaySfxEvent.QUIZ_CORRECT else GameplaySfxEvent.QUIZ_WRONG
+        )
+        _uiState.update {
+            it.copy(
+                miniQuizSelectedOption = optionIdx,
+                miniQuizSubmitted = true,
+                miniQuizCorrectCount = if (correct) it.miniQuizCorrectCount + 1 else it.miniQuizCorrectCount,
+                xpEarnedThisSession = it.xpEarnedThisSession + if (correct) 8 else 2
+            )
+        }
+    }
+
+    fun nextMiniRetrievalQuestion() {
+        val st = _uiState.value
+        if (st.miniQuizIndex + 1 < st.miniQuizQuestions.size) {
             _uiState.update {
                 it.copy(
-                    cards = sessionCards,
-                    currentIndex = 0,
-                    isRevealed = false,
-                    isSessionComplete = false,
-                    cardsPickedCount = 0,
-                    cardsRatedCount = 0,
-                    xpEarnedThisSession = 0,
-                    isLoading = false
+                    miniQuizIndex = it.miniQuizIndex + 1,
+                    miniQuizSelectedOption = null,
+                    miniQuizSubmitted = false
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    miniQuizActive = false,
+                    miniQuizDone = true
                 )
             }
         }
@@ -359,10 +525,11 @@ class FlashcardsViewModel(
         private val container: AppContainer,
         private val useCustomFilter: Boolean = false,
         private val initialCefr: String? = null,
-        private val journeyNodeId: String? = null
+        private val journeyNodeId: String? = null,
+        private val replayPreviousSet: Boolean = false
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            FlashcardsViewModel(container, useCustomFilter, initialCefr, journeyNodeId) as T
+            FlashcardsViewModel(container, useCustomFilter, initialCefr, journeyNodeId, replayPreviousSet) as T
     }
 }

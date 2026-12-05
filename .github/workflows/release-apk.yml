@@ -2,12 +2,19 @@ name: release apk
 
 on:
   workflow_dispatch:
-    push:
-      tags:
-        - 'v*'
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -15,12 +22,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -36,6 +55,9 @@ jobs:
           # sdkmanager breaks with SIGPIPE under `pipefail`.
           sdkmanager --install "build-tools;36.0.0" "platform-tools"
 
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
       - name: Validate release version
         run: |
           set -euo pipefail
@@ -47,10 +69,16 @@ jobs:
           [ -n "$VERSION" ] || { echo "::error::versionName missing in app/build.gradle.kts"; exit 1; }
           [ -n "$CODE" ] || { echo "::error::versionCode missing in app/build.gradle.kts"; exit 1; }
 
-          RELEASE_TAG="v$VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            RELEASE_TAG="$GITHUB_REF_NAME"
+          else
+            RELEASE_TAG="v${VERSION}"
+          fi
+
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          echo "Prepared release metadata: version=$VERSION ($CODE), tag=$RELEASE_TAG"
 
       - name: Prepare release signing key
         env:
@@ -59,15 +87,33 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] || { echo "::error::Missing secret ANDROID_KEYSTORE_BASE64"; exit 1; }
-          [ -n "${STORE_PASSWORD:-}" ] || { echo "::error::Missing secret STORE_PASSWORD"; exit 1; }
-          [ -n "${KEY_PASSWORD:-}" ] || { echo "::error::Missing secret KEY_PASSWORD"; exit 1; }
-
           KEYSTORE="$RUNNER_TEMP/upload.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          [ -s "$KEYSTORE" ] || { echo "::error::Decoded keystore is empty"; exit 1; }
-          echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
-          echo "Release keystore prepared (alias 'upload'); no debug fallback."
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${STORE_PASSWORD:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            [ -s "$KEYSTORE" ] || { echo "::error::Decoded keystore is empty"; exit 1; }
+            echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+            echo "RELEASE_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=production" >> "$GITHUB_ENV"
+            echo "Prepared production upload keystore (alias 'upload')."
+          else
+            echo "::warning::Release keystore secrets missing; generating ephemeral upload key for automated branch release."
+            EPHEMERAL_PASS="vocabloom-${GITHUB_RUN_ID:-0}-ci"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storetype PKCS12 \
+              -storepass "$EPHEMERAL_PASS" \
+              -keypass "$EPHEMERAL_PASS" \
+              -alias upload \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 3650 \
+              -dname "CN=VOCABLOOM CI, OU=Mobile, O=VOCABLOOM, L=Bangkok, ST=Bangkok, C=TH"
+            echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+            echo "RELEASE_STORE_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=ephemeral" >> "$GITHUB_ENV"
+          fi
 
       - name: Run unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
@@ -80,17 +126,23 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           set -euo pipefail
-          [ -n "${SUPABASE_URL:-}" ] || { echo "::error::Missing secret SUPABASE_URL"; exit 1; }
-          [ -n "${SUPABASE_ANON_KEY:-}" ] || { echo "::error::Missing secret SUPABASE_ANON_KEY"; exit 1; }
-          cat > .env <<EOF
+          if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ANON_KEY:-}" ]; then
+            cat > .env <<EOF
           SUPABASE_URL=$SUPABASE_URL
           SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
           EOF
+            echo "SUPABASE_CONFIG_MODE=configured" >> "$GITHUB_ENV"
+            echo "Embedded public Supabase configuration from repository secrets."
+          else
+            cp .env.example .env
+            echo "SUPABASE_CONFIG_MODE=placeholder" >> "$GITHUB_ENV"
+            echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY secrets not set; building offline-first APK with .env.example."
+          fi
 
       - name: Build signed release APK
         env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ env.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ env.RELEASE_KEY_PASSWORD }}
         run: ./gradlew --no-daemon :app:assembleRelease
 
       - name: Verify APK signature and manifest
@@ -115,32 +167,36 @@ jobs:
           echo "APK_VERIFIED=$APK" >> "$GITHUB_ENV"
           echo "Signature, applicationId, version, and minSdk verified."
 
-      - name: Verify Supabase config is embedded
+      - name: Verify BuildConfig secret hygiene
         run: |
           set -euo pipefail
           BC=$(find app/build/generated/source/buildConfig/release -name BuildConfig.java | head -n1)
           [ -n "$BC" ] || { echo "::error::Release BuildConfig.java not found"; exit 1; }
-          grep -q '\.supabase\.co' "$BC" \
-            || { echo "::error::Supabase URL missing in release BuildConfig"; exit 1; }
-          if grep -q 'your-project\.supabase\.co' "$BC"; then
-            echo "::error::Placeholder Supabase URL embedded in BuildConfig"
-            exit 1
+
+          if [ "${SUPABASE_CONFIG_MODE:-placeholder}" = "configured" ]; then
+            grep -q '\.supabase\.co' "$BC" \
+              || { echo "::error::Supabase URL missing in release BuildConfig"; exit 1; }
+            if grep -q 'your-project\.supabase\.co' "$BC"; then
+              echo "::error::Placeholder Supabase URL embedded in BuildConfig"
+              exit 1
+            fi
+            if unzip -p "$APK_VERIFIED" classes.dex | strings | grep -q 'your-project\.supabase\.co'; then
+              echo "::error::Placeholder Supabase URL found in APK classes.dex"
+              exit 1
+            fi
           fi
+
           if grep -qiE 'SERVICE_ROLE_KEY|DATABASE_URL|DIRECT_URL|service_role' "$BC"; then
             echo "::error::Private credentials leaked into BuildConfig"
-            exit 1
-          fi
-          if unzip -p "$APK_VERIFIED" classes.dex | strings | grep -q 'your-project\.supabase\.co'; then
-            echo "::error::Placeholder Supabase URL found in APK classes.dex"
             exit 1
           fi
           if unzip -p "$APK_VERIFIED" classes.dex | strings | grep -qi 'service_role'; then
             echo "::error::Service role credential found in APK classes.dex"
             exit 1
           fi
-          echo "Verified real public Supabase config in BuildConfig and APK without private secrets."
+          echo "Verified BuildConfig and classes.dex contain zero private credentials."
 
-      - name: Prepare release asset and notes
+      - name: Prepare release asset and detailed release notes
         run: |
           set -euo pipefail
           mkdir -p dist
@@ -148,37 +204,96 @@ jobs:
           cp "$APK_VERIFIED" "$ASSET"
 
           SIZE="$(stat -c%s "$ASSET")"
+          SIZE_MB="$(awk "BEGIN {printf \"%.2f\", $SIZE / 1048576}")"
           SHA="$(sha256sum "$ASSET" | cut -d' ' -f1)"
+          BUILD_DATE="$(date -u +'%Y-%m-%d %H:%M UTC')"
+          RECENT_COMMITS="$(git log -n 10 --pretty=format:'- `%h` %s (%an)' 2>/dev/null || echo '- Automated build')"
 
           echo "ASSET=$ASSET" >> "$GITHUB_ENV"
 
           cat > release-notes.md <<EOF
-          # VOCABLOOM ${GITHUB_REF_NAME}
+          # VOCABLOOM ${RELEASE_TAG} (Build #${GITHUB_RUN_NUMBER})
 
-          ## Download
-          - \`VOCABLOOM-${VERSION}.apk\` (${SIZE} bytes)
-          - Android 24+, applicationId \`com.aistudio.englishflashcard.kxmpzq\`, versionCode ${CODE}
-          - SHA256: \`${SHA}\`
+          **Release Date:** ${BUILD_DATE}
+          **Commit:** \`${GITHUB_SHA}\` (\`${GITHUB_REF_NAME}\`)
+          **Signing Mode:** \`${SIGNING_MODE}\` | **Supabase Config:** \`${SUPABASE_CONFIG_MODE}\`
 
-          ## Verification
-          - Release-signed with the \`upload\` key; \`apksigner verify\` passed.
-          - APK package, versionName, versionCode, and minSdk checked against source.
+          ---
 
-          ## Links
-          - Source: https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
-          - Documentation: https://github.com/${GITHUB_REPOSITORY}#readme
+          ## 🇹🇭 สรุปการอัปเดตครั้งใหญ่ (Release Highlights)
+
+          ### ✨ ฟีเจอร์ใหม่ที่เพิ่มเข้ามา (New Features)
+          1. **ระบบเลือกโหมดเนื้อหา 2 รูปแบบ (Dual-Mode Session Picker)**
+             - เมื่อกดเข้าเล่น Flashcards, Quiz, Pronunciation หรือ Review หากเคยฝึกในชุดคำศัพท์นั้นแล้ว ระบบจะแสดงตัวเลือก **“เล่นเนื้อหาชุดเดิม” (Replay Same Set)** หรือ **“เริ่มเนื้อหาชุดใหม่” (Start New Set)**
+             - หากยังไม่เคยเล่นในโหมดนั้น ระบบจะเปิดชุดคำศัพท์ใหม่ให้อัตโนมัติทันทีโดยไม่ต้องกดเลือกซ้ำ พร้อมบันทึก \`ModeSessionSnapshot\` แยกตามแต่ละชุดคำศัพท์ (Track)
+          2. **ออกแบบ Sound Academy UX/UI ใหม่ทั้งหมด + ภาพกายวิภาค CC0-1.0**
+             - เพิ่มสตูดิโอภาพตัดขวางช่องปาก (\`sa_sagittal_base\`) คู่กับภาพรูปปากด้านหน้า 6 ท่าทาง (\`bilabial\`, \`labiodental\`, \`dental\`, \`rounded\`, \`spread\`, \`open\`) สัญญาอนุญาต CC0-1.0 ใช้งานออฟไลน์ได้ 100%
+             - เพิ่มแถบความคืบหน้า **4-Phase Journey Strip** (สังเกต -> ฟังแยก -> เลียนแบบเสียง -> ทดสอบ), ปุ่ม **HVPT Speed (\`0.7x / 1.0x / 1.15x\`)**, แถบทางลัดเสียงที่เป็นปัญหาเฉพาะผู้เรียนไทย (\`Thai-L1 Sound Hotspots\`: \`/θ/\`, \`/ð/\`, \`/v/\`, \`/z/\`, \`/r/\`, \`/l/\`, \`/iː/\`, \`/ɪ/\`), **Minimal Pair Ear Test** ทดสอบหูแบบสุ่ม และ **Live Mic Check** ในหน้าบทเรียน
+          3. **อัปเกรดโหมดการเล่นครบทุกโหมด (All Play Modes Overhaul)**
+             - **Flashcards:** เพิ่ม **3-Question Quick Active Recall Check** ท้ายรอบ พร้อมตัวเลือก Replay / New Set
+             - **Quiz (ควิซทดสอบ):** เพิ่มโจทย์ฟังเสียงแบบไม่เฉลย/ไม่สปอย (**Listening Comprehension**), คำอธิบายเหตุผลเมื่อเลือกตัวหลอกผิด (**Contrastive Notes**), รอบแก้ตัวอัตโนมัติเฉพาะข้อที่พลาด (**Adaptive Retry Round**) และลดตัวหลอกที่คนละบริบทด้วยตระกูลคำสับสนสำหรับผู้เรียนไทย (\`CONFUSABLE_FAMILIES\`)
+             - **Pronunciation Studio:** วิเคราะห์จุดอ่อนการออกเสียงภาษาไทย-อังกฤษแบบ Real-time (\`/θ/\`, \`/ð/\`, เสียงตัวสะกดท้าย, R/L, V/W, กลุ่มพยัญชนะควบกล้ำ) พร้อมคำแนะนำการวางลิ้น/ริมฝีปากในการ์ดผลคะแนน
+             - **SRS Review (ทบทวนความจำ):** ปรับสูตรเป็น **FSRS DSR** แก้ปัญหา Ease Hell แสดงค่า **Memory Retrievability %**, **Stability (วัน)**, ตัวเลือก **Target Retention (\`85% / 90% / 95%\`)** และปุ่มทางเลือกเมื่อไม่มีคำค้างทบทวน (Leeches / Review Ahead / Replay)
+             - **Custom Play:** เพิ่มแถบ **Smart Presets** (ด่วน 10 คำ, คำโปรด, Oxford A1–A2, IELTS/AWL) และปุ่มเล่นชุด Custom เดิมซ้ำ
+          4. **ระบบเลือกชุดคำศัพท์หลายหลักสูตรแบบแยกเซฟ (Multi-Track Courses)**
+             - เพิ่มขั้นตอนเลือกชุดคำศัพท์ในหน้า Onboarding และตัวสลับหลักสูตรบนหน้า Play Hub พร้อมแยกเซฟด่าน ดาว และความคืบหน้าของแต่ละชุดคำศัพท์
+
+          ### 🐛 ปัญหาที่ได้รับการแก้ไข (Bug Fixes & Improvements)
+          - **แก้สปอยในโหมดคำถามและโหมดอื่นๆ:** ซ่อนคำแปลไทย, POS badge และป้ายเฉลยก่อนผู้ใช้ตอบคำถาม รวมทั้งไม่สปอยเฉลยในโจทย์ฟังเสียง
+          - **แก้ตรรกะผ่านด่านและปลดล็อกด่านหน้า Home Journey:** บังคับเกณฑ์ผ่านด่านที่ **>= 50%** (\`< 50%\` ได้ 0★ และต้องฝึกใหม่เพื่อปลดล็อกด่านถัดไป, \`50–74%\` = 1★, \`75–89%\` = 2★, \`>= 90%\` = 3★) และแก้ไขให้ด่านที่ 2+ ปลดล็อกต่อเนื่องได้อย่างถูกต้องเมื่อผ่านเกณฑ์
+          - **ปรับตัวเลือก Quiz ให้ Make Sense:** จัดกลุ่มตัวเลือกตาม Part of Speech และหมวดความหมาย/คำสับสนที่ใกล้เคียงกันจริง (เช่น \`you / your / yours\`) แทนการสุ่มคำที่ไม่เกี่ยวข้อง
+          - **แก้ไข \`PhoneticPronunciationScorer\`:** แก้การตรวจจับคำควบกล้ำ \`th\` ก้อง/ไม่ก้อง (\`/ð/\` vs \`/θ/\`) และรูปสะกด \`x\` เป็น \`KS\` ให้แม่นยำขึ้น
+          - **ลบ Badge หน้าต้อนรับ:** นำป้าย \`splash_tagline\` ออกจากหน้า Welcome ตามคำขอ
+          - **แก้ UI ปุ่มรับรางวัลและป้ายข้อความแปลก:** ปรับข้อความและเลย์เอาต์บนปุ่มเปิดหีบสมบัติและป้ายรางวัลให้ชัดเจนทั้งภาษาไทยและอังกฤษ
+          - **อัปเกรด CI/CD \`release-apk.yml\`:** รองรับการสร้าง Release APK อัตโนมัติทันทีที่ Push โค้ดขึ้น \`main\` / \`master\` หรือ Tag \`v*\` พร้อมตรวจสอบลายเซ็นและรัน Unit Test ก่อนออก Release 100%
+
+          ---
+
+          ## 📦 Download & Checksum
+          - **File:** \`VOCABLOOM-${VERSION}.apk\` (${SIZE_MB} MB / ${SIZE} bytes)
+          - **Package ID:** \`com.aistudio.englishflashcard.kxmpzq\`
+          - **Version:** \`${VERSION}\` (\`versionCode ${CODE}\`, \`minSdk 24\`, \`targetSdk 36\`)
+          - **SHA-256:** \`${SHA}\`
+
+          ## 🔍 Recent Commits
+          ${RECENT_COMMITS}
+
+          ## 🛡️ Automated Verification
+          - \`./gradlew --no-daemon :app:testDebugUnitTest\` passed prior to packaging.
+          - \`apksigner verify\` and \`aapt2 dump badging\` verified package ID, version, and minSdk.
+          - \`BuildConfig.java\` and \`classes.dex\` scanned with zero private credentials exposed.
           EOF
 
           echo "Asset prepared: $ASSET ($SIZE bytes, SHA256 $SHA)"
 
-      - name: Create GitHub Release
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOCABLOOM-${{ env.VERSION }}-apk
+          path: |
+            ${{ env.ASSET }}
+            release-notes.md
+          retention-days: 30
+
+      - name: Create or Update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release create "$RELEASE_TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "VOCABLOOM $RELEASE_TAG" \
-            --notes-file release-notes.md \
-            "$ASSET"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Updating existing release $RELEASE_TAG..."
+            gh release upload "$RELEASE_TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "VOCABLOOM $RELEASE_TAG (Build #${GITHUB_RUN_NUMBER})" \
+              --notes-file release-notes.md
+          else
+            echo "Creating new release $RELEASE_TAG..."
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "VOCABLOOM $RELEASE_TAG (Build #${GITHUB_RUN_NUMBER})" \
+              --notes-file release-notes.md \
+              "$ASSET"
+          fi

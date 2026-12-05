@@ -409,6 +409,9 @@ object GamificationEngine {
     fun unitCefrFromJourneyNodeId(nodeId: String): String =
         baseJourneyNodeId(nodeId).substringBefore("_").uppercase()
 
+    fun unitKeyWordHints(cefr: String): List<String> =
+        journeyBlueprints.firstOrNull { it.cefr.equals(cefr, ignoreCase = true) }?.keyWordHints ?: emptyList()
+
     fun orderedJourneyNodeIds(
         trackId: String = com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID,
         availableCefrs: Set<String>? = null

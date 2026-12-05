@@ -556,6 +556,40 @@
   "course_track_active_badge": "กำลังเรียน",
   "course_switch_cta": "เปลี่ยนชุดศัพท์",
   "play_hub_track_label": "ชุดคำศัพท์ที่กำลังเรียน",
-  "play_hub_all_tracks_cta": "ดูทั้งหมด"
+  "play_hub_all_tracks_cta": "ดูทั้งหมด",
+
+  "session_chooser_title": "เลือกรูปแบบเนื้อหา • {mode}",
+  "session_chooser_desc": "พบชุดคำศัพท์ที่ฝึกไว้ล่าสุด ({count} คำ) คุณต้องการฝึกชุดเดิมซ้ำ หรือเริ่มคำศัพท์ชุดใหม่?",
+  "session_choice_replay_cta": "เล่นเนื้อหาชุดเดิม",
+  "session_choice_new_cta": "เริ่มเนื้อหาชุดใหม่",
+  "session_saved_count_chip": "ชุดล่าสุด {count} คำ",
+  "session_replaying_badge": "กำลังฝึกชุดเดิม",
+
+  "flashcards_mini_quiz_title": "ทดสอบจำแม่นหลังจบรอบ",
+  "flashcards_mini_quiz_cta": "ทบทวนความจำ {count} คำทันที",
+  "flashcards_mini_quiz_done": "ทดสอบจำแม่นสำเร็จ! ตอบถูก {correct}/{total} ข้อ",
+
+  "quiz_journey_fail_title": "ยังไม่ผ่านเกณฑ์ด่านนี้",
+  "quiz_journey_fail_notice": "ได้คะแนน {accuracy}% (ต้องได้ 50% ขึ้นไปเพื่อผ่านด่านและรับดาว) ลองฝึกใหม่อีกครั้งนะ!",
+  "quiz_retry_stage_cta": "ฝึกด่านนี้ใหม่อีกครั้ง",
+  "quiz_replay_same_cta": "เล่นเนื้อหาชุดเดิมซ้ำ",
+  "quiz_start_new_set_cta": "เริ่มเนื้อหาชุดใหม่",
+  "quiz_adaptive_retry_cta": "ทบทวนข้อที่ตอบผิด ({count} ข้อ)",
+  "quiz_retry_round_badge": "ทบทวนข้อที่พลาด",
+  "quiz_listening_play_cta": "กดเพื่อฟังเสียงคำศัพท์ (ไม่เฉลย)",
+
+  "review_fallback_leeches": "ฝึกคำผิดบ่อย (Leeches)",
+  "review_fallback_ahead": "ทบทวนล่วงหน้า (Upcoming)",
+  "review_fallback_replay": "เล่นชุดทบทวนเดิมซ้ำ",
+  "review_fsrs_recall_chip": "ความน่าจะเป็นจำได้ {pct}%",
+  "review_fsrs_stability_chip": "Stability: {days} วัน",
+  "review_fsrs_target_chip": "เป้าหมายจำ {pct}",
+
+  "custom_sec_presets": "ชุดตั้งค่าด่วน (Smart Presets)",
+  "custom_preset_quick_10": "ด่วน 10 คำใหม่",
+  "custom_preset_favorites": "เฉพาะคำโปรด",
+  "custom_preset_oxford_core": "Oxford A1–A2",
+  "custom_preset_academic": "IELTS / AWL",
+  "custom_replay_cta": "เล่นชุด Custom เดิม ({count} คำ)"
 }
 

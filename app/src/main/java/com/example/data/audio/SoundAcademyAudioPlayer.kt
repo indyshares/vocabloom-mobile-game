@@ -74,9 +74,12 @@ class SoundAcademyAudioPlayer(
         speechText: String,
         accent: Accent,
         cueAudioId: String? = null,
-        slowSpeed: Boolean = false
+        slowSpeed: Boolean = false,
+        speechRate: Float? = null
     ) {
         stop()
+        val effectiveRate = (speechRate ?: if (slowSpeed) 0.72f else 1.0f).coerceIn(0.6f, 1.25f)
+        val isSlow = effectiveRate < 0.88f
 
         // 1. Check optional studio audio pack file if installed
         val studioFile = resolveStudioAudioFile(cueAudioId, speechText, accent)
@@ -84,7 +87,8 @@ class SoundAcademyAudioPlayer(
             playFileWithMediaPlayer(
                 label = label,
                 origin = SoundAudioOrigin.INSTALLED_STUDIO_PACK,
-                slowSpeed = slowSpeed
+                slowSpeed = isSlow,
+                playbackRate = effectiveRate
             ) { mp ->
                 mp.setDataSource(studioFile.absolutePath)
             }
@@ -97,7 +101,8 @@ class SoundAcademyAudioPlayer(
             val played = playFileWithMediaPlayer(
                 label = label,
                 origin = SoundAudioOrigin.BUNDLED_CC0_CUE,
-                slowSpeed = slowSpeed
+                slowSpeed = isSlow,
+                playbackRate = effectiveRate
             ) { mp ->
                 appContext.assets.openFd(cueAssetPath).use { afd ->
                     mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
@@ -108,12 +113,12 @@ class SoundAcademyAudioPlayer(
 
         // 3. Honest fallback to PronunciationPlayer TTS, explicitly tagged as supplementary TTS
         if (speechText.isNotBlank()) {
-            val rate = if (slowSpeed) 0.68f else 1.0f
+            val rate = speechRate?.coerceIn(0.6f, 1.25f) ?: if (slowSpeed) 0.68f else 1.0f
             _status.value = SoundPlaybackStatus(
                 isPlaying = true,
                 activeLabel = label,
                 origin = SoundAudioOrigin.SUPPLEMENTARY_TTS,
-                isSlowSpeed = slowSpeed,
+                isSlowSpeed = isSlow,
                 errorMessage = null
             )
             val entryId = "sa_${label.hashCode()}"
@@ -141,6 +146,7 @@ class SoundAcademyAudioPlayer(
         label: String,
         origin: SoundAudioOrigin,
         slowSpeed: Boolean,
+        playbackRate: Float = if (slowSpeed) 0.74f else 1.0f,
         configureSource: (MediaPlayer) -> Unit
     ): Boolean {
         return runCatching {
@@ -148,9 +154,9 @@ class SoundAcademyAudioPlayer(
             val mp = MediaPlayer()
             configureSource(mp)
             mp.prepare()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && slowSpeed) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && kotlin.math.abs(playbackRate - 1.0f) > 0.03f) {
                 runCatching {
-                    mp.playbackParams = PlaybackParams().setSpeed(0.74f)
+                    mp.playbackParams = PlaybackParams().setSpeed(playbackRate)
                 }
             }
             mp.setOnCompletionListener { finished ->

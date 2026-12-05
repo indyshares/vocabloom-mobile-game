@@ -8,6 +8,7 @@ enum class QuizQuestionType(val label: String) {
     MEANING_EN_TO_TH("Meaning Match"),
     HEADWORD_FROM_MEANING("Word Recall"),
     CONTEXT_CLOZE("Sentence Blank"),
+    LISTENING_COMPREHENSION("Audio Match"),
     PART_OF_SPEECH("Part of Speech")
 }
 
@@ -19,7 +20,9 @@ data class QuizQuestion(
     val subtitleHint: String?,
     val options: List<String>,
     val correctOptionIndex: Int,
-    val explanation: String
+    val explanation: String,
+    val optionNotes: Map<Int, String> = emptyMap(),
+    val isRetry: Boolean = false
 )
 
 object QuizGenerator {
@@ -33,7 +36,6 @@ object QuizGenerator {
         setOf("it", "its", "itself"),
         setOf("we", "us", "our", "ours", "ourselves"),
         setOf("they", "them", "their", "theirs", "themselves"),
-        // Cross-pronoun possessive / pronoun family (very common beginner confusion)
         setOf("your", "you", "our", "my", "their", "his", "her", "its", "yours"),
         // Demonstratives & Quantifiers
         setOf("this", "that", "these", "those"),
@@ -54,7 +56,23 @@ object QuizGenerator {
         setOf("first", "second", "third", "fourth", "fifth", "last", "next"),
         // Colors
         setOf("red", "blue", "green", "yellow", "orange", "purple", "black", "white", "gray", "brown", "pink"),
-        // Common Core Opposites / Adjective Clusters
+        // Thai EFL Orthographic & Phonetic Confusables
+        setOf("though", "thought", "through", "thorough"),
+        setOf("adapt", "adopt", "adept"),
+        setOf("affect", "effect"),
+        setOf("quiet", "quite", "quit"),
+        setOf("desert", "dessert"),
+        setOf("lose", "loose", "loss"),
+        setOf("live", "leave", "life"),
+        setOf("cheap", "sheep", "ship"),
+        setOf("bath", "path", "math"),
+        setOf("think", "thing", "thank", "thick"),
+        setOf("than", "then"),
+        setOf("wear", "where", "were"),
+        setOf("accept", "except", "expect"),
+        setOf("advice", "advise"),
+        setOf("principal", "principle"),
+        // Common Core Adjectives & Opposites
         setOf("good", "bad", "great", "fine", "nice", "terrible", "wonderful"),
         setOf("big", "small", "large", "little", "huge", "tiny", "giant"),
         setOf("hot", "cold", "warm", "cool"),
@@ -98,16 +116,14 @@ object QuizGenerator {
         val lowerRaw = sentence.lowercase().trim()
         val lowerLemma = lemma.lowercase().trim()
         if (lowerLemma.isBlank()) return false
-        // Reject synthetic placeholder generation artifacts, HTML remnants, or inappropriate snippets
         if (lower.startsWith("practice using")) return false
         if (lower.contains("clear english sentence")) return false
         if (lower.contains("use the word")) return false
         if (lower.contains("sentence using")) return false
         if (lower.contains("example sentence for")) return false
         if (lower.startsWith("the word \"") && lower.contains("means")) return false
-        if (lowerRaw.contains("s&m") || lowerRaw.contains("s&amp;m") || lower.contains("s&m")) return false
+        if (lowerRaw.contains("s&m") || lowerRaw.contains("s&amp;m")) return false
         if (Regex("<[^>]+>").containsMatchIn(sentence)) return false
-        // Must contain lemma as a distinct word
         val pattern = "\\b${Regex.escape(lowerLemma)}\\b".toRegex(RegexOption.IGNORE_CASE)
         if (!pattern.containsMatchIn(cleaned)) return false
         if (cleaned.split("\\s+".toRegex()).size < 4) return false
@@ -137,7 +153,7 @@ object QuizGenerator {
         val targetLemmaLower = target.lemma.lowercase().trim()
         val candLemmaLower = candidate.lemma.lowercase().trim()
 
-        // 1. Direct Confusable Family Match:
+        // 1. Direct Confusable Family Match (highest priority for meaningful discrimination)
         val inSameFamily = CONFUSABLE_FAMILIES.any { family ->
             targetLemmaLower in family && candLemmaLower in family
         }
@@ -145,61 +161,73 @@ object QuizGenerator {
             score += 800
         }
 
-        // 2. Part of Speech Alignment:
+        // 2. Part of Speech Alignment (crucial for Cloze & Meaning match)
         if (candidate.partOfSpeech == target.partOfSpeech) {
-            score += 300
+            score += 320
         } else {
-            score -= 250 // Strongly penalize mismatching POS
+            score -= 260
         }
 
-        // 3. Thai Translation Semantic / Syntactic Role Alignment:
+        // 3. Thai Translation Semantic / Syntactic Role Alignment
         val targetIsPossessive = targetMeaning.startsWith("ของ")
         val candIsPossessive = candMeaning.startsWith("ของ")
         if (targetIsPossessive && candIsPossessive) {
             score += 450
-        } else if (targetIsPossessive != candIsPossessive) {
-            if (targetIsPossessive) score -= 350
+        } else if (targetIsPossessive != candIsPossessive && targetIsPossessive) {
+            score -= 350
         }
 
         val targetIsAdjPrefix = targetMeaning.startsWith("ที่") || targetMeaning.startsWith("น่า") || targetMeaning.startsWith("อัน")
         val candIsAdjPrefix = candMeaning.startsWith("ที่") || candMeaning.startsWith("น่า") || candMeaning.startsWith("อัน")
-        if (targetIsAdjPrefix && candIsAdjPrefix) {
-            score += 150
-        }
+        if (targetIsAdjPrefix && candIsAdjPrefix) score += 150
 
-        val targetIsActionNoun = targetMeaning.startsWith("การ")
-        val candIsActionNoun = candMeaning.startsWith("การ")
-        if (targetIsActionNoun && candIsActionNoun) {
-            score += 150
-        }
+        if (targetMeaning.startsWith("การ") && candMeaning.startsWith("การ")) score += 150
+        if (targetMeaning.startsWith("ความ") && candMeaning.startsWith("ความ")) score += 150
 
-        val targetIsStateNoun = targetMeaning.startsWith("ความ")
-        val candIsStateNoun = candMeaning.startsWith("ความ")
-        if (targetIsStateNoun && candIsStateNoun) {
-            score += 150
-        }
-
-        // 4. Same CEFR Level:
+        // 4. Same CEFR Level & Wordbook Frequency
         if (!target.cefrLevel.isNullOrBlank() && target.cefrLevel.equals(candidate.cefrLevel, ignoreCase = true)) {
-            score += 100
+            score += 110
         }
-
-        // 5. Shared Classification Schemes / Wordbooks:
         val targetSchemes = target.classifications.map { "${it.scheme}:${it.value}" }.toSet()
         val candSchemes = candidate.classifications.map { "${it.scheme}:${it.value}" }.toSet()
-        val sharedCount = targetSchemes.intersect(candSchemes).size
-        score += sharedCount * 25
+        score += targetSchemes.intersect(candSchemes).size * 25
 
-        // 6. Length and form similarity:
+        // 5. Syllable, Suffix & Orthographic Form Plausibility
+        val targetSyllables = target.syllableCount ?: 1
+        val candSyllables = candidate.syllableCount ?: 1
+        if (targetSyllables == candSyllables) score += 45
+
         val lenDiff = abs(targetLemmaLower.length - candLemmaLower.length)
-        if (lenDiff <= 1) score += 30
-        else if (lenDiff <= 2) score += 15
+        if (lenDiff <= 1) score += 35 else if (lenDiff <= 2) score += 18
 
-        if (targetLemmaLower.firstOrNull() == candLemmaLower.firstOrNull()) {
-            score += 20
-        }
+        if (targetLemmaLower.firstOrNull() == candLemmaLower.firstOrNull()) score += 25
+        if (targetLemmaLower.takeLast(2) == candLemmaLower.takeLast(2) && targetLemmaLower.length >= 4) score += 30
 
         return score
+    }
+
+    private fun prefilterPool(target: WordEntry, distractorPool: List<WordEntry>): List<WordEntry> {
+        if (distractorPool.size <= 160) return distractorPool
+        val targetLower = target.lemma.lowercase().trim()
+        val familyLemmas = CONFUSABLE_FAMILIES.firstOrNull { targetLower in it }.orEmpty()
+        val familyMatches = if (familyLemmas.isNotEmpty()) {
+            distractorPool.filter { it.lemma.lowercase().trim() in familyLemmas }
+        } else emptyList()
+        val samePosSameCefr = distractorPool.asSequence()
+            .filter {
+                it.partOfSpeech == target.partOfSpeech &&
+                    (target.cefrLevel.isNullOrBlank() || it.cefrLevel.equals(target.cefrLevel, ignoreCase = true))
+            }
+            .take(80)
+            .toList()
+        val samePos = if (samePosSameCefr.size < 40) {
+            distractorPool.asSequence()
+                .filter { it.partOfSpeech == target.partOfSpeech }
+                .take(80)
+                .toList()
+        } else emptyList()
+        val fallback = distractorPool.asSequence().take(48).toList()
+        return (familyMatches + samePosSameCefr + samePos + fallback).distinctBy { it.id }
     }
 
     private fun selectMeaningDistractors(
@@ -207,9 +235,10 @@ object QuizGenerator {
         primaryMeaning: String,
         distractorPool: List<WordEntry>,
         random: Random
-    ): List<String> {
+    ): List<Pair<WordEntry, String>> {
         val targetMeaningsNorm = normalizedMeanings(target) + primaryMeaning.lowercase()
-        val eligible = distractorPool.filter { c ->
+        val narrowedPool = prefilterPool(target, distractorPool)
+        var eligible = narrowedPool.filter { c ->
             c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
         }.mapNotNull { c ->
             val meaning = getPrimaryMeaning(c)
@@ -222,6 +251,21 @@ object QuizGenerator {
             }
         }.distinctBy { it.second.lowercase() }
 
+        if (eligible.size < 3 && narrowedPool.size < distractorPool.size) {
+            eligible = distractorPool.asSequence().filter { c ->
+                c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
+            }.mapNotNull { c ->
+                val meaning = getPrimaryMeaning(c)
+                if (meaning.isNullOrBlank()) {
+                    null
+                } else {
+                    val candNorm = normalizedMeanings(c) + meaning.lowercase()
+                    if (candNorm.any { it in targetMeaningsNorm }) null
+                    else c to meaning
+                }
+            }.distinctBy { it.second.lowercase() }.take(32).toList()
+        }
+
         if (eligible.size < 3) return emptyList()
 
         val scored = eligible.map { (cand, meaning) ->
@@ -229,8 +273,7 @@ object QuizGenerator {
             Triple(cand, meaning, score)
         }.sortedByDescending { it.third }
 
-        // Take top cohesive candidates and shuffle with random for variety
-        val topCandidates = scored.take(8).map { it.second }.shuffled(random)
+        val topCandidates = scored.take(8).map { it.first to it.second }.shuffled(random)
         return topCandidates.take(3)
     }
 
@@ -239,31 +282,40 @@ object QuizGenerator {
         primaryMeaning: String,
         distractorPool: List<WordEntry>,
         random: Random
-    ): List<String> {
+    ): List<Pair<WordEntry, String>> {
         val targetMeaningsNorm = normalizedMeanings(target) + primaryMeaning.lowercase()
-        val eligible = distractorPool.filter { c ->
+        val narrowedPool = prefilterPool(target, distractorPool)
+        var eligible = narrowedPool.filter { c ->
             c.id != target.id &&
                 !c.lemma.equals(target.lemma, ignoreCase = true) &&
                 normalizedMeanings(c).none { it in targetMeaningsNorm }
         }.distinctBy { it.lemma.lowercase() }
+
+        if (eligible.size < 3 && narrowedPool.size < distractorPool.size) {
+            eligible = distractorPool.asSequence().filter { c ->
+                c.id != target.id &&
+                    !c.lemma.equals(target.lemma, ignoreCase = true) &&
+                    normalizedMeanings(c).none { it in targetMeaningsNorm }
+            }.distinctBy { it.lemma.lowercase() }.take(32).toList()
+        }
 
         if (eligible.size < 3) return emptyList()
 
         val scored = eligible.map { cand ->
             val candMeaning = getPrimaryMeaning(cand) ?: ""
             val score = scoreDistractorCandidate(target, cand, primaryMeaning, candMeaning)
-            cand to score
-        }.sortedByDescending { it.second }
+            Triple(cand, candMeaning, score)
+        }.sortedByDescending { it.third }
 
-        val topCandidates = scored.take(8).map { it.first.lemma }.shuffled(random)
-        return topCandidates.take(3)
+        return scored.take(8).map { it.first to it.second }.shuffled(random).take(3)
     }
 
     fun generateQuestions(
         pool: List<WordEntry>,
         questionCount: Int = 8,
         random: Random = Random.Default,
-        distractorPool: List<WordEntry> = pool
+        distractorPool: List<WordEntry> = pool,
+        includeListeningQuestions: Boolean = true
     ): List<QuizQuestion> {
         if (pool.isEmpty() || distractorPool.size < 4) return emptyList()
         val lemmaPosCount = distractorPool
@@ -277,13 +329,15 @@ object QuizGenerator {
                 if (target.meanings.any { it.languageCode == "th" } || target.meanings.isNotEmpty()) {
                     add(QuizQuestionType.MEANING_EN_TO_TH)
                     add(QuizQuestionType.HEADWORD_FROM_MEANING)
+                    if (includeListeningQuestions) {
+                        add(QuizQuestionType.LISTENING_COMPREHENSION)
+                    }
                 }
-                // Only allow CONTEXT_CLOZE if there is a natural, non-synthetic sentence
                 if (hasNaturalExample) {
                     add(QuizQuestionType.CONTEXT_CLOZE)
                 }
-                // Only ask PART_OF_SPEECH when context sentence disambiguates it OR headword has 1 POS
-                if (hasNaturalExample || isUnambiguousPos) {
+                // Only use PART_OF_SPEECH occasionally when a natural sentence genuinely disambiguates usage
+                if (hasNaturalExample && isUnambiguousPos && idx % 5 == 4) {
                     add(QuizQuestionType.PART_OF_SPEECH)
                 }
             }
@@ -304,9 +358,14 @@ object QuizGenerator {
 
         return when (type) {
             QuizQuestionType.MEANING_EN_TO_TH -> {
-                val distractors = selectMeaningDistractors(target, primaryMeaning, pool, random)
-                if (distractors.size < 3) return null
-                val options = (distractors + primaryMeaning).shuffled(random)
+                val distractorPairs = selectMeaningDistractors(target, primaryMeaning, pool, random)
+                if (distractorPairs.size < 3) return null
+                val tagged = (distractorPairs.map { it.second to "${it.first.lemma} (${it.first.partOfSpeech.shortCode}) แปลว่า \"${it.second}\"" } +
+                    (primaryMeaning to "")).shuffled(random)
+                val options = tagged.map { it.first }
+                val optionNotes = tagged.mapIndexedNotNull { i, pair ->
+                    pair.second.takeIf { it.isNotBlank() }?.let { i to it }
+                }.toMap()
                 val ipa = (target.usIpa ?: target.ukIpa)?.takeIf { it.isNotBlank() }
                 val hint = if (ipa != null) "การออกเสียง: $ipa" else "เลือกความหมายภาษาไทยที่ถูกต้อง"
                 QuizQuestion(
@@ -317,14 +376,20 @@ object QuizGenerator {
                     subtitleHint = hint,
                     options = options,
                     correctOptionIndex = options.indexOf(primaryMeaning),
-                    explanation = "${target.lemma} (${target.partOfSpeech.shortCode}) แปลว่า \"$primaryMeaning\""
+                    explanation = "${target.lemma} (${target.partOfSpeech.shortCode}) แปลว่า \"$primaryMeaning\"",
+                    optionNotes = optionNotes
                 )
             }
 
             QuizQuestionType.HEADWORD_FROM_MEANING -> {
-                val distractors = selectHeadwordDistractors(target, primaryMeaning, pool, random)
-                if (distractors.size < 3) return null
-                val options = (distractors + target.lemma).shuffled(random)
+                val distractorPairs = selectHeadwordDistractors(target, primaryMeaning, pool, random)
+                if (distractorPairs.size < 3) return null
+                val tagged = (distractorPairs.map { it.first.lemma to "${it.first.lemma} แปลว่า \"${it.second}\"" } +
+                    (target.lemma to "")).shuffled(random)
+                val options = tagged.map { it.first }
+                val optionNotes = tagged.mapIndexedNotNull { i, pair ->
+                    pair.second.takeIf { it.isNotBlank() }?.let { i to it }
+                }.toMap()
                 QuizQuestion(
                     id = "q_${idx}_${target.id}",
                     wordEntry = target,
@@ -333,7 +398,30 @@ object QuizGenerator {
                     subtitleHint = "เลือกคำศัพท์ภาษาอังกฤษที่มีความหมายนี้",
                     options = options,
                     correctOptionIndex = options.indexOf(target.lemma),
-                    explanation = "\"$primaryMeaning\" ตรงกับคำว่า ${target.lemma} (${target.partOfSpeech.label})"
+                    explanation = "\"$primaryMeaning\" ตรงกับคำว่า ${target.lemma} (${target.partOfSpeech.label})",
+                    optionNotes = optionNotes
+                )
+            }
+
+            QuizQuestionType.LISTENING_COMPREHENSION -> {
+                val distractorPairs = selectMeaningDistractors(target, primaryMeaning, pool, random)
+                if (distractorPairs.size < 3) return null
+                val tagged = (distractorPairs.map { it.second to "${it.first.lemma} แปลว่า \"${it.second}\"" } +
+                    (primaryMeaning to "")).shuffled(random)
+                val options = tagged.map { it.first }
+                val optionNotes = tagged.mapIndexedNotNull { i, pair ->
+                    pair.second.takeIf { it.isNotBlank() }?.let { i to it }
+                }.toMap()
+                QuizQuestion(
+                    id = "q_${idx}_${target.id}",
+                    wordEntry = target,
+                    type = type,
+                    prompt = "ฟังเสียงแล้วเลือกความหมายที่ถูกต้อง",
+                    subtitleHint = "แตะลำโพงเพื่อฟังซ้ำ (ซ่อนคำศัพท์เพื่อฝึกการฟังจริง)",
+                    options = options,
+                    correctOptionIndex = options.indexOf(primaryMeaning),
+                    explanation = "เสียงที่ได้ยินคือ \"${target.lemma}\" (${target.partOfSpeech.shortCode}) แปลว่า \"$primaryMeaning\"",
+                    optionNotes = optionNotes
                 )
             }
 
@@ -346,9 +434,14 @@ object QuizGenerator {
                     Regex("\\b${Regex.escape(target.lemma)}\\b", RegexOption.IGNORE_CASE),
                     "_____"
                 )
-                val distractors = selectHeadwordDistractors(target, primaryMeaning, pool, random)
-                if (distractors.size < 3) return null
-                val options = (distractors + target.lemma).shuffled(random)
+                val distractorPairs = selectHeadwordDistractors(target, primaryMeaning, pool, random)
+                if (distractorPairs.size < 3) return null
+                val tagged = (distractorPairs.map { it.first.lemma to "${it.first.lemma} แปลว่า \"${it.second}\"" } +
+                    (target.lemma to "")).shuffled(random)
+                val options = tagged.map { it.first }
+                val optionNotes = tagged.mapIndexedNotNull { i, pair ->
+                    pair.second.takeIf { it.isNotBlank() }?.let { i to it }
+                }.toMap()
                 val cleanTranslation = example.translation?.let { cleanText(it) }?.takeIf {
                     it.isNotBlank() && !it.contains("ประโยคตัวอย่างใช้คำว่า", ignoreCase = true)
                 }
@@ -365,7 +458,8 @@ object QuizGenerator {
                     subtitleHint = "เลือกคำศัพท์ที่เติมลงในช่องว่างของประโยคนี้ให้ถูกต้อง",
                     options = options,
                     correctOptionIndex = options.indexOf(target.lemma),
-                    explanation = explanationText
+                    explanation = explanationText,
+                    optionNotes = optionNotes
                 )
             }
 

@@ -134,8 +134,23 @@ class CourseTrackAndQuizFixesTest {
                 container.gamificationRepository.ensureLocalProfile()
                 container.gamificationRepository.recordJourneyNodeCompletion("a1_node_1_intro", 100)
 
-                // Test 1-star (35%), 2-star (75%), and 3-star (95%) scores on Stage 2
-                listOf(35 to 1, 75 to 2, 95 to 3).forEach { (scorePct, expectedStars) ->
+                // Verify < 50% (35%) fails Stage 2: 0 stars, AVAILABLE (retry required), Stage 3 stays LOCKED
+                run {
+                    val failTrackId = "track_fail_gate"
+                    val fNode1 = GamificationEngine.scopedJourneyNodeId(failTrackId, "a1_node_1_intro")
+                    val fNode2 = GamificationEngine.scopedJourneyNodeId(failTrackId, "a1_node_2_quiz")
+                    val fNode3 = GamificationEngine.scopedJourneyNodeId(failTrackId, "a1_node_3_speak")
+                    container.gamificationRepository.recordJourneyNodeCompletion(fNode1, 100)
+                    container.gamificationRepository.recordJourneyNodeCompletion(fNode2, 35)
+                    val failedNode2 = container.database.playerProgressDao().getJourneyNodeOnce(fNode2)
+                    assertEquals(0, failedNode2?.starsEarned)
+                    assertEquals(JourneyNodeStatus.AVAILABLE.name, failedNode2?.status)
+                    val lockedNode3 = container.database.playerProgressDao().getJourneyNodeOnce(fNode3)
+                    assertTrue(lockedNode3 == null || lockedNode3.status == JourneyNodeStatus.LOCKED.name)
+                }
+
+                // Test 1-star (55%), 2-star (75%), and 3-star (95%) scores on Stage 2
+                listOf(55 to 1, 75 to 2, 95 to 3).forEach { (scorePct, expectedStars) ->
                     val trackId = "track_star_$expectedStars"
                     val node1 = GamificationEngine.scopedJourneyNodeId(trackId, "a1_node_1_intro")
                     val node2 = GamificationEngine.scopedJourneyNodeId(trackId, "a1_node_2_quiz")
@@ -326,7 +341,56 @@ class CourseTrackAndQuizFixesTest {
                 QuizQuestionType.MEANING_EN_TO_TH -> {
                     assertNotEquals("", q.options[q.correctOptionIndex])
                 }
+                QuizQuestionType.LISTENING_COMPREHENSION -> {
+                    assertFalse(
+                        "Listening prompt must NOT spoil lemma '${q.wordEntry.lemma}': ${q.prompt}",
+                        q.prompt.contains(q.wordEntry.lemma, ignoreCase = true)
+                    )
+                    assertFalse(
+                        "Listening prompt must NOT spoil Thai meaning '${primaryMeaning}': ${q.prompt}",
+                        q.prompt.contains(primaryMeaning)
+                    )
+                    assertFalse(
+                        "Listening options must NOT expose English lemma '${q.wordEntry.lemma}': ${q.options}",
+                        q.options.any { it.equals(q.wordEntry.lemma, ignoreCase = true) }
+                    )
+                    assertEquals(primaryMeaning, q.options[q.correctOptionIndex])
+                }
             }
+        }
+    }
+
+    @Test
+    fun `mode session snapshots persist independently per track and mode`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val container = AppContainer(context)
+        try {
+            val snapA = com.example.domain.model.ModeSessionSnapshot(
+                modeId = "quiz",
+                courseTrackId = "oxford",
+                wordEntryIds = listOf("w1", "w2", "w3"),
+                lastScorePercent = 88,
+                updatedAtMs = 1000L
+            )
+            val snapB = com.example.domain.model.ModeSessionSnapshot(
+                modeId = "quiz",
+                courseTrackId = "toeic",
+                wordEntryIds = listOf("w9", "w10"),
+                lastScorePercent = 62,
+                updatedAtMs = 2000L
+            )
+            container.settingsRepository.saveModeSessionSnapshot(snapA)
+            container.settingsRepository.saveModeSessionSnapshot(snapB)
+
+            val loadedA = container.settingsRepository.getModeSessionSnapshotOnce("oxford", "quiz")
+            val loadedB = container.settingsRepository.getModeSessionSnapshotOnce("toeic", "quiz")
+            assertEquals(listOf("w1", "w2", "w3"), loadedA?.wordEntryIds)
+            assertEquals(88, loadedA?.lastScorePercent)
+            assertEquals(listOf("w9", "w10"), loadedB?.wordEntryIds)
+            assertEquals(62, loadedB?.lastScorePercent)
+        } finally {
+            runCatching { runBlocking { container.settingsRepository.clearModeSessionSnapshots() } }
+            runCatching { container.database.close() }
         }
     }
 
@@ -380,6 +444,12 @@ class CourseTrackAndQuizFixesTest {
         } finally {
             composeTestRule.runOnUiThread { owner.viewModelStore.clear() }
             composeTestRule.waitForIdle()
+            runCatching {
+                runBlocking {
+                    container.settingsRepository.clearModeSessionSnapshots()
+                    container.settingsRepository.setActiveCourseTrackId("core_cefr")
+                }
+            }
             runCatching { container.database.close() }
         }
     }

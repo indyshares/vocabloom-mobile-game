@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material.icons.rounded.Speed
@@ -67,6 +68,7 @@ import com.example.data.audio.AudioPlaybackState
 import com.example.data.speech.SpeechCaptureState
 import com.example.domain.logic.PronunciationGrade
 import com.example.domain.model.Accent
+import com.example.domain.model.AppLanguage
 import com.example.domain.model.CosmeticItem
 import com.example.domain.model.EquipmentSlot
 import com.example.domain.model.MascotAnimationState
@@ -166,11 +168,12 @@ fun PronunciationScreen(
                     }
                 }
                 state.isComplete -> {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState()),
-                        contentAlignment = Alignment.Center
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         LessonResultCard(
                             title = s.get("pron_finished"),
@@ -183,10 +186,19 @@ fun PronunciationScreen(
                             coinsEarned = (state.entries.size * 3).coerceAtLeast(10),
                             accuracyPercent = 100,
                             streakDays = 1,
-                            primaryLabel = s.get("quiz_play_new"),
+                            primaryLabel = s.get("session_choice_replay_cta"),
                             onPrimary = { viewModel.replaySession() },
                             secondaryLabel = s.get("quiz_back_menu"),
                             onSecondary = onBack
+                        )
+                        ClayButton(
+                            text = s.get("quiz_start_new_set_cta"),
+                            style = ClayButtonStyle.OUTLINE,
+                            onClick = { viewModel.startNewSession() },
+                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("pron_start_new_button")
                         )
                     }
                 }
@@ -631,37 +643,57 @@ fun PronunciationScreen(
                                             .fillMaxWidth()
                                             .testTag("pronunciation_score_card")
                                     ) {
-                                        Row(
+                                        Column(
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
-                                            Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = "$gradeLabel • ${s.format("pron_stt_recognized", "text" to result.recognizedText)}",
+                                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                                        color = fg,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = s.format(
+                                                            "pron_stt_phonetic_diff",
+                                                            "target" to result.targetPhonetic,
+                                                            "spoken" to result.spokenPhonetic
+                                                        ),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                                        color = fg.copy(alpha = 0.85f),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
-                                                    text = "$gradeLabel • ${s.format("pron_stt_recognized", "text" to result.recognizedText)}",
-                                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                                    color = fg,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Text(
-                                                    text = s.format(
-                                                        "pron_stt_phonetic_diff",
-                                                        "target" to result.targetPhonetic,
-                                                        "spoken" to result.spokenPhonetic
-                                                    ),
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
-                                                    color = fg.copy(alpha = 0.85f),
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    text = "${result.scorePercent}%",
+                                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                                    color = fg
                                                 )
                                             }
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(
-                                                text = "${result.scorePercent}%",
-                                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                                color = fg
-                                            )
+                                            val diagnosticTip = if (s.language == AppLanguage.THAI) {
+                                                result.diagnosticTipTh
+                                            } else {
+                                                result.diagnosticTipEn
+                                            }
+                                            if (!diagnosticTip.isNullOrBlank()) {
+                                                Text(
+                                                    text = diagnosticTip,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                    color = fg,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.testTag("pron_l1_diagnostic_tip")
+                                                )
+                                            }
                                         }
                                     }
                                 }

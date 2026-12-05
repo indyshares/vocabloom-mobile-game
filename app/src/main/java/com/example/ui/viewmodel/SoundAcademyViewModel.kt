@@ -9,9 +9,12 @@ import com.example.data.audio.ShadowRecordingState
 import com.example.data.audio.SoundAcademyAudioPlayer
 import com.example.data.repository.LessonCompletionOutcome
 import com.example.data.repository.SoundAcademyRepository
+import com.example.data.speech.SpeechCaptureState
 import com.example.di.AppContainer
 import com.example.domain.logic.ExerciseEvaluationResult
 import com.example.domain.logic.MascotReactionBus
+import com.example.domain.logic.PhoneticPronunciationScorer
+import com.example.domain.logic.PronunciationCheckResult
 import com.example.domain.logic.SoundAcademyExerciseEvaluator
 import com.example.domain.model.Accent
 import com.example.domain.model.AppSettings
@@ -49,7 +52,13 @@ data class SoundAcademyUiState(
     val ukStudioInstalled: Boolean = false,
     val usStudioInstalled: Boolean = false,
     val playbackStatus: SoundPlaybackStatus = SoundPlaybackStatus(),
+    val playbackSpeed: Float = 1.0f,
+    val showThaiHotspotsOnly: Boolean = false,
     val shadowState: ShadowRecordingState = ShadowRecordingState.Idle,
+    val speechCaptureState: SpeechCaptureState = SpeechCaptureState.Idle,
+    val shadowPronResult: PronunciationCheckResult? = null,
+    val shadowCheckTargetWord: String? = null,
+    val shadowCheckTargetIpa: String? = null,
     val selectedChartPhoneme: PhonemeSpec? = null,
     val activeModuleId: String? = null,
     val activeLessonId: String? = null,
@@ -169,6 +178,27 @@ class SoundAcademyViewModel(
                 }
             }
         }
+
+        viewModelScope.launch {
+            container.speechRecognizer.captureState.collect { cap ->
+                _uiState.update { st ->
+                    val pronResult = if (cap is SpeechCaptureState.Captured && !st.shadowCheckTargetWord.isNullOrBlank()) {
+                        PhoneticPronunciationScorer.evaluate(
+                            targetWord = st.shadowCheckTargetWord,
+                            targetIpa = st.shadowCheckTargetIpa,
+                            spokenHypotheses = cap.hypotheses,
+                            engineUsed = cap.engineLabel
+                        )
+                    } else {
+                        st.shadowPronResult
+                    }
+                    st.copy(
+                        speechCaptureState = cap,
+                        shadowPronResult = pronResult
+                    )
+                }
+            }
+        }
     }
 
     fun setAccent(accent: Accent) {
@@ -177,70 +207,125 @@ class SoundAcademyViewModel(
         _uiState.update { it.copy(activeAccent = accent) }
     }
 
+    fun setPlaybackSpeed(speed: Float) {
+        gameAudio.playUiSfx(UiSfxEvent.BUTTON_TAP)
+        _uiState.update { it.copy(playbackSpeed = speed.coerceIn(0.65f, 1.2f)) }
+    }
+
+    fun toggleThaiHotspotsOnly() {
+        gameAudio.playUiSfx(UiSfxEvent.BUTTON_TAP)
+        _uiState.update { it.copy(showThaiHotspotsOnly = !it.showThaiHotspotsOnly) }
+    }
+
+    fun selectChartPhonemeById(phonemeId: String) {
+        val ph = _uiState.value.course?.phonemeById?.get(phonemeId) ?: return
+        selectChartPhoneme(ph)
+    }
+
     fun selectChartPhoneme(phoneme: PhonemeSpec) {
         gameAudio.playUiSfx(UiSfxEvent.BUTTON_TAP)
-        _uiState.update { it.copy(selectedChartPhoneme = phoneme) }
+        _uiState.update { it.copy(selectedChartPhoneme = phoneme, shadowPronResult = null) }
         playPhoneme(phoneme, slowSpeed = false)
     }
 
     fun playPhoneme(phoneme: PhonemeSpec, slowSpeed: Boolean = false) {
-        val accent = _uiState.value.activeAccent
+        val st = _uiState.value
+        val accent = st.activeAccent
+        val rate = if (slowSpeed) 0.7f else st.playbackSpeed
         audioPlayer.playPrompt(
             label = "${phoneme.displayIpa(accent)} (${phoneme.exampleWord(accent)})",
             speechText = phoneme.exampleWord(accent),
             accent = accent,
             cueAudioId = phoneme.cueAudioId,
-            slowSpeed = slowSpeed
+            slowSpeed = rate < 0.85f,
+            speechRate = rate
         )
     }
 
     fun playListenPrompt(item: ListenPromptItem, slowSpeed: Boolean = false) {
-        val accent = _uiState.value.activeAccent
+        val st = _uiState.value
+        val accent = st.activeAccent
+        val rate = if (slowSpeed) 0.7f else st.playbackSpeed
         audioPlayer.playPrompt(
             label = item.textToSpeak.ifBlank { item.titleEn },
             speechText = item.textToSpeak,
             accent = accent,
             cueAudioId = item.audioCueId,
-            slowSpeed = slowSpeed
+            slowSpeed = rate < 0.85f,
+            speechRate = rate
         )
     }
 
     fun playMinimalPairWord(pair: MinimalPairItem, isWordA: Boolean, slowSpeed: Boolean = false) {
-        val accent = _uiState.value.activeAccent
+        val st = _uiState.value
+        val accent = st.activeAccent
         val word = if (isWordA) pair.wordA else pair.wordB
+        val rate = if (slowSpeed) 0.7f else st.playbackSpeed
         audioPlayer.playPrompt(
             label = word,
             speechText = word,
             accent = accent,
             cueAudioId = null,
-            slowSpeed = slowSpeed
+            slowSpeed = rate < 0.85f,
+            speechRate = rate
         )
     }
 
     fun playExercisePrompt(exercise: SoundExercise, slowSpeed: Boolean = false) {
-        val accent = _uiState.value.activeAccent
+        val st = _uiState.value
+        val accent = st.activeAccent
         val speech = exercise.speechText.ifBlank {
-            exercise.targetPhonemeId?.let { _uiState.value.course?.phonemeById?.get(it)?.exampleWord(accent) }.orEmpty()
+            exercise.targetPhonemeId?.let { st.course?.phonemeById?.get(it)?.exampleWord(accent) }.orEmpty()
         }
+        val rate = if (slowSpeed) 0.7f else st.playbackSpeed
         audioPlayer.playPrompt(
             label = exercise.targetIpa.ifBlank { speech },
             speechText = speech,
             accent = accent,
             cueAudioId = exercise.audioCueId,
-            slowSpeed = slowSpeed
+            slowSpeed = rate < 0.85f,
+            speechRate = rate
         )
     }
 
     fun playOptionSample(option: com.example.domain.model.ExerciseOption, slowSpeed: Boolean = false) {
-        val accent = _uiState.value.activeAccent
+        val st = _uiState.value
+        val accent = st.activeAccent
         val speech = option.spokenText ?: option.label
+        val rate = if (slowSpeed) 0.7f else st.playbackSpeed
         audioPlayer.playPrompt(
             label = speech,
             speechText = speech,
             accent = accent,
             cueAudioId = option.cueAudioId,
-            slowSpeed = slowSpeed
+            slowSpeed = rate < 0.85f,
+            speechRate = rate
         )
+    }
+
+    fun startLiveMicCheck(targetWord: String, targetIpa: String?) {
+        if (targetWord.isBlank()) return
+        audioPlayer.stop()
+        recorder.stopPlayback()
+        _uiState.update {
+            it.copy(
+                shadowCheckTargetWord = targetWord,
+                shadowCheckTargetIpa = targetIpa,
+                shadowPronResult = null
+            )
+        }
+        viewModelScope.launch {
+            container.speechRecognizer.startListening(_uiState.value.activeAccent)
+        }
+    }
+
+    fun stopLiveMicCheck() {
+        container.speechRecognizer.stopListening()
+    }
+
+    fun clearLiveMicCheck() {
+        container.speechRecognizer.resetState()
+        _uiState.update { it.copy(shadowPronResult = null, shadowCheckTargetWord = null, shadowCheckTargetIpa = null) }
     }
 
     fun openModule(moduleId: String) {
@@ -386,6 +471,7 @@ class SoundAcademyViewModel(
     }
 
     override fun onCleared() {
+        container.speechRecognizer.resetState()
         audioPlayer.release()
         recorder.reset()
         super.onCleared()

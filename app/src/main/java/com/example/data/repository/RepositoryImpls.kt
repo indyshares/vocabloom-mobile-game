@@ -48,6 +48,7 @@ import com.example.domain.model.BackupValidationResult
 import com.example.domain.model.ClassificationScheme
 import com.example.domain.model.CollectionGroup
 import com.example.domain.model.ContinueLearningState
+import com.example.domain.model.CustomPlayMode
 import com.example.domain.model.DailyActivity
 import com.example.domain.model.DailyRewardStatus
 import com.example.domain.model.DatasetManifest
@@ -56,8 +57,10 @@ import com.example.domain.model.InstalledDataset
 import com.example.domain.model.JourneyNodeStatus
 import com.example.domain.model.JourneyNodeType
 import com.example.domain.model.Meaning
+import com.example.domain.model.ModeSessionSnapshot
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.PersonalStats
+import com.example.domain.model.VocabCourseCatalog
 import com.example.domain.model.PlayerProfile
 import com.example.domain.model.ProgressEvent
 import com.example.domain.model.ProgressEventType
@@ -205,6 +208,63 @@ class VocabularyRepositoryImpl(
     override suspend fun getAllActiveEntries(): List<WordEntry> =
         vocabularyDao.getAllActiveWordEntriesOnce().map { it.toDomain() }
 
+    override suspend fun getWordEntriesByIds(ids: List<String>): List<WordEntry> {
+        if (ids.isEmpty()) return emptyList()
+        val byId = getAllActiveEntries().associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
+    override suspend fun getJourneyUnitCohortEntries(
+        trackId: String,
+        cefr: String,
+        unitSize: Int
+    ): List<WordEntry> {
+        val all = getAllActiveEntries()
+        val cleanTrack = trackId.ifBlank { VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val trackFiltered = all.filter { it.matchesCourseTrack(cleanTrack) }.ifEmpty { all }
+        val cefrUpper = cefr.uppercase().trim()
+        val cefrFiltered = trackFiltered.filter {
+            it.cefrLevel.equals(cefrUpper, ignoreCase = true)
+        }.ifEmpty { trackFiltered }
+
+        val hintOrder = GamificationEngine.unitKeyWordHints(cefrUpper)
+            .mapIndexed { i, w -> w.lowercase() to i }
+            .toMap()
+
+        // Deterministic cohort selection: hint keywords first, then stable lemma ordering
+        return cefrFiltered.sortedWith(
+            compareBy<WordEntry> { hintOrder[it.normalizedLemma] ?: Int.MAX_VALUE }
+                .thenBy { it.normalizedLemma }
+                .thenBy { it.id }
+        ).take(unitSize.coerceAtLeast(1))
+    }
+
+    override suspend fun getLeechWordEntries(trackId: String, limit: Int): List<WordEntry> {
+        val all = getAllActiveEntries()
+        val cleanTrack = trackId.ifBlank { VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val scoped = all.filter { it.matchesCourseTrack(cleanTrack) }.ifEmpty { all }
+        val leeches = scoped.filter { entry ->
+            val st = entry.reviewState
+            st != null && (st.lapses > 0 || st.easeFactor < 2.2)
+        }.sortedWith(
+            compareByDescending<WordEntry> { it.reviewState?.lapses ?: 0 }
+                .thenBy { it.reviewState?.easeFactor ?: 2.5 }
+        )
+        return (if (leeches.isNotEmpty()) leeches else scoped.filter { it.reviewState != null })
+            .take(limit.coerceAtLeast(1))
+    }
+
+    override suspend fun getUpcomingReviewEntries(trackId: String, nowMs: Long, limit: Int): List<WordEntry> {
+        val all = getAllActiveEntries()
+        val cleanTrack = trackId.ifBlank { VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val scoped = all.filter { it.matchesCourseTrack(cleanTrack) }.ifEmpty { all }
+        return scoped.filter { entry ->
+            val st = entry.reviewState
+            st != null && st.dueAtMs > nowMs
+        }.sortedBy { it.reviewState?.dueAtMs ?: Long.MAX_VALUE }
+            .take(limit.coerceAtLeast(1))
+    }
+
     override suspend fun getSessionWordEntries(filter: SessionFilter): List<WordEntry> {
         val all = getAllActiveEntries()
         val collectionWordIds = if (filter.collectionId != null) {
@@ -257,7 +317,8 @@ class VocabularyRepositoryImpl(
 class ReviewRepositoryImpl(
     private val db: AppDatabase,
     private val reviewDao: ReviewDao,
-    private val gamificationRepository: GamificationRepositoryImpl
+    private val gamificationRepository: GamificationRepositoryImpl,
+    private val settingsStore: SettingsDataStore
 ) : ReviewRepository {
 
     override fun observeDueReviews(nowMs: Long): Flow<List<WordEntry>> =
@@ -271,6 +332,7 @@ class ReviewRepositoryImpl(
         rating: ReviewRating,
         reviewedAtMs: Long
     ) {
+        val targetRetention = settingsStore.settingsFlow.first().srsTargetRetention.toDouble()
         db.withTransaction {
             val currentEntity = reviewDao.getReviewState(wordEntryId)
             val currentDomain = currentEntity?.let {
@@ -290,7 +352,8 @@ class ReviewRepositoryImpl(
                 wordEntryId = wordEntryId,
                 current = currentDomain,
                 rating = rating,
-                nowMs = reviewedAtMs
+                nowMs = reviewedAtMs,
+                targetRetention = targetRetention
             )
             reviewDao.upsertReviewState(
                 ReviewStateEntity(
@@ -991,42 +1054,49 @@ class GamificationRepositoryImpl(
             val orderedIds = GamificationEngine.orderedJourneyNodeIds(trackId, availableCefrs)
             val idx = orderedIds.indexOf(nodeId)
             val clampedScore = scorePercent.coerceIn(0, 100)
+            val passed = clampedScore >= 50
             val stars = when {
                 clampedScore >= 90 -> 3
-                clampedScore >= 70 -> 2
-                else -> 1
+                clampedScore >= 75 -> 2
+                passed -> 1
+                else -> 0
             }
-            val status = if (stars == 3) JourneyNodeStatus.MASTERED else JourneyNodeStatus.COMPLETED
+            val status = when {
+                stars == 3 -> JourneyNodeStatus.MASTERED
+                passed -> JourneyNodeStatus.COMPLETED
+                else -> JourneyNodeStatus.AVAILABLE
+            }
             val unitCefr = GamificationEngine.unitCefrFromJourneyNodeId(nodeId)
-            var xpAward = 25
-            var coinAward = 15
+            var xpAward = if (passed) 25 else 5
+            var coinAward = if (passed) 15 else 0
 
             db.withTransaction {
                 val existing = progressDao.getJourneyNodeOnce(nodeId)
                 val isFirstClear = existing == null || existing.completionsCount == 0
-                if (!isFirstClear) {
+                if (passed && !isFirstClear) {
                     xpAward = 10
                     coinAward = 5
+                }
+                val resolvedStatus = when {
+                    existing?.status == JourneyNodeStatus.MASTERED.name -> JourneyNodeStatus.MASTERED.name
+                    existing?.status == JourneyNodeStatus.COMPLETED.name && !passed -> JourneyNodeStatus.COMPLETED.name
+                    else -> status.name
                 }
                 val updated = LearningJourneyNodeProgressEntity(
                     nodeId = nodeId,
                     unitCefr = existing?.unitCefr ?: unitCefr,
                     nodeIndex = existing?.nodeIndex ?: (idx.coerceAtLeast(0) % 6),
-                    status = if (existing?.status == JourneyNodeStatus.MASTERED.name) {
-                        JourneyNodeStatus.MASTERED.name
-                    } else {
-                        status.name
-                    },
+                    status = resolvedStatus,
                     starsEarned = maxOf(existing?.starsEarned ?: 0, stars),
                     bestScorePercent = maxOf(existing?.bestScorePercent ?: 0, clampedScore),
-                    completionsCount = (existing?.completionsCount ?: 0) + 1,
+                    completionsCount = if (passed) (existing?.completionsCount ?: 0) + 1 else (existing?.completionsCount ?: 0),
                     chestClaimed = existing?.chestClaimed ?: false,
                     updatedAtMs = now,
                     courseTrackId = trackId
                 )
                 progressDao.upsertJourneyNodeProgress(updated)
 
-                if (idx >= 0 && idx + 1 < orderedIds.size) {
+                if (passed && idx >= 0 && idx + 1 < orderedIds.size) {
                     val nextId = orderedIds[idx + 1]
                     val nextExisting = progressDao.getJourneyNodeOnce(nextId)
                     if (nextExisting == null || nextExisting.status == JourneyNodeStatus.LOCKED.name) {
@@ -1051,7 +1121,7 @@ class GamificationRepositoryImpl(
                     sourceId = nodeId,
                     xpDelta = xpAward,
                     coinDelta = coinAward,
-                    reason = "ผ่านด่าน $unitCefr ($clampedScore%)"
+                    reason = if (passed) "ผ่านด่าน $unitCefr ($clampedScore%)" else "ฝึกซ้อมด่าน $unitCefr ($clampedScore%)"
                 )
             }
 
@@ -1061,7 +1131,7 @@ class GamificationRepositoryImpl(
                 coinsDelta = coinAward,
                 wordEntryId = null,
                 activityMetricKey = null,
-                lessonIncrement = 1
+                lessonIncrement = if (passed) 1 else 0
             )
             xpAward to coinAward
         }
@@ -2192,6 +2262,8 @@ class SettingsRepositoryImpl(
 ) : SettingsRepository {
     override val settings: Flow<AppSettings> = store.settingsFlow
     override val continueLearning: Flow<ContinueLearningState> = store.continueLearningFlow
+    override val modeSessionSnapshots: Flow<Map<String, ModeSessionSnapshot>> = store.modeSessionSnapshotsFlow
+    override val savedCustomPlayConfig: Flow<Pair<CustomPlayMode, SessionFilter>> = store.savedCustomPlayConfigFlow
     override suspend fun setOnboardingCompleted(completed: Boolean) = store.setOnboardingCompleted(completed)
     override suspend fun setLanguage(language: AppLanguage) = store.setLanguage(language)
     override suspend fun setThemeMode(mode: ThemeMode) = store.setThemeMode(mode)
@@ -2225,6 +2297,15 @@ class SettingsRepositoryImpl(
     override suspend fun setGraphicsProfileMode(mode: GraphicsProfileMode) = store.setGraphicsProfileMode(mode)
     override suspend fun setLastUpdateCheckMs(timestampMs: Long) = store.setLastUpdateCheckMs(timestampMs)
     override suspend fun setActiveCourseTrackId(trackId: String) = store.setActiveCourseTrackId(trackId)
+    override suspend fun setSrsTargetRetention(retention: Float) = store.setSrsTargetRetention(retention)
     override suspend fun recordContinueLearning(modeRoute: String, wordbookId: String?, lastWordLemma: String?) =
         store.recordContinueLearning(modeRoute, wordbookId, lastWordLemma)
+    override suspend fun saveModeSessionSnapshot(snapshot: ModeSessionSnapshot) =
+        store.saveModeSessionSnapshot(snapshot)
+    override suspend fun getModeSessionSnapshotOnce(trackId: String, modeId: String): ModeSessionSnapshot? =
+        store.getModeSessionSnapshotOnce(trackId, modeId)
+    override suspend fun clearModeSessionSnapshots() =
+        store.clearModeSessionSnapshots()
+    override suspend fun saveCustomPlayConfig(mode: CustomPlayMode, filter: SessionFilter) =
+        store.saveCustomPlayConfig(mode, filter)
 }

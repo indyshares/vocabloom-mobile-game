@@ -1,8 +1,14 @@
 package com.example.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.SlowMotionVideo
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,12 +50,20 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.example.R
+import com.example.data.speech.SpeechCaptureState
+import com.example.domain.logic.PronunciationCheckResult
+import com.example.domain.logic.PronunciationGrade
 import com.example.domain.model.Accent
 import com.example.domain.model.MannerOfArticulation
 import com.example.domain.model.PhonemeCategory
@@ -57,12 +74,16 @@ import com.example.domain.model.ReferenceAccent
 import com.example.domain.model.SoundAudioOrigin
 import com.example.domain.model.SoundPlaybackStatus
 import com.example.domain.model.VoicingType
+import com.example.ui.components.clay.ClayButton
+import com.example.ui.components.clay.ClayButtonStyle
 import com.example.ui.components.clay.ClayCard
 import com.example.ui.components.clay.ClayFilterChip
 import com.example.ui.components.clay.ClayIconButton
+import com.example.ui.components.clay.ClayProgressBar
 import com.example.ui.components.clay.ClayStatPill
 import com.example.ui.theme.ClayTheme
 import com.example.ui.theme.IpaFontFamily
+import kotlin.math.abs
 
 @Composable
 fun IpaText(
@@ -83,6 +104,18 @@ fun IpaText(
     )
 }
 
+@DrawableRes
+fun resolveFrontMouthDrawableRes(phoneme: PhonemeSpec): Int {
+    return when {
+        phoneme.place == PlaceOfArticulation.BILABIAL -> R.drawable.sa_mouth_front_bilabial
+        phoneme.place == PlaceOfArticulation.LABIODENTAL -> R.drawable.sa_mouth_front_labiodental
+        phoneme.place == PlaceOfArticulation.DENTAL -> R.drawable.sa_mouth_front_dental
+        phoneme.isRounded -> R.drawable.sa_mouth_front_rounded
+        phoneme.vowelChartY >= 0.58f -> R.drawable.sa_mouth_front_open
+        else -> R.drawable.sa_mouth_front_spread
+    }
+}
+
 @Composable
 fun AccentReferenceBanner(
     activeAccent: Accent,
@@ -90,7 +123,9 @@ fun AccentReferenceBanner(
     ukStudioInstalled: Boolean,
     usStudioInstalled: Boolean,
     isThai: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    playbackSpeed: Float? = null,
+    onSelectSpeed: ((Float) -> Unit)? = null
 ) {
     val c = ClayTheme.colors
     val ref = ReferenceAccent.fromAccent(activeAccent)
@@ -125,6 +160,27 @@ fun AccentReferenceBanner(
                         .weight(1f)
                         .testTag("sa_accent_us")
                 )
+            }
+            if (playbackSpeed != null && onSelectSpeed != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isThai) "ความเร็วเสียง (HVPT):" else "Speed:",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.textSecondary
+                    )
+                    listOf(0.7f to "0.7x", 1.0f to "1.0x", 1.15f to "1.15x").forEach { (spd, label) ->
+                        ClayFilterChip(
+                            selected = abs(playbackSpeed - spd) < 0.04f,
+                            onClick = { onSelectSpeed(spd) },
+                            label = label,
+                            modifier = Modifier.testTag("sa_speed_${label.replace('.', '_')}")
+                        )
+                    }
+                }
             }
             Text(
                 text = if (isThai) {
@@ -185,7 +241,18 @@ fun ArticulatoryMouthDiagram(
     val accentBlue = c.secondary
     val warnRed = c.warning
     val trackBg = c.surfaceSecondary
-    val outline = c.textSecondary
+
+    val frontDrawable = remember(phoneme.id) { resolveFrontMouthDrawableRes(phoneme) }
+    val frontLabel = remember(phoneme.id, isThai) {
+        when (frontDrawable) {
+            R.drawable.sa_mouth_front_bilabial -> if (isThai) "ริมฝีปากประกบคู่" else "Lips Pressed"
+            R.drawable.sa_mouth_front_labiodental -> if (isThai) "ฟันบนแตะปากล่าง" else "Upper Teeth + Lip"
+            R.drawable.sa_mouth_front_dental -> if (isThai) "ปลายลิ้นระหว่างฟัน" else "Tongue Between Teeth"
+            R.drawable.sa_mouth_front_rounded -> if (isThai) "ห่อริมฝีปากกลม" else "Rounded Lips"
+            R.drawable.sa_mouth_front_open -> if (isThai) "อ้าปากลดขากรรไกร" else "Open Dropped Jaw"
+            else -> if (isThai) "คลี่ริมฝีปากออกข้าง" else "Spread Relaxed Lips"
+        }
+    }
 
     ClayCard(
         containerColor = c.surface,
@@ -223,7 +290,10 @@ fun ArticulatoryMouthDiagram(
                     Column {
                         Text(
                             text = "${phoneme.exampleWord(accent)}  ${phoneme.exampleIpa(accent)}",
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = IpaFontFamily, fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = IpaFontFamily,
+                                fontWeight = FontWeight.Bold
+                            ),
                             color = c.textPrimary
                         )
                         Text(
@@ -244,7 +314,11 @@ fun ArticulatoryMouthDiagram(
                         size = 48.dp,
                         modifier = Modifier.testTag("sa_diagram_play_normal")
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Listen", tint = c.onPrimaryContainer)
+                        Icon(
+                            Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = "Listen",
+                            tint = c.onPrimaryContainer
+                        )
                     }
                     ClayIconButton(
                         onClick = onPlaySlow,
@@ -252,139 +326,199 @@ fun ArticulatoryMouthDiagram(
                         size = 48.dp,
                         modifier = Modifier.testTag("sa_diagram_play_slow")
                     ) {
-                        Icon(Icons.Rounded.SlowMotionVideo, contentDescription = "Listen slowly", tint = c.onSecondaryContainer)
+                        Icon(
+                            Icons.Rounded.SlowMotionVideo,
+                            contentDescription = "Listen slowly",
+                            tint = c.onSecondaryContainer
+                        )
                     }
                 }
             }
 
-            // Custom Sagittal Vocal Tract & Tongue Position Diagram
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = trackBg,
-                border = BorderStroke(1.dp, c.border),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(148.dp)
+            // Dual-View Articulator Studio: Left Sagittal Tract (CC0 Vector + Dynamic Tongue/Glottis Overlay) + Right Front Lip Posture (CC0 Vector)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Canvas(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-                        val w = size.width
-                        val h = size.height
-
-                        // Palate roof arc (lips -> alveolar ridge -> hard palate -> soft palate -> throat)
-                        val roofPath = Path().apply {
-                            moveTo(w * 0.14f, h * 0.25f) // upper lip
-                            lineTo(w * 0.24f, h * 0.26f) // upper teeth
-                            quadraticTo(w * 0.36f, h * 0.16f, w * 0.56f, h * 0.17f) // alveolar & hard palate
-                            quadraticTo(w * 0.78f, h * 0.18f, w * 0.84f, h * 0.42f) // velum & pharynx
-                            lineTo(w * 0.84f, h * 0.90f)
-                        }
-                        drawPath(
-                            path = roofPath,
-                            color = outline,
-                            style = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                        )
-
-                        // Nasal passage hint for NASAL sounds
-                        if (phoneme.manner == MannerOfArticulation.NASAL) {
-                            drawLine(
-                                color = accentBlue,
-                                start = Offset(w * 0.72f, h * 0.24f),
-                                end = Offset(w * 0.22f, h * 0.10f),
-                                strokeWidth = 5f,
-                                cap = StrokeCap.Round
-                            )
-                        }
-
-                        // Lower jaw / chin floor
-                        val floorPath = Path().apply {
-                            moveTo(w * 0.15f, h * 0.66f)
-                            lineTo(w * 0.24f, h * 0.66f)
-                            lineTo(w * 0.66f, h * 0.74f)
-                            lineTo(w * 0.68f, h * 0.92f)
-                        }
-                        drawPath(
-                            path = floorPath,
-                            color = outline,
-                            style = Stroke(width = 5f, cap = StrokeCap.Round)
-                        )
-
-                        // Active articulation contact point based on place or vowel height
-                        val targetX = when (phoneme.place) {
-                            PlaceOfArticulation.BILABIAL -> w * 0.15f
-                            PlaceOfArticulation.LABIODENTAL -> w * 0.21f
-                            PlaceOfArticulation.DENTAL -> w * 0.25f
-                            PlaceOfArticulation.ALVEOLAR -> w * 0.34f
-                            PlaceOfArticulation.POST_ALVEOLAR -> w * 0.43f
-                            PlaceOfArticulation.PALATAL -> w * 0.55f
-                            PlaceOfArticulation.VELAR -> w * 0.70f
-                            PlaceOfArticulation.GLOTTAL -> w * 0.77f
-                            PlaceOfArticulation.VOWEL_SPACE -> w * (0.28f + phoneme.vowelChartX * 0.40f)
-                        }
-                        val targetY = if (phoneme.category == PhonemeCategory.CONSONANT) {
-                            when (phoneme.place) {
-                                PlaceOfArticulation.GLOTTAL -> h * 0.80f
-                                PlaceOfArticulation.BILABIAL, PlaceOfArticulation.LABIODENTAL -> h * 0.44f
-                                else -> h * 0.24f
-                            }
-                        } else {
-                            h * (0.30f + phoneme.vowelChartY * 0.34f)
-                        }
-
-                        // Tongue posture curve reaching toward targetX/targetY
-                        val tonguePath = Path().apply {
-                            moveTo(w * 0.64f, h * 0.82f)
-                            quadraticTo(
-                                (w * 0.64f + targetX) * 0.52f,
-                                targetY + h * 0.08f,
-                                targetX.coerceAtLeast(w * 0.24f),
-                                targetY.coerceAtLeast(h * 0.25f)
-                            )
-                            quadraticTo(w * 0.26f, h * 0.64f, w * 0.56f, h * 0.69f)
-                        }
-                        drawPath(
-                            path = tonguePath,
-                            color = primary,
-                            style = Stroke(width = 8f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                        )
-
-                        // Contact / constriction pulse marker
-                        drawCircle(
-                            color = if (phoneme.voicing == VoicingType.VOICED) primary else accentBlue,
-                            radius = 12f,
-                            center = Offset(targetX, targetY)
-                        )
-
-                        // Vocal fold vibration indicator at glottis
-                        val glottisColor = if (phoneme.voicing != VoicingType.VOICELESS) warnRed else outline.copy(alpha = 0.35f)
-                        drawCircle(
-                            color = glottisColor,
-                            radius = if (phoneme.voicing != VoicingType.VOICELESS) 11f else 7f,
-                            center = Offset(w * 0.77f, h * 0.84f)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        ClayStatPill(
-                            text = if (isThai) phoneme.voicing.labelTh else phoneme.voicing.labelEn,
-                            accentColor = if (phoneme.voicing == VoicingType.VOICED) c.primary else c.secondary,
-                            containerColor = c.surface
-                        )
-                    }
-                    if (phoneme.isRounded) {
-                        ClayStatPill(
-                            text = if (isThai) "ห่อริมฝีปาก" else "Rounded lips",
-                            accentColor = c.secondary,
-                            containerColor = c.surface,
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = trackBg,
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier
+                        .weight(1.45f)
+                        .height(164.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painterResource(id = R.drawable.sa_sagittal_base),
+                            contentDescription = if (isThai) "ภาพตัดขวางช่องปากและลิ้น (CC0)" else "Sagittal vocal tract diagram (CC0)",
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
-                                .align(Alignment.BottomStart)
+                                .fillMaxSize()
+                                .padding(6.dp)
+                        )
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxSize()
                                 .padding(8.dp)
+                        ) {
+                            val w = size.width
+                            val h = size.height
+
+                            // Nasal passage highlight for NASAL sounds
+                            if (phoneme.manner == MannerOfArticulation.NASAL) {
+                                drawLine(
+                                    color = accentBlue,
+                                    start = Offset(w * 0.68f, h * 0.28f),
+                                    end = Offset(w * 0.28f, h * 0.22f),
+                                    strokeWidth = 6f,
+                                    cap = StrokeCap.Round
+                                )
+                            }
+
+                            val targetX = when (phoneme.place) {
+                                PlaceOfArticulation.BILABIAL -> w * 0.22f
+                                PlaceOfArticulation.LABIODENTAL -> w * 0.26f
+                                PlaceOfArticulation.DENTAL -> w * 0.29f
+                                PlaceOfArticulation.ALVEOLAR -> w * 0.36f
+                                PlaceOfArticulation.POST_ALVEOLAR -> w * 0.44f
+                                PlaceOfArticulation.PALATAL -> w * 0.54f
+                                PlaceOfArticulation.VELAR -> w * 0.66f
+                                PlaceOfArticulation.GLOTTAL -> w * 0.72f
+                                PlaceOfArticulation.VOWEL_SPACE -> w * (0.31f + phoneme.vowelChartX * 0.34f)
+                            }
+                            val targetY = if (phoneme.category == PhonemeCategory.CONSONANT) {
+                                when (phoneme.place) {
+                                    PlaceOfArticulation.GLOTTAL -> h * 0.78f
+                                    PlaceOfArticulation.BILABIAL, PlaceOfArticulation.LABIODENTAL -> h * 0.50f
+                                    else -> h * 0.34f
+                                }
+                            } else {
+                                h * (0.36f + phoneme.vowelChartY * 0.30f)
+                            }
+
+                            // Active tongue posture arc
+                            val tonguePath = Path().apply {
+                                moveTo(w * 0.62f, h * 0.74f)
+                                quadraticTo(
+                                    (w * 0.62f + targetX) * 0.52f,
+                                    targetY + h * 0.06f,
+                                    targetX.coerceAtLeast(w * 0.27f),
+                                    targetY.coerceAtLeast(h * 0.35f)
+                                )
+                                quadraticTo(w * 0.30f, h * 0.66f, w * 0.55f, h * 0.70f)
+                            }
+                            drawPath(
+                                path = tonguePath,
+                                color = primary.copy(alpha = 0.9f),
+                                style = Stroke(width = 8f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            )
+
+                            // Contact / constriction marker + outer halo
+                            val pulseColor = if (phoneme.voicing == VoicingType.VOICED) primary else accentBlue
+                            drawCircle(
+                                color = pulseColor.copy(alpha = 0.24f),
+                                radius = 17f,
+                                center = Offset(targetX, targetY)
+                            )
+                            drawCircle(
+                                color = pulseColor,
+                                radius = 9.5f,
+                                center = Offset(targetX, targetY)
+                            )
+
+                            // Vocal fold vibration indicator at glottis
+                            val voiced = phoneme.voicing != VoicingType.VOICELESS
+                            if (voiced) {
+                                drawCircle(
+                                    color = warnRed.copy(alpha = 0.25f),
+                                    radius = 15f,
+                                    center = Offset(w * 0.72f, h * 0.80f)
+                                )
+                            }
+                            drawCircle(
+                                color = if (voiced) warnRed else Color.Gray.copy(alpha = 0.4f),
+                                radius = if (voiced) 8.5f else 6f,
+                                center = Offset(w * 0.72f, h * 0.80f)
+                            )
+                        }
+                        Text(
+                            text = if (isThai) "ภาพตัดขวางลิ้น" else "Sagittal View",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = c.textSecondary,
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(horizontal = 8.dp, vertical = 5.dp)
                         )
                     }
+                }
+
+                // Front Lip & Teeth View (CC0 VectorDrawable)
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = trackBg,
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(164.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = if (isThai) "รูปปากด้านหน้า" else "Front Mouth",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = c.textSecondary
+                        )
+                        Image(
+                            painter = painterResource(id = frontDrawable),
+                            contentDescription = frontLabel,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(vertical = 2.dp)
+                                .testTag("sa_front_mouth_image")
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.primaryContainer.copy(alpha = 0.65f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = frontLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = c.onPrimaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Voicing & Lip Rounding Badges
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ClayStatPill(
+                    text = if (isThai) phoneme.voicing.labelTh else phoneme.voicing.labelEn,
+                    accentColor = if (phoneme.voicing != VoicingType.VOICELESS) c.warning else c.secondary,
+                    containerColor = if (phoneme.voicing != VoicingType.VOICELESS) c.warningContainer else c.secondaryContainer
+                )
+                if (phoneme.isRounded) {
+                    ClayStatPill(
+                        text = if (isThai) "ห่อปาก" else "Rounded",
+                        accentColor = c.secondary,
+                        containerColor = c.secondaryContainer
+                    )
                 }
             }
 
@@ -406,7 +540,7 @@ fun ArticulatoryMouthDiagram(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "จุดที่คนไทยมักสับสน: ${phoneme.thaiPitfallNote}",
+                        text = if (isThai) "จุดที่คนไทยมักสับสน: ${phoneme.thaiPitfallNote}" else "Thai Learner Tip: ${phoneme.thaiPitfallNote}",
                         style = MaterialTheme.typography.labelMedium,
                         color = c.onWarningContainer,
                         modifier = Modifier.padding(10.dp)
@@ -423,6 +557,178 @@ fun ArticulatoryMouthDiagram(
                     style = MaterialTheme.typography.labelMedium,
                     color = c.primary
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun LiveSpeechPracticeCard(
+    targetWord: String,
+    targetIpa: String,
+    captureState: SpeechCaptureState,
+    pronResult: PronunciationCheckResult?,
+    isThai: Boolean,
+    onStartCheck: () -> Unit,
+    onStopCheck: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = ClayTheme.colors
+    val context = LocalContext.current
+    var micDenied by remember { mutableStateOf(false) }
+
+    val micLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            micDenied = false
+            onStartCheck()
+        } else {
+            micDenied = true
+        }
+    }
+
+    val isListening = captureState is SpeechCaptureState.Listening
+    ClayCard(
+        containerColor = c.secondaryContainer.copy(alpha = 0.35f),
+        borderColor = c.secondary.copy(alpha = 0.45f),
+        cornerRadius = 18.dp,
+        contentPadding = PaddingValues(12.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (isThai) "เช็กเสียงจริงด้วยไมโครโฟน" else "Live Mic Pronunciation Check",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = c.textPrimary
+                    )
+                    Text(
+                        text = "$targetWord  $targetIpa",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = IpaFontFamily),
+                        color = c.primary
+                    )
+                }
+                ClayButton(
+                    text = if (isListening) {
+                        if (isThai) "หยุด" else "Stop"
+                    } else {
+                        if (isThai) "พูดคำนี้" else "Speak"
+                    },
+                    onClick = {
+                        if (isListening) {
+                            onStopCheck()
+                        } else {
+                            val granted = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.RECORD_AUDIO
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (granted) onStartCheck() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                    style = if (isListening) ClayButtonStyle.PRIMARY else ClayButtonStyle.SECONDARY,
+                    minHeight = 48.dp,
+                    modifier = Modifier.testTag("sa_live_mic_check_btn"),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                            contentDescription = null,
+                            tint = if (isListening) c.onPrimary else c.onSecondary
+                        )
+                    }
+                )
+            }
+
+            if (isListening) {
+                Text(
+                    text = if (isThai) "กำลังฟังเสียงของคุณ..." else "Listening for \"$targetWord\"...",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.primary
+                )
+            }
+            if (micDenied) {
+                Text(
+                    text = if (isThai) "กรุณาอนุญาตไมโครโฟนเพื่อตรวจการออกเสียง" else "Allow microphone permission to analyze your pronunciation.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.warning
+                )
+            }
+            if (captureState is SpeechCaptureState.Error) {
+                Text(
+                    text = if (isThai) "ยังไม่จับเสียงได้ชัดเจน ลองแตะ 'พูดคำนี้' อีกครั้ง" else "No speech detected clearly — tap Speak to try again.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.warning
+                )
+            }
+
+            AnimatedVisibility(visible = pronResult != null && pronResult.targetWord.equals(targetWord, ignoreCase = true)) {
+                pronResult?.let { res ->
+                    val gradeColor = when (res.grade) {
+                        PronunciationGrade.EXCELLENT -> c.success
+                        PronunciationGrade.GOOD -> c.primary
+                        PronunciationGrade.NEEDS_PRACTICE -> c.warning
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.surface,
+                        border = BorderStroke(1.dp, gradeColor.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("sa_live_mic_result")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = if (isThai) "คำที่ได้ยิน: \"${res.recognizedText}\"" else "Heard: \"${res.recognizedText}\"",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = c.textPrimary
+                                )
+                                ClayStatPill(
+                                    text = "${res.scorePercent}%",
+                                    accentColor = gradeColor,
+                                    containerColor = c.surfaceSecondary
+                                )
+                            }
+                            ClayProgressBar(
+                                progress = (res.scorePercent / 100f).coerceIn(0f, 1f),
+                                height = 6.dp,
+                                fillColor = gradeColor,
+                                trackColor = c.surfaceSecondary
+                            )
+                            val tip = if (isThai) res.diagnosticTipTh else res.diagnosticTipEn
+                            if (!tip.isNullOrBlank()) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.TipsAndUpdates,
+                                        contentDescription = null,
+                                        tint = c.warning,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = tip,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = c.textSecondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -463,13 +769,17 @@ fun InteractiveIpaExplorerCard(
                 selected = subTab == 0,
                 onClick = { subTab = 0 },
                 label = if (isThai) "พยัญชนะ 24 เสียง" else "24 Consonants",
-                modifier = Modifier.weight(1f).testTag("sa_chart_tab_consonants")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sa_chart_tab_consonants")
             )
             ClayFilterChip(
                 selected = subTab == 1,
                 onClick = { subTab = 1 },
                 label = if (isThai) "สระ 20 เสียง" else "20 Vowels",
-                modifier = Modifier.weight(1f).testTag("sa_chart_tab_vowels")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sa_chart_tab_vowels")
             )
         }
 
@@ -506,7 +816,6 @@ fun InteractiveIpaExplorerCard(
                 }
             }
         } else {
-            // Vowel Quadrilateral Visual Map
             ClayCard(
                 containerColor = c.surface,
                 cornerRadius = 18.dp,
@@ -639,7 +948,9 @@ private fun PhonemeTileButton(
             .testTag("sa_phoneme_tile_${phoneme.id}")
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(4.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
