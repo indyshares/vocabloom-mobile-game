@@ -1,4 +1,4 @@
-# VOCABLOOM (v3.0.0)
+# VOCABLOOM (v3.1.0)
 
 > **Soft Clay Adventure** — แอปพลิเคชัน Android เกมเรียนรู้คำศัพท์ภาษาอังกฤษแบบ **Offline-First** พร้อมระบบทบทวนความจำ (SRS), ฝึกออกเสียงออฟไลน์, ระบบเศรษฐกิจในเกม, ร้านค้าของตกแต่ง, ตู้เสื้อผ้ามาสคอต และระบบอัปเดตแพ็กเกจคอนเทนต์แบบรวมศูนย์
 
@@ -12,7 +12,7 @@
 ## สารบัญ
 
 - [ภาพรวมโปรเจกต์](#ภาพรวมโปรเจกต์)
-- [ฟีเจอร์หลัก (v3.0.0)](#ฟีเจอร์หลัก-v300)
+- [ฟีเจอร์หลัก (v3.1.0)](#ฟีเจอร์หลัก-v310)
 - [ระบบเสียงและนโยบายลิขสิทธิ์สื่อ](#ระบบเสียงและนโยบายลิขสิทธิ์สื่อ)
 - [ระบบจัดการแพ็กเกจและการอัปเดต](#ระบบจัดการแพ็กเกจและการอัปเดต)
 - [สถาปัตยกรรมและโครงสร้างโปรเจกต์](#สถาปัตยกรรมและโครงสร้างโปรเจกต์)
@@ -31,13 +31,16 @@
 
 ---
 
-## ฟีเจอร์หลัก (v3.0.0)
+## ฟีเจอร์หลัก (v3.1.0)
 
 ### 1. ระบบเรียนรู้คำศัพท์และฝึกฝน
+- **Course Track Selection & Isolated Saves:** เลือกคอร์สคำศัพท์เฉพาะทางตั้งแต่หน้าแรกและสลับคอร์สได้ตลอดเวลา พร้อมแยกความก้าวหน้าและเซฟของแต่ละคอร์สอย่างอิสระ
+- **Sound Academy (IPA & Articulation Lab):** เรียนรู้สัทอักษร IPA สระ–พยัญชนะ ภาพประกอบตำแหน่งปาก (CC0), Minimal Pair Ear Test, Articulation Drill และ Vowel Formant Explorer
+- **Dual-Mode Session Picker:** เลือกเล่น **ชุดเดิม (Practice Previous)** หรือ **ชุดใหม่ (Start New)** ในทุกโหมดการฝึก (Flashcards, Quiz, Pronunciation, SRS Review, Custom Play)
 - **Flashcards แยกตาม Part of Speech (POS):** แสดงความหมาย ระดับ CEFR ตัวอย่างประโยค คำอ่าน และตัวเล่นเสียง
-- **Spaced Repetition System (SRS):** คำนวณรอบทบทวนคำศัพท์อัตโนมัติในโหมด Review
-- **โหมดการเล่นหลากหลาย:** Flashcard, Quiz, Review และ Custom Play (เลือกกรองคำศัพท์ตามชุด/ระดับได้เอง)
-- **Offline Pronunciation Practice:** ฝึกออกเสียงภาษาอังกฤษแบบออฟไลน์ด้วย `vosk-android` ร่วมกับ `PhoneticPronunciationScorer` และ Text-to-Speech (`TTS`)
+- **Spaced Repetition System (FSRS DSR):** คำนวณรอบทบทวนคำศัพท์อัตโนมัติ (Difficulty, Stability, Retrievability) พร้อมป้องกันคำสปอยล์เฉลยในโหมดทดสอบ
+- **โหมดการเล่นหลากหลาย:** Flashcard, Quiz (Zero-Spoiler & Same-POS Distractors), Review และ Custom Play (เลือกกรองคำศัพท์ตามชุด/ระดับได้เอง)
+- **Offline Pronunciation Practice:** ฝึกออกเสียงภาษาอังกฤษแบบออฟไลน์ด้วย `vosk-android` ร่วมกับ `PhoneticPronunciationScorer` (รองรับการวิเคราะห์จุดอ่อนของผู้เรียนไทย L1) และ Text-to-Speech (`TTS`)
 - **คลังคำศัพท์ (`CollectionScreen`):** ค้นหาแบบออฟไลน์ กรองตามระดับ `CEFR A1–C2`, POS, รายการโปรด และคลังคำศัพท์ 15 หมวดหมู่ (`Oxford 3000`, `Oxford 5000`, `CEFR`, `A-Level`, `TGAT`, `IELTS`, `Cambridge EVP`, `GSE`, `TOEFL`, `TOEIC`, `SAT/GRE/GMAT`, `AWL`, `NGSL`, `Sight Words`, `CU-TEP`, `TU-GET`)
 
 ### 2. ระบบเกม ความก้าวหน้า และเศรษฐกิจ (Economy & Progression)
