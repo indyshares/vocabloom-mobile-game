@@ -49,7 +49,8 @@ data class AppSettings(
     val activeSoundPackId: String = "cos_sound_pack_001",
     val motionQuality: MotionQuality = MotionQuality.NORMAL,
     val graphicsProfileMode: GraphicsProfileMode = GraphicsProfileMode.AUTO,
-    val lastUpdateCheckMs: Long = 0L
+    val lastUpdateCheckMs: Long = 0L,
+    val activeCourseTrackId: String = VocabCourseCatalog.DEFAULT_TRACK_ID
 )
 
 enum class CustomPlayMode(val label: String) {

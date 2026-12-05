@@ -76,28 +76,56 @@ object QuizGenerator {
         setOf("run", "walk", "jump", "ride", "drive")
     )
 
+    fun cleanText(raw: String): String {
+        if (raw.isBlank()) return ""
+        return raw
+            .replace("&amp;", "&", ignoreCase = true)
+            .replace("&quot;", "\"", ignoreCase = true)
+            .replace("&#39;", "'", ignoreCase = true)
+            .replace("&apos;", "'", ignoreCase = true)
+            .replace("&lt;", "<", ignoreCase = true)
+            .replace("&gt;", ">", ignoreCase = true)
+            .replace("&nbsp;", " ", ignoreCase = true)
+            .replace(Regex("<[^>]+>"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
+
     fun isNaturalExampleSentence(sentence: String, lemma: String): Boolean {
-        if (sentence.length < 15) return false
-        val lower = sentence.lowercase().trim()
+        val cleaned = cleanText(sentence)
+        if (cleaned.length < 15) return false
+        val lower = cleaned.lowercase()
+        val lowerRaw = sentence.lowercase().trim()
         val lowerLemma = lemma.lowercase().trim()
-        // Reject synthetic placeholder generation artifacts
+        if (lowerLemma.isBlank()) return false
+        // Reject synthetic placeholder generation artifacts, HTML remnants, or inappropriate snippets
         if (lower.startsWith("practice using")) return false
         if (lower.contains("clear english sentence")) return false
         if (lower.contains("use the word")) return false
         if (lower.contains("sentence using")) return false
         if (lower.contains("example sentence for")) return false
         if (lower.startsWith("the word \"") && lower.contains("means")) return false
+        if (lowerRaw.contains("s&m") || lowerRaw.contains("s&amp;m") || lower.contains("s&m")) return false
+        if (Regex("<[^>]+>").containsMatchIn(sentence)) return false
         // Must contain lemma as a distinct word
         val pattern = "\\b${Regex.escape(lowerLemma)}\\b".toRegex(RegexOption.IGNORE_CASE)
-        if (!pattern.containsMatchIn(sentence)) return false
-        if (sentence.split("\\s+".toRegex()).size < 4) return false
+        if (!pattern.containsMatchIn(cleaned)) return false
+        if (cleaned.split("\\s+".toRegex()).size < 4) return false
         return true
     }
 
     private fun getPrimaryMeaning(entry: WordEntry): String? {
-        return entry.meanings.firstOrNull { it.languageCode == "th" }?.definition
+        val raw = entry.meanings.firstOrNull { it.languageCode == "th" }?.definition
             ?: entry.meanings.firstOrNull()?.definition
+            ?: return null
+        return cleanText(raw).takeIf { it.isNotBlank() }
     }
+
+    private fun normalizedMeanings(entry: WordEntry): Set<String> =
+        entry.meanings
+            .map { cleanText(it.definition).lowercase() }
+            .filter { it.isNotBlank() }
+            .toSet()
 
     private fun scoreDistractorCandidate(
         target: WordEntry,
@@ -180,13 +208,19 @@ object QuizGenerator {
         distractorPool: List<WordEntry>,
         random: Random
     ): List<String> {
+        val targetMeaningsNorm = normalizedMeanings(target) + primaryMeaning.lowercase()
         val eligible = distractorPool.filter { c ->
             c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
         }.mapNotNull { c ->
             val meaning = getPrimaryMeaning(c)
-            if (meaning.isNullOrBlank() || meaning == primaryMeaning) null
-            else c to meaning
-        }.distinctBy { it.second }
+            if (meaning.isNullOrBlank()) {
+                null
+            } else {
+                val candNorm = normalizedMeanings(c) + meaning.lowercase()
+                if (candNorm.any { it in targetMeaningsNorm }) null
+                else c to meaning
+            }
+        }.distinctBy { it.second.lowercase() }
 
         if (eligible.size < 3) return emptyList()
 
@@ -195,7 +229,7 @@ object QuizGenerator {
             Triple(cand, meaning, score)
         }.sortedByDescending { it.third }
 
-        // Take top candidates and shuffle with random for variety
+        // Take top cohesive candidates and shuffle with random for variety
         val topCandidates = scored.take(8).map { it.second }.shuffled(random)
         return topCandidates.take(3)
     }
@@ -206,8 +240,11 @@ object QuizGenerator {
         distractorPool: List<WordEntry>,
         random: Random
     ): List<String> {
+        val targetMeaningsNorm = normalizedMeanings(target) + primaryMeaning.lowercase()
         val eligible = distractorPool.filter { c ->
-            c.id != target.id && !c.lemma.equals(target.lemma, ignoreCase = true)
+            c.id != target.id &&
+                !c.lemma.equals(target.lemma, ignoreCase = true) &&
+                normalizedMeanings(c).none { it in targetMeaningsNorm }
         }.distinctBy { it.lemma.lowercase() }
 
         if (eligible.size < 3) return emptyList()
@@ -229,22 +266,28 @@ object QuizGenerator {
         distractorPool: List<WordEntry> = pool
     ): List<QuizQuestion> {
         if (pool.isEmpty() || distractorPool.size < 4) return emptyList()
+        val lemmaPosCount = distractorPool
+            .groupBy { it.lemma.lowercase().trim() }
+            .mapValues { (_, entries) -> entries.map { it.partOfSpeech }.distinct().size }
         val selected = pool.shuffled(random).take(questionCount.coerceAtMost(pool.size))
         return selected.mapIndexedNotNull { idx, target ->
+            val hasNaturalExample = target.examples.any { ex -> isNaturalExampleSentence(ex.sentence, target.lemma) }
+            val isUnambiguousPos = (lemmaPosCount[target.lemma.lowercase().trim()] ?: 1) <= 1
             val availableTypes = buildList {
-                if (target.meanings.any { it.languageCode == "th" }) {
-                    add(QuizQuestionType.MEANING_EN_TO_TH)
-                    add(QuizQuestionType.HEADWORD_FROM_MEANING)
-                } else if (target.meanings.isNotEmpty()) {
+                if (target.meanings.any { it.languageCode == "th" } || target.meanings.isNotEmpty()) {
                     add(QuizQuestionType.MEANING_EN_TO_TH)
                     add(QuizQuestionType.HEADWORD_FROM_MEANING)
                 }
                 // Only allow CONTEXT_CLOZE if there is a natural, non-synthetic sentence
-                if (target.examples.any { ex -> isNaturalExampleSentence(ex.sentence, target.lemma) }) {
+                if (hasNaturalExample) {
                     add(QuizQuestionType.CONTEXT_CLOZE)
                 }
-                add(QuizQuestionType.PART_OF_SPEECH)
+                // Only ask PART_OF_SPEECH when context sentence disambiguates it OR headword has 1 POS
+                if (hasNaturalExample || isUnambiguousPos) {
+                    add(QuizQuestionType.PART_OF_SPEECH)
+                }
             }
+            if (availableTypes.isEmpty()) return@mapIndexedNotNull null
             val type = availableTypes[idx % availableTypes.size]
             buildQuestion(idx, target, distractorPool, type, random)
         }
@@ -287,7 +330,7 @@ object QuizGenerator {
                     wordEntry = target,
                     type = type,
                     prompt = primaryMeaning,
-                    subtitleHint = "เลือกคำศัพท์ภาษาอังกฤษ (${target.partOfSpeech.label}) ที่มีความหมายนี้",
+                    subtitleHint = "เลือกคำศัพท์ภาษาอังกฤษที่มีความหมายนี้",
                     options = options,
                     correctOptionIndex = options.indexOf(target.lemma),
                     explanation = "\"$primaryMeaning\" ตรงกับคำว่า ${target.lemma} (${target.partOfSpeech.label})"
@@ -298,27 +341,28 @@ object QuizGenerator {
                 val example = target.examples.firstOrNull {
                     isNaturalExampleSentence(it.sentence, target.lemma)
                 } ?: return null
-                val blanked = example.sentence.replace(
+                val cleanSentence = cleanText(example.sentence)
+                val blanked = cleanSentence.replace(
                     Regex("\\b${Regex.escape(target.lemma)}\\b", RegexOption.IGNORE_CASE),
                     "_____"
                 )
                 val distractors = selectHeadwordDistractors(target, primaryMeaning, pool, random)
                 if (distractors.size < 3) return null
                 val options = (distractors + target.lemma).shuffled(random)
-                val cleanTranslation = example.translation?.takeIf {
+                val cleanTranslation = example.translation?.let { cleanText(it) }?.takeIf {
                     it.isNotBlank() && !it.contains("ประโยคตัวอย่างใช้คำว่า", ignoreCase = true)
                 }
                 val explanationText = if (!cleanTranslation.isNullOrBlank()) {
-                    "ประโยคเต็ม: \"${example.sentence}\"\nคำแปล: \"$cleanTranslation\""
+                    "ประโยคเต็ม: \"$cleanSentence\"\nคำแปล: \"$cleanTranslation\""
                 } else {
-                    "ประโยคเต็ม: \"${example.sentence}\"\nคำศัพท์: ${target.lemma} (${target.partOfSpeech.label}) แปลว่า \"$primaryMeaning\""
+                    "ประโยคเต็ม: \"$cleanSentence\"\nคำศัพท์: ${target.lemma} (${target.partOfSpeech.label}) แปลว่า \"$primaryMeaning\""
                 }
                 QuizQuestion(
                     id = "q_${idx}_${target.id}",
                     wordEntry = target,
                     type = type,
                     prompt = blanked,
-                    subtitleHint = "เลือกคำศัพท์ (${target.partOfSpeech.label}) ที่เติมลงในช่องว่างของประโยคนี้ให้ถูกต้อง",
+                    subtitleHint = "เลือกคำศัพท์ที่เติมลงในช่องว่างของประโยคนี้ให้ถูกต้อง",
                     options = options,
                     correctOptionIndex = options.indexOf(target.lemma),
                     explanation = explanationText
@@ -328,7 +372,7 @@ object QuizGenerator {
             QuizQuestionType.PART_OF_SPEECH -> {
                 val naturalExample = target.examples.firstOrNull {
                     isNaturalExampleSentence(it.sentence, target.lemma)
-                }?.sentence
+                }?.sentence?.let { cleanText(it) }
                 val correctPos = target.partOfSpeech.label
                 val allPos = listOf("noun", "verb", "adjective", "adverb", "preposition", "phrase")
                 val distractors = allPos.filter { it != correctPos }.shuffled(random).take(3)
@@ -338,14 +382,14 @@ object QuizGenerator {
                     wordEntry = target,
                     type = type,
                     prompt = if (naturalExample != null) {
-                        "คำว่า \"${target.lemma}\" ในประโยคนี้ทำหน้าที่อะไร?\n\"$naturalExample\""
+                        "คำว่า \"${target.lemma}\" ในประโยคนี้ทำหน้าที่เป็นคำชนิดใด?\n\"$naturalExample\""
                     } else {
-                        "คำว่า \"${target.lemma}\" ในความหมาย \"$primaryMeaning\" ทำหน้าที่อะไร?"
+                        "คำว่า \"${target.lemma}\" ทำหน้าที่เป็นคำชนิดใด?"
                     },
                     subtitleHint = "ระบุหน้าที่ของคำ (Part of Speech) ให้ถูกต้อง",
                     options = options,
                     correctOptionIndex = options.indexOf(correctPos),
-                    explanation = "คำว่า \"${target.lemma}\" ในบริบทนี้เป็น ${target.partOfSpeech.label}"
+                    explanation = "คำว่า \"${target.lemma}\" ในบริบทนี้เป็น ${target.partOfSpeech.label} (แปลว่า \"$primaryMeaning\")"
                 )
             }
         }

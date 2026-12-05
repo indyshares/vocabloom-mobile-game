@@ -84,6 +84,7 @@ import com.example.domain.repository.SettingsRepository
 import com.example.domain.repository.VocabularyRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -532,8 +533,9 @@ class GamificationRepositoryImpl(
         return combine(
             coreStatsFlow,
             progressDao.observeJourneyNodeProgress(),
-            progressDao.observeMonthlyBadges(currentYear)
-        ) { core, journeyRows, badgeRows ->
+            progressDao.observeMonthlyBadges(currentYear),
+            settingsDataStore.settingsFlow
+        ) { core, journeyRows, badgeRows, settings ->
             @Suppress("UNCHECKED_CAST")
             val entries = core[0] as List<WordEntryWithRelations>
             @Suppress("UNCHECKED_CAST")
@@ -542,6 +544,13 @@ class GamificationRepositoryImpl(
             val activities = core[2] as List<DailyActivityEntity>
             @Suppress("UNCHECKED_CAST")
             val events = core[3] as List<ProgressEventEntity>
+
+            val activeTrackId = settings.activeCourseTrackId
+            val activeTrack = com.example.domain.model.VocabCourseCatalog.findById(activeTrackId)
+            val targetSchemes: Set<String> = activeTrack.wordbookId?.let { bookId ->
+                WordbookCatalog.findById(bookId)?.schemes?.map { it.code }?.toSet()
+                    ?: setOf(bookId)
+            }.orEmpty()
 
             val now = System.currentTimeMillis()
             val learnedCount = entries.count { it.reviewState != null }
@@ -562,6 +571,31 @@ class GamificationRepositoryImpl(
                 }
                 val learnedInLevel = matching.count { it.reviewState != null }
                 learnedInLevel to matching.size
+            }
+
+            val trackEntries = if (targetSchemes.isEmpty()) {
+                entries
+            } else {
+                entries.filter { we ->
+                    we.classifications.any {
+                        it.verificationStatus == "verified" && it.scheme in targetSchemes
+                    }
+                }
+            }
+            val trackCefrMap = if (targetSchemes.isEmpty()) {
+                cefrMap
+            } else {
+                cefrLevels.associateWith { level ->
+                    val matching = trackEntries.filter { we ->
+                        we.classifications.any {
+                            it.scheme == "cefr" &&
+                                it.verificationStatus == "verified" &&
+                                it.value.equals(level, ignoreCase = true)
+                        }
+                    }
+                    val learnedInLevel = matching.count { it.reviewState != null }
+                    learnedInLevel to matching.size
+                }
             }
 
             val today = LocalDate.parse(todayIso())
@@ -595,19 +629,25 @@ class GamificationRepositoryImpl(
                 cefrBreakdown = cefrMap,
                 overallQuizAccuracyPercent = accuracy
             )
-            val storedNodeMap = journeyRows.associate { row ->
-                row.nodeId to GamificationEngine.StoredJourneyNodeProgress(
-                    nodeId = row.nodeId,
-                    status = row.status,
-                    starsEarned = row.starsEarned,
-                    bestScorePercent = row.bestScorePercent,
-                    completionsCount = row.completionsCount,
-                    chestClaimed = row.chestClaimed
-                )
-            }
+            val storedNodeMap = journeyRows
+                .filter { row ->
+                    val rowTrack = row.courseTrackId.ifBlank { GamificationEngine.trackIdFromJourneyNodeId(row.nodeId) }
+                    rowTrack == activeTrackId
+                }
+                .associate { row ->
+                    row.nodeId to GamificationEngine.StoredJourneyNodeProgress(
+                        nodeId = row.nodeId,
+                        status = row.status,
+                        starsEarned = row.starsEarned,
+                        bestScorePercent = row.bestScorePercent,
+                        completionsCount = row.completionsCount,
+                        chestClaimed = row.chestClaimed
+                    )
+                }
             val journeyUnits = GamificationEngine.buildJourneyUnits(
-                cefrBreakdown = cefrMap,
-                storedProgress = storedNodeMap
+                cefrBreakdown = trackCefrMap,
+                storedProgress = storedNodeMap,
+                trackId = activeTrackId
             )
             val storedBadgeMap = badgeRows.associate { b ->
                 b.badgeId to GamificationEngine.StoredMonthlyBadge(
@@ -928,152 +968,177 @@ class GamificationRepositoryImpl(
         return awardedXp to awardedCoins
     }
 
-    override suspend fun recordJourneyNodeCompletion(nodeId: String, scorePercent: Int): Pair<Int, Int> {
-        val now = System.currentTimeMillis()
-        val orderedIds = GamificationEngine.orderedJourneyNodeIds()
-        val idx = orderedIds.indexOf(nodeId)
-        val clampedScore = scorePercent.coerceIn(0, 100)
-        val stars = when {
-            clampedScore >= 90 -> 3
-            clampedScore >= 70 -> 2
-            else -> 1
-        }
-        val status = if (stars == 3) JourneyNodeStatus.MASTERED else JourneyNodeStatus.COMPLETED
-        val unitCefr = nodeId.substringBefore("_").uppercase()
-        var xpAward = 25
-        var coinAward = 15
-
-        db.withTransaction {
-            val existing = progressDao.getJourneyNodeOnce(nodeId)
-            val isFirstClear = existing == null || existing.completionsCount == 0
-            if (!isFirstClear) {
-                xpAward = 10
-                coinAward = 5
-            }
-            val updated = LearningJourneyNodeProgressEntity(
-                nodeId = nodeId,
-                unitCefr = existing?.unitCefr ?: unitCefr,
-                nodeIndex = existing?.nodeIndex ?: (idx.coerceAtLeast(0) % 6),
-                status = if (existing?.status == JourneyNodeStatus.MASTERED.name) {
-                    JourneyNodeStatus.MASTERED.name
-                } else {
-                    status.name
-                },
-                starsEarned = maxOf(existing?.starsEarned ?: 0, stars),
-                bestScorePercent = maxOf(existing?.bestScorePercent ?: 0, clampedScore),
-                completionsCount = (existing?.completionsCount ?: 0) + 1,
-                chestClaimed = existing?.chestClaimed ?: false,
-                updatedAtMs = now
-            )
-            progressDao.upsertJourneyNodeProgress(updated)
-
-            if (idx >= 0 && idx + 1 < orderedIds.size) {
-                val nextId = orderedIds[idx + 1]
-                val nextExisting = progressDao.getJourneyNodeOnce(nextId)
-                if (nextExisting == null || nextExisting.status == JourneyNodeStatus.LOCKED.name) {
-                    val nextUnit = nextId.substringBefore("_").uppercase()
-                    progressDao.upsertJourneyNodeProgress(
-                        LearningJourneyNodeProgressEntity(
-                            nodeId = nextId,
-                            unitCefr = nextUnit,
-                            nodeIndex = (idx + 1) % 6,
-                            status = JourneyNodeStatus.AVAILABLE.name,
-                            updatedAtMs = now
-                        )
-                    )
-                }
-            }
-
-            rewardValidator.recordBonusOrSpendEvent(
-                eventId = "node_${nodeId}_${now}",
-                eventType = "JOURNEY_NODE",
-                activityType = "JOURNEY_NODE",
-                sourceId = nodeId,
-                xpDelta = xpAward,
-                coinDelta = coinAward,
-                reason = "ผ่านด่าน $unitCefr ($clampedScore%)"
-            )
-        }
-
-        awardProgress(
-            eventType = ProgressEventType.QUIZ_COMPLETE,
-            xpDelta = xpAward,
-            coinsDelta = coinAward,
-            wordEntryId = null,
-            activityMetricKey = null,
-            lessonIncrement = 1
-        )
-        return xpAward to coinAward
+    private suspend fun availableCefrsForTrack(trackId: String): Set<String>? {
+        val track = com.example.domain.model.VocabCourseCatalog.findById(trackId)
+        val bookId = track.wordbookId ?: return null
+        val schemes = WordbookCatalog.findById(bookId)?.schemes?.map { it.code }?.toSet() ?: setOf(bookId)
+        val entries = vocabularyDao.getAllActiveWordEntriesOnce()
+        val cefrs = entries.filter { we ->
+            we.classifications.any { it.verificationStatus == "verified" && it.scheme in schemes }
+        }.mapNotNull { we ->
+            we.classifications.firstOrNull {
+                it.scheme == "cefr" && it.verificationStatus == "verified"
+            }?.value?.uppercase()
+        }.toSet()
+        return cefrs.takeIf { it.isNotEmpty() }
     }
 
-    override suspend fun claimJourneyChest(nodeId: String): Pair<Int, Int> {
-        val now = System.currentTimeMillis()
-        val orderedIds = GamificationEngine.orderedJourneyNodeIds()
-        val idx = orderedIds.indexOf(nodeId)
-        val unitCefr = nodeId.substringBefore("_").uppercase()
-        val unitIdx = listOf("A1", "A2", "B1", "B2", "C1", "C2").indexOf(unitCefr).coerceAtLeast(0)
-        val chestCoins = 40 + unitIdx * 15
-        val chestXp = 35 + unitIdx * 10
-        var claimedNow = false
-
-        db.withTransaction {
-            val existing = progressDao.getJourneyNodeOnce(nodeId)
-            val alreadyLedger = db.economyAndCosmeticDao().hasLedgerEvent("chest_$nodeId")
-            if (existing?.chestClaimed == true || alreadyLedger) {
-                return@withTransaction
+    override suspend fun recordJourneyNodeCompletion(nodeId: String, scorePercent: Int): Pair<Int, Int> =
+        withContext(NonCancellable) {
+            val now = System.currentTimeMillis()
+            val trackId = GamificationEngine.trackIdFromJourneyNodeId(nodeId)
+            val availableCefrs = availableCefrsForTrack(trackId)
+            val orderedIds = GamificationEngine.orderedJourneyNodeIds(trackId, availableCefrs)
+            val idx = orderedIds.indexOf(nodeId)
+            val clampedScore = scorePercent.coerceIn(0, 100)
+            val stars = when {
+                clampedScore >= 90 -> 3
+                clampedScore >= 70 -> 2
+                else -> 1
             }
-            claimedNow = true
-            progressDao.upsertJourneyNodeProgress(
-                LearningJourneyNodeProgressEntity(
+            val status = if (stars == 3) JourneyNodeStatus.MASTERED else JourneyNodeStatus.COMPLETED
+            val unitCefr = GamificationEngine.unitCefrFromJourneyNodeId(nodeId)
+            var xpAward = 25
+            var coinAward = 15
+
+            db.withTransaction {
+                val existing = progressDao.getJourneyNodeOnce(nodeId)
+                val isFirstClear = existing == null || existing.completionsCount == 0
+                if (!isFirstClear) {
+                    xpAward = 10
+                    coinAward = 5
+                }
+                val updated = LearningJourneyNodeProgressEntity(
                     nodeId = nodeId,
-                    unitCefr = unitCefr,
-                    nodeIndex = existing?.nodeIndex ?: 3,
-                    status = JourneyNodeStatus.COMPLETED.name,
-                    starsEarned = 3,
-                    bestScorePercent = 100,
+                    unitCefr = existing?.unitCefr ?: unitCefr,
+                    nodeIndex = existing?.nodeIndex ?: (idx.coerceAtLeast(0) % 6),
+                    status = if (existing?.status == JourneyNodeStatus.MASTERED.name) {
+                        JourneyNodeStatus.MASTERED.name
+                    } else {
+                        status.name
+                    },
+                    starsEarned = maxOf(existing?.starsEarned ?: 0, stars),
+                    bestScorePercent = maxOf(existing?.bestScorePercent ?: 0, clampedScore),
                     completionsCount = (existing?.completionsCount ?: 0) + 1,
-                    chestClaimed = true,
-                    updatedAtMs = now
+                    chestClaimed = existing?.chestClaimed ?: false,
+                    updatedAtMs = now,
+                    courseTrackId = trackId
                 )
-            )
-            if (idx >= 0 && idx + 1 < orderedIds.size) {
-                val nextId = orderedIds[idx + 1]
-                val nextExisting = progressDao.getJourneyNodeOnce(nextId)
-                if (nextExisting == null || nextExisting.status == JourneyNodeStatus.LOCKED.name) {
-                    progressDao.upsertJourneyNodeProgress(
-                        LearningJourneyNodeProgressEntity(
-                            nodeId = nextId,
-                            unitCefr = nextId.substringBefore("_").uppercase(),
-                            nodeIndex = (idx + 1) % 6,
-                            status = JourneyNodeStatus.AVAILABLE.name,
-                            updatedAtMs = now
+                progressDao.upsertJourneyNodeProgress(updated)
+
+                if (idx >= 0 && idx + 1 < orderedIds.size) {
+                    val nextId = orderedIds[idx + 1]
+                    val nextExisting = progressDao.getJourneyNodeOnce(nextId)
+                    if (nextExisting == null || nextExisting.status == JourneyNodeStatus.LOCKED.name) {
+                        val nextUnit = GamificationEngine.unitCefrFromJourneyNodeId(nextId)
+                        progressDao.upsertJourneyNodeProgress(
+                            LearningJourneyNodeProgressEntity(
+                                nodeId = nextId,
+                                unitCefr = nextUnit,
+                                nodeIndex = (idx + 1) % 6,
+                                status = JourneyNodeStatus.AVAILABLE.name,
+                                updatedAtMs = now,
+                                courseTrackId = trackId
+                            )
                         )
-                    )
+                    }
                 }
+
+                rewardValidator.recordBonusOrSpendEvent(
+                    eventId = "node_${nodeId}_${now}_${UUID.randomUUID()}",
+                    eventType = "JOURNEY_NODE",
+                    activityType = "JOURNEY_NODE",
+                    sourceId = nodeId,
+                    xpDelta = xpAward,
+                    coinDelta = coinAward,
+                    reason = "ผ่านด่าน $unitCefr ($clampedScore%)"
+                )
             }
-            rewardValidator.recordBonusOrSpendEvent(
-                eventId = "chest_$nodeId",
-                eventType = "JOURNEY_CHEST",
-                activityType = "JOURNEY_CHEST",
-                sourceId = nodeId,
-                xpDelta = chestXp,
-                coinDelta = chestCoins,
-                reason = "เปิดหีบสมบัติประจำบท $unitCefr"
+
+            awardProgress(
+                eventType = ProgressEventType.QUIZ_COMPLETE,
+                xpDelta = xpAward,
+                coinsDelta = coinAward,
+                wordEntryId = null,
+                activityMetricKey = null,
+                lessonIncrement = 1
             )
+            xpAward to coinAward
         }
 
-        if (claimedNow) {
-            awardProgress(
-                eventType = ProgressEventType.DAILY_REWARD,
-                xpDelta = chestXp,
-                coinsDelta = chestCoins,
-                wordEntryId = null,
-                activityMetricKey = null
-            )
-            return chestXp to chestCoins
+    override suspend fun claimJourneyChest(nodeId: String): Pair<Int, Int> =
+        withContext(NonCancellable) {
+            val now = System.currentTimeMillis()
+            val trackId = GamificationEngine.trackIdFromJourneyNodeId(nodeId)
+            val availableCefrs = availableCefrsForTrack(trackId)
+            val orderedIds = GamificationEngine.orderedJourneyNodeIds(trackId, availableCefrs)
+            val idx = orderedIds.indexOf(nodeId)
+            val unitCefr = GamificationEngine.unitCefrFromJourneyNodeId(nodeId)
+            val unitIdx = listOf("A1", "A2", "B1", "B2", "C1", "C2").indexOf(unitCefr).coerceAtLeast(0)
+            val chestCoins = 40 + unitIdx * 15
+            val chestXp = 35 + unitIdx * 10
+            var claimedNow = false
+
+            db.withTransaction {
+                val existing = progressDao.getJourneyNodeOnce(nodeId)
+                val alreadyLedger = db.economyAndCosmeticDao().hasLedgerEvent("chest_$nodeId")
+                if (existing?.chestClaimed == true || alreadyLedger) {
+                    return@withTransaction
+                }
+                claimedNow = true
+                progressDao.upsertJourneyNodeProgress(
+                    LearningJourneyNodeProgressEntity(
+                        nodeId = nodeId,
+                        unitCefr = unitCefr,
+                        nodeIndex = existing?.nodeIndex ?: 3,
+                        status = JourneyNodeStatus.COMPLETED.name,
+                        starsEarned = 3,
+                        bestScorePercent = 100,
+                        completionsCount = (existing?.completionsCount ?: 0) + 1,
+                        chestClaimed = true,
+                        updatedAtMs = now,
+                        courseTrackId = trackId
+                    )
+                )
+                if (idx >= 0 && idx + 1 < orderedIds.size) {
+                    val nextId = orderedIds[idx + 1]
+                    val nextExisting = progressDao.getJourneyNodeOnce(nextId)
+                    if (nextExisting == null || nextExisting.status == JourneyNodeStatus.LOCKED.name) {
+                        progressDao.upsertJourneyNodeProgress(
+                            LearningJourneyNodeProgressEntity(
+                                nodeId = nextId,
+                                unitCefr = GamificationEngine.unitCefrFromJourneyNodeId(nextId),
+                                nodeIndex = (idx + 1) % 6,
+                                status = JourneyNodeStatus.AVAILABLE.name,
+                                updatedAtMs = now,
+                                courseTrackId = trackId
+                            )
+                        )
+                    }
+                }
+                rewardValidator.recordBonusOrSpendEvent(
+                    eventId = "chest_$nodeId",
+                    eventType = "JOURNEY_CHEST",
+                    activityType = "JOURNEY_CHEST",
+                    sourceId = nodeId,
+                    xpDelta = chestXp,
+                    coinDelta = chestCoins,
+                    reason = "เปิดหีบสมบัติประจำบท $unitCefr"
+                )
+            }
+
+            if (claimedNow) {
+                awardProgress(
+                    eventType = ProgressEventType.DAILY_REWARD,
+                    xpDelta = chestXp,
+                    coinsDelta = chestCoins,
+                    wordEntryId = null,
+                    activityMetricKey = null
+                )
+                return@withContext chestXp to chestCoins
+            }
+            0 to 0
         }
-        return 0 to 0
-    }
 
     private fun computeAchievementMetrics(
         profile: PlayerProfile,
@@ -2105,6 +2170,7 @@ class BackupRepositoryImpl(
                 settingsStore.setActiveSoundPackId(s.activeSoundPackId)
                 settingsStore.setMotionQuality(s.motionQuality)
                 settingsStore.setGraphicsProfileMode(s.graphicsProfileMode)
+                settingsStore.setActiveCourseTrackId(s.activeCourseTrackId)
             }
 
             RestoreResult.Success(
@@ -2158,6 +2224,7 @@ class SettingsRepositoryImpl(
     override suspend fun setMotionQuality(quality: MotionQuality) = store.setMotionQuality(quality)
     override suspend fun setGraphicsProfileMode(mode: GraphicsProfileMode) = store.setGraphicsProfileMode(mode)
     override suspend fun setLastUpdateCheckMs(timestampMs: Long) = store.setLastUpdateCheckMs(timestampMs)
+    override suspend fun setActiveCourseTrackId(trackId: String) = store.setActiveCourseTrackId(trackId)
     override suspend fun recordContinueLearning(modeRoute: String, wordbookId: String?, lastWordLemma: String?) =
         store.recordContinueLearning(modeRoute, wordbookId, lastWordLemma)
 }

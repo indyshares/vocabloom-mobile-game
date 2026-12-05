@@ -111,6 +111,8 @@ class ExampleRobolectricTest {
             )
             goal20Node.performClick()
 
+            composeTestRule.onNodeWithTag("welcome_next_step_button").performScrollTo().assertIsDisplayed().performClick()
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_start_button"), timeoutMillis = 5000)
             composeTestRule.onNodeWithTag("welcome_start_button").performScrollTo().assertIsDisplayed().performClick()
 
             // 2. Learning Journey -> Navigate to Play Hub -> Open Custom Play -> Select IELTS + C2 + Noun -> Launch Flashcards
@@ -172,8 +174,10 @@ class ExampleRobolectricTest {
                 }
             }
 
-            // Welcome screen starts in Thai by default
-            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_start_button"), timeoutMillis = 8000)
+            // Welcome screen starts in Thai by default (Step 1 -> Step 2)
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_next_step_button"), timeoutMillis = 8000)
+            composeTestRule.onNodeWithTag("welcome_next_step_button").performScrollTo().assertIsDisplayed().performClick()
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_start_button"), timeoutMillis = 5000)
             composeTestRule.onNodeWithText("เริ่มเล่นเลย").performScrollTo().assertIsDisplayed().performClick()
 
             // Navigate to Profile via 4-tab bottom bar -> open Settings card
@@ -455,6 +459,9 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
         runCatching {
+            runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                container.awaitPendingWork()
+            }
             val sqliteDb = container.database.openHelper.writableDatabase
             val deadline = System.currentTimeMillis() + 2000L
             while (sqliteDb.inTransaction() && System.currentTimeMillis() < deadline) {

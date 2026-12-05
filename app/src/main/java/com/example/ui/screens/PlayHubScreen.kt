@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Replay
@@ -28,19 +32,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.domain.model.AppLanguage
 import com.example.domain.model.MascotAnimationState
 import com.example.ui.components.VocabloomAnimatedMascot
 import com.example.ui.components.clay.ClayActionTile
 import com.example.ui.components.clay.ClayButton
 import com.example.ui.components.clay.ClayButtonStyle
+import com.example.ui.components.clay.ClayCard
 import com.example.ui.components.clay.ClayElevatedCard
+import com.example.ui.components.clay.ClayFilterChip
 import com.example.ui.i18n.appStrings
 import com.example.ui.theme.AppTheme
 import com.example.ui.viewmodel.HomeUiState
@@ -48,6 +61,7 @@ import com.example.ui.viewmodel.HomeUiState
 @Composable
 fun PlayHubScreen(
     state: HomeUiState,
+    onSelectCourseTrack: (String) -> Unit = {},
     onPlayContinue: (String) -> Unit,
     onPlayFlashcards: () -> Unit,
     onOpenQuiz: () -> Unit,
@@ -61,6 +75,8 @@ fun PlayHubScreen(
     val c = AppTheme.colors
     val profile = state.profile
     val stats = state.personalStats
+    val isThai = state.settings.language == AppLanguage.THAI
+    var showCourseSwitcherDialog by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -101,6 +117,104 @@ fun PlayHubScreen(
                     showStateBadge = false,
                     modifier = Modifier.testTag("play_hub_mascot")
                 )
+            }
+
+            // Vocabulary Course / Category Selector Card (Duolingo-style track switcher with isolated save)
+            val activeSummary = state.courseTrackSummaries.firstOrNull { it.track.id == state.activeCourseTrack.id }
+            ClayCard(
+                containerColor = c.surface,
+                borderColor = c.primary.copy(alpha = 0.38f),
+                cornerRadius = 22.dp,
+                contentPadding = PaddingValues(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("play_hub_track_selector_card")
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = s.get("play_hub_track_label"),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = c.primary
+                            )
+                            Text(
+                                text = if (isThai) state.activeCourseTrack.titleTh else state.activeCourseTrack.titleEn,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = c.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (activeSummary != null) {
+                                Text(
+                                    text = "${s.format("course_track_words_count", "count" to activeSummary.totalWords)} • " +
+                                        s.format(
+                                            "course_track_progress",
+                                            "done" to activeSummary.completedNodes,
+                                            "total" to activeSummary.totalNodes,
+                                            "stars" to activeSummary.starsEarned
+                                        ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.textSecondary
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = c.primaryContainer,
+                            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { showCourseSwitcherDialog = true }
+                                .testTag("play_hub_open_track_dialog_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = s.get("play_hub_all_tracks_cta"),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = c.onPrimaryContainer
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                                    contentDescription = null,
+                                    tint = c.onPrimaryContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    if (state.courseTrackSummaries.isNotEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(state.courseTrackSummaries, key = { it.track.id }) { summary ->
+                                val selected = summary.track.id == state.activeCourseTrack.id
+                                ClayFilterChip(
+                                    selected = selected,
+                                    onClick = { onSelectCourseTrack(summary.track.id) },
+                                    label = summary.track.shortLabel,
+                                    selectedColor = c.primary,
+                                    selectedContainerColor = c.primaryContainer,
+                                    selectedContentColor = c.onPrimaryContainer,
+                                    modifier = Modifier.testTag("play_hub_track_chip_${summary.track.id}")
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             // Continue Learning Hero Card
@@ -366,5 +480,15 @@ fun PlayHubScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+
+    if (showCourseSwitcherDialog) {
+        CourseTrackSwitcherDialog(
+            summaries = state.courseTrackSummaries,
+            activeTrackId = state.activeCourseTrack.id,
+            isThai = isThai,
+            onSelectTrack = onSelectCourseTrack,
+            onDismiss = { showCourseSwitcherDialog = false }
+        )
     }
 }

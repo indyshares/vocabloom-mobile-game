@@ -68,6 +68,7 @@ class SettingsDataStore(private val context: Context) {
         val MOTION_QUALITY = stringPreferencesKey("motion_quality")
         val GRAPHICS_PROFILE_MODE = stringPreferencesKey("graphics_profile_mode")
         val LAST_UPDATE_CHECK_MS = longPreferencesKey("last_update_check_ms")
+        val ACTIVE_COURSE_TRACK_ID = stringPreferencesKey("active_course_track_id")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -111,7 +112,8 @@ class SettingsDataStore(private val context: Context) {
             graphicsProfileMode = prefs[Keys.GRAPHICS_PROFILE_MODE]?.let { raw ->
                 GraphicsProfileMode.entries.firstOrNull { it.name == raw }
             } ?: GraphicsProfileMode.AUTO,
-            lastUpdateCheckMs = prefs[Keys.LAST_UPDATE_CHECK_MS] ?: 0L
+            lastUpdateCheckMs = prefs[Keys.LAST_UPDATE_CHECK_MS] ?: 0L,
+            activeCourseTrackId = prefs[Keys.ACTIVE_COURSE_TRACK_ID]?.takeIf { it.isNotBlank() } ?: "core_cefr"
         )
     }
 
@@ -254,6 +256,12 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun setLastUpdateCheckMs(timestampMs: Long) {
         context.settingsDataStore.edit { it[Keys.LAST_UPDATE_CHECK_MS] = timestampMs }
+    }
+
+    suspend fun setActiveCourseTrackId(trackId: String) {
+        context.settingsDataStore.edit {
+            it[Keys.ACTIVE_COURSE_TRACK_ID] = trackId.ifBlank { "core_cefr" }
+        }
     }
 
     suspend fun recordContinueLearning(

@@ -38,7 +38,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LearningJourneyNodeProgressEntity::class,
         MonthlyBadgeProgressEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -345,6 +345,17 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_monthly_badge_progress_year` ON `monthly_badge_progress` (`year`)"
+                )
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `learning_journey_node_progress` ADD COLUMN `courseTrackId` TEXT NOT NULL DEFAULT 'core_cefr'"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_learning_journey_node_progress_courseTrackId` ON `learning_journey_node_progress` (`courseTrackId`)"
                 )
             }
         }

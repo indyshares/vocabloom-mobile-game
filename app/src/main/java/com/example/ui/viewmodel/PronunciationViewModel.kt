@@ -7,6 +7,7 @@ import com.example.data.audio.AudioPlaybackState
 import com.example.data.audio.TtsEngineMetadata
 import com.example.data.speech.SpeechCaptureState
 import com.example.di.AppContainer
+import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
 import com.example.domain.logic.PhoneticPronunciationScorer
 import com.example.domain.logic.PronunciationCheckResult
@@ -15,7 +16,9 @@ import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.SessionFilter
+import com.example.domain.model.VocabCourseCatalog
 import com.example.domain.model.WordEntry
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class PronunciationUiState(
     val entries: List<WordEntry> = emptyList(),
@@ -37,6 +41,7 @@ data class PronunciationUiState(
     val checkResult: PronunciationCheckResult? = null,
     val micPermissionDenied: Boolean = false,
     val isLoading: Boolean = true,
+    val isComplete: Boolean = false,
     val showFilterSheet: Boolean = false
 ) {
     val currentEntry: WordEntry? get() = entries.getOrNull(currentIndex)
@@ -66,32 +71,38 @@ class PronunciationViewModel(
 
     private var allEntries: List<WordEntry> = emptyList()
     private var journeyRecorded: Boolean = false
+    private val isJourneySession: Boolean = !journeyNodeId.isNullOrBlank()
 
     init {
-        val initialFilter = when {
-            useCustomFilter -> container.customPlayFilter.value
-            !initialCefr.isNullOrBlank() -> SessionFilter(
-                cefrLevel = initialCefr,
-                cefrLevels = setOf(initialCefr),
-                sessionSize = 40
-            )
-            else -> SessionFilter(sessionSize = 40)
-        }
-        _uiState.update { it.copy(activeFilter = initialFilter) }
-
         viewModelScope.launch {
             val settings = container.settingsRepository.settings.first()
+            val trackId = if (!journeyNodeId.isNullOrBlank()) {
+                GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+            } else {
+                settings.activeCourseTrackId
+            }
+            val trackBookId = VocabCourseCatalog.findById(trackId).wordbookId
+            val initialFilter = when {
+                useCustomFilter -> container.customPlayFilter.value
+                else -> SessionFilter(
+                    cefrLevel = initialCefr,
+                    cefrLevels = initialCefr?.let { setOf(it) } ?: emptySet(),
+                    oxfordOnly = trackBookId == "oxford",
+                    wordbooks = trackBookId?.let { setOf(it) } ?: emptySet(),
+                    sessionSize = if (isJourneySession) 5 else 40
+                )
+            }
             allEntries = container.vocabularyRepository.getAllActiveEntries()
                 .sortedByDescending { (it.syllableCount ?: 1) }
 
-            val activeFilter = _uiState.value.activeFilter
-            val filtered = applyFilterToPool(allEntries, activeFilter)
+            val filtered = applyFilterToPool(allEntries, initialFilter)
             _uiState.update {
                 it.copy(
                     entries = filtered,
                     selectedAccent = settings.preferredAccent,
-                    activeFilter = activeFilter,
-                    isLoading = false
+                    activeFilter = initialFilter,
+                    isLoading = false,
+                    isComplete = false
                 )
             }
         }
@@ -211,7 +222,7 @@ class PronunciationViewModel(
         val cefrFilter = filter.effectiveCefrLevels
         val posFilter = filter.effectivePartsOfSpeech
         val bookFilter = filter.effectiveWordbooks
-        val matched = pool.filter { entry ->
+        var matched = pool.filter { entry ->
             val matchCefr = cefrFilter.isEmpty() ||
                 (entry.cefrLevel != null && cefrFilter.any { it.equals(entry.cefrLevel, ignoreCase = true) })
             val matchPos = posFilter.isEmpty() || entry.partOfSpeech in posFilter
@@ -219,7 +230,22 @@ class PronunciationViewModel(
             val matchFav = !filter.favoritesOnly || entry.isFavorite
             matchCefr && matchPos && matchBook && matchFav
         }
-        return if (useCustomFilter) matched.take(filter.sessionSize.coerceAtLeast(1)) else matched
+        if (matched.isEmpty() && isJourneySession && filter.hasAnyFilter) {
+            if (bookFilter.isNotEmpty()) {
+                matched = pool.filter { entry -> bookFilter.any { entry.matchesWordbook(it) } }
+            }
+            if (matched.isEmpty() && cefrFilter.isNotEmpty()) {
+                matched = pool.filter { entry ->
+                    entry.cefrLevel != null && cefrFilter.any { it.equals(entry.cefrLevel, ignoreCase = true) }
+                }
+            }
+            if (matched.isEmpty()) matched = pool
+        }
+        return if (useCustomFilter || isJourneySession) {
+            matched.take(filter.sessionSize.coerceAtLeast(1))
+        } else {
+            matched
+        }
     }
 
     fun selectAccent(accent: Accent) {
@@ -287,30 +313,62 @@ class PronunciationViewModel(
         }
     }
 
+    fun replaySession() {
+        journeyRecorded = false
+        container.pronunciationPlayer.stop()
+        container.speechRecognizer.resetState()
+        _uiState.update {
+            it.copy(
+                currentIndex = 0,
+                isComplete = false,
+                checkResult = null
+            )
+        }
+    }
+
     fun markPracticedAndNext() {
         val state = _uiState.value
         val entry = state.currentEntry ?: return
         val isNewPractice = entry.id !in state.practicedIds
         container.gameAudioManager.playGameplaySfx(GameplaySfxEvent.PRONUNCIATION_PASS)
-        MascotReactionBus.emit(MascotAnimationState.HAPPY, "pronunciation_next")
-        viewModelScope.launch {
-            if (isNewPractice) {
-                container.gamificationRepository.recordPronunciationPractice(entry.id)
-            }
-            if (!journeyRecorded && !journeyNodeId.isNullOrBlank()) {
-                journeyRecorded = true
-                container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId, 100)
+        val hasMore = state.currentIndex + 1 < state.entries.size
+        val finishingJourney = !hasMore && isJourneySession
+        MascotReactionBus.emit(
+            state = if (finishingJourney) MascotAnimationState.CELEBRATE else MascotAnimationState.HAPPY,
+            source = if (finishingJourney) "pronunciation_complete" else "pronunciation_next"
+        )
+        val shouldRecordJourney = finishingJourney && !journeyRecorded
+        if (shouldRecordJourney) {
+            journeyRecorded = true
+        }
+        container.appScope.launch {
+            withContext(NonCancellable) {
+                if (isNewPractice) {
+                    container.gamificationRepository.recordPronunciationPractice(entry.id)
+                }
+                if (shouldRecordJourney) {
+                    container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId!!, 100)
+                }
             }
         }
         container.pronunciationPlayer.stop()
         container.speechRecognizer.resetState()
         _uiState.update {
-            it.copy(
-                practicedIds = it.practicedIds + entry.id,
-                xpEarned = if (isNewPractice) it.xpEarned + 12 else it.xpEarned,
-                checkResult = null,
-                currentIndex = if (it.currentIndex + 1 < it.entries.size) it.currentIndex + 1 else 0
-            )
+            if (finishingJourney) {
+                it.copy(
+                    practicedIds = it.practicedIds + entry.id,
+                    xpEarned = if (isNewPractice) it.xpEarned + 12 else it.xpEarned,
+                    checkResult = null,
+                    isComplete = true
+                )
+            } else {
+                it.copy(
+                    practicedIds = it.practicedIds + entry.id,
+                    xpEarned = if (isNewPractice) it.xpEarned + 12 else it.xpEarned,
+                    checkResult = null,
+                    currentIndex = if (it.currentIndex + 1 < it.entries.size) it.currentIndex + 1 else 0
+                )
+            }
         }
     }
 

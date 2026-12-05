@@ -175,6 +175,171 @@ object WordbookCatalog {
         allWordbooks.firstOrNull { it.id.equals(id, ignoreCase = true) }
 }
 
+data class VocabCourseTrack(
+    val id: String,
+    val titleEn: String,
+    val titleTh: String,
+    val shortLabel: String,
+    val subtitleEn: String,
+    val subtitleTh: String,
+    val wordbookId: String?, // null = all Core CEFR words
+    val accentHex: Long,
+    val badgeSymbol: String
+)
+
+object VocabCourseCatalog {
+    const val DEFAULT_TRACK_ID = "core_cefr"
+
+    val allTracks: List<VocabCourseTrack> = listOf(
+        VocabCourseTrack(
+            id = DEFAULT_TRACK_ID,
+            titleEn = "Core English (CEFR A1–C2)",
+            titleTh = "ภาษาอังกฤษหลัก (CEFR A1–C2)",
+            shortLabel = "Core CEFR",
+            subtitleEn = "Complete guided path from beginner A1 to mastery C2",
+            subtitleTh = "เส้นทางครบทุกคำตั้งแต่พื้นฐาน A1 จนถึงระดับ C2",
+            wordbookId = null,
+            accentHex = 0xFF55B987L,
+            badgeSymbol = "A1–C2"
+        ),
+        VocabCourseTrack(
+            id = "oxford",
+            titleEn = "Oxford 3000 / 5000",
+            titleTh = "คลังคำ Oxford 3000 / 5000",
+            shortLabel = "Oxford",
+            subtitleEn = "Essential core & expanded international lexicon",
+            subtitleTh = "ชุดคำศัพท์มาตรฐานโลกที่พบบ่อยที่สุด",
+            wordbookId = "oxford",
+            accentHex = 0xFF3E9DF6L,
+            badgeSymbol = "OXF"
+        ),
+        VocabCourseTrack(
+            id = "tgat",
+            titleEn = "TGAT1 Exam Prep",
+            titleTh = "เตรียมสอบ TGAT1 อังกฤษ",
+            shortLabel = "TGAT",
+            subtitleEn = "Thai university admission communication & reading",
+            subtitleTh = "คำศัพท์สำคัญสำหรับสอบเข้ามหาวิทยาลัย TCAS TGAT1",
+            wordbookId = "tgat",
+            accentHex = 0xFFF5A044L,
+            badgeSymbol = "TGAT"
+        ),
+        VocabCourseTrack(
+            id = "a_level",
+            titleEn = "TCAS A-Level English",
+            titleTh = "เตรียมสอบ A-Level อังกฤษ",
+            shortLabel = "A-Level",
+            subtitleEn = "Reading, cloze & academic usage for A-Level",
+            subtitleTh = "คำศัพท์เน้นทำข้อสอบ Reading และ Cloze Test A-Level",
+            wordbookId = "a_level",
+            accentHex = 0xFF8B63E6L,
+            badgeSymbol = "A-LV"
+        ),
+        VocabCourseTrack(
+            id = "ielts",
+            titleEn = "IELTS Academic & General",
+            titleTh = "เตรียมสอบ IELTS",
+            shortLabel = "IELTS",
+            subtitleEn = "Band 6.5–8.5 writing, speaking & academic precision",
+            subtitleTh = "คำศัพท์เตรียมสอบ IELTS Listening, Reading & Writing",
+            wordbookId = "ielts",
+            accentHex = 0xFFE9708CL,
+            badgeSymbol = "IELTS"
+        ),
+        VocabCourseTrack(
+            id = "toeic",
+            titleEn = "TOEIC Business & Work",
+            titleTh = "TOEIC ธุรกิจและการทำงาน",
+            shortLabel = "TOEIC",
+            subtitleEn = "Office communication, meetings, finance & travel",
+            subtitleTh = "คำศัพท์สำนักงาน การสื่อสารธุรกิจ และการสอบ TOEIC",
+            wordbookId = "toeic",
+            accentHex = 0xFF3CB39BL,
+            badgeSymbol = "TOEIC"
+        ),
+        VocabCourseTrack(
+            id = "toefl",
+            titleEn = "TOEFL iBT Academic",
+            titleTh = "TOEFL วิชาการ",
+            shortLabel = "TOEFL",
+            subtitleEn = "University lectures & academic comprehension",
+            subtitleTh = "คำศัพท์วิชาการระดับมหาวิทยาลัยสำหรับสอบ TOEFL iBT",
+            wordbookId = "toefl",
+            accentHex = 0xFF4A90E2L,
+            badgeSymbol = "TOEFL"
+        ),
+        VocabCourseTrack(
+            id = "cu_tep",
+            titleEn = "CU-TEP Proficiency",
+            titleTh = "เตรียมสอบ CU-TEP",
+            shortLabel = "CU-TEP",
+            subtitleEn = "Chulalongkorn Univ. grammar, reading & listening",
+            subtitleTh = "คำศัพท์เตรียมสอบวัดระดับภาษาอังกฤษจุฬาฯ CU-TEP",
+            wordbookId = "cu_tep",
+            accentHex = 0xFFD97736L,
+            badgeSymbol = "CUTEP"
+        ),
+        VocabCourseTrack(
+            id = "tu_get",
+            titleEn = "TU-GET General English",
+            titleTh = "เตรียมสอบ TU-GET",
+            shortLabel = "TU-GET",
+            subtitleEn = "Thammasat Univ. vocabulary & reading passages",
+            subtitleTh = "คำศัพท์เตรียมสอบวัดระดับภาษาอังกฤษธรรมศาสตร์ TU-GET",
+            wordbookId = "tu_get",
+            accentHex = 0xFFB06AE8L,
+            badgeSymbol = "TUGET"
+        ),
+        VocabCourseTrack(
+            id = "awl",
+            titleEn = "AWL Academic Word List",
+            titleTh = "ศัพท์วิชาการ AWL",
+            shortLabel = "AWL",
+            subtitleEn = "Coxhead high-impact academic word families",
+            subtitleTh = "กลุ่มคำวิชาการสำคัญสำหรับอ่านวิจัยและเขียนบทความ",
+            wordbookId = "awl",
+            accentHex = 0xFF6B7FD7L,
+            badgeSymbol = "AWL"
+        ),
+        VocabCourseTrack(
+            id = "ngsl",
+            titleEn = "NGSL High-Frequency",
+            titleTh = "ศัพท์ใช้บ่อย NGSL",
+            shortLabel = "NGSL",
+            subtitleEn = "Core daily & general reading coverage words",
+            subtitleTh = "คำศัพท์พื้นฐานความถี่สูงที่ครอบคลุมการอ่านทั่วไปกว่า 90%",
+            wordbookId = "ngsl",
+            accentHex = 0xFF55B987L,
+            badgeSymbol = "NGSL"
+        ),
+        VocabCourseTrack(
+            id = "sight_words",
+            titleEn = "Sight Words Basics",
+            titleTh = "ศัพท์พื้นฐานจำไว Sight Words",
+            shortLabel = "Sight",
+            subtitleEn = "Dolch & Fry instant-recognition foundation words",
+            subtitleTh = "คำศัพท์เริ่มต้นที่ใช้เชื่อมประโยคและอ่านได้คล่องทันที",
+            wordbookId = "sight_words",
+            accentHex = 0xFFF3C75BL,
+            badgeSymbol = "SIGHT"
+        ),
+        VocabCourseTrack(
+            id = "sat_gre_gmat",
+            titleEn = "SAT / GRE / GMAT",
+            titleTh = "ศัพท์ระดับสูง SAT / GRE / GMAT",
+            shortLabel = "SAT/GRE",
+            subtitleEn = "Analytical, literary & graduate-exam vocabulary",
+            subtitleTh = "คำศัพท์เชิงวิเคราะห์และวรรณกรรมสำหรับสอบระดับบัณฑิตศึกษา",
+            wordbookId = "sat_gre_gmat",
+            accentHex = 0xFFE88D38L,
+            badgeSymbol = "GRE"
+        )
+    )
+
+    fun findById(id: String?): VocabCourseTrack =
+        allTracks.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: allTracks.first()
+}
+
 enum class VerificationStatus(val code: String) {
     VERIFIED("verified"),
     UNVERIFIED("unverified"),
@@ -280,6 +445,12 @@ data class WordEntry(
         return classifications.any {
             it.verificationStatus == VerificationStatus.VERIFIED && it.scheme in schemes
         }
+    }
+
+    fun matchesCourseTrack(trackId: String?): Boolean {
+        val track = VocabCourseCatalog.findById(trackId)
+        val bookId = track.wordbookId ?: return true
+        return matchesWordbook(bookId)
     }
 
     fun ipaFor(accent: Accent): String? = when (accent) {

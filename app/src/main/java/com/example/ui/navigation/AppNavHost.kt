@@ -167,9 +167,10 @@ fun EnglishFlashcardApp(
         if (!homeState.settings.hasCompletedOnboarding) {
             WelcomeScreen(
                 selectedLanguage = homeState.settings.language,
+                trackWordCounts = homeState.courseTrackSummaries.associate { it.track.id to it.totalWords },
                 onSelectLanguage = { mainViewModel.setLanguage(it) },
-                onStartPlaying = { accent, goal ->
-                    mainViewModel.completeOnboarding(accent, goal)
+                onStartPlaying = { accent, goal, trackId ->
+                    mainViewModel.completeOnboarding(accent, goal, trackId)
                 },
                 modifier = Modifier
                     .fillMaxSize()
@@ -360,6 +361,7 @@ fun EnglishFlashcardApp(
                                     }
                                 },
                                 onClaimJourneyChest = { mainViewModel.claimJourneyChest(it) },
+                                onSelectCourseTrack = { mainViewModel.selectCourseTrack(it) },
                                 onOpenCollection = { navigateToTab(AppRoutes.COLLECTION) },
                                 onOpenProfile = { navigateToTab(AppRoutes.PROFILE) },
                                 onOpenProgress = { navigateToTab(AppRoutes.PROGRESS) },
@@ -373,6 +375,7 @@ fun EnglishFlashcardApp(
                         composable(AppRoutes.PLAY_HUB) {
                             PlayHubScreen(
                                 state = homeState,
+                                onSelectCourseTrack = { mainViewModel.selectCourseTrack(it) },
                                 onPlayContinue = { modeRoute ->
                                     when (modeRoute) {
                                         "quiz", AppRoutes.QUIZ -> launchLearningMode(AppRoutes.QUIZ)

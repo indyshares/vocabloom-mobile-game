@@ -206,8 +206,14 @@ interface PlayerProgressDao {
     @Query("SELECT * FROM learning_journey_node_progress ORDER BY unitCefr ASC, nodeIndex ASC")
     fun observeJourneyNodeProgress(): Flow<List<LearningJourneyNodeProgressEntity>>
 
+    @Query("SELECT * FROM learning_journey_node_progress WHERE courseTrackId = :courseTrackId ORDER BY unitCefr ASC, nodeIndex ASC")
+    fun observeJourneyNodeProgressForTrack(courseTrackId: String): Flow<List<LearningJourneyNodeProgressEntity>>
+
     @Query("SELECT * FROM learning_journey_node_progress ORDER BY unitCefr ASC, nodeIndex ASC")
     suspend fun getJourneyNodeProgressOnce(): List<LearningJourneyNodeProgressEntity>
+
+    @Query("SELECT * FROM learning_journey_node_progress WHERE courseTrackId = :courseTrackId ORDER BY unitCefr ASC, nodeIndex ASC")
+    suspend fun getJourneyNodeProgressForTrackOnce(courseTrackId: String): List<LearningJourneyNodeProgressEntity>
 
     @Query("SELECT * FROM learning_journey_node_progress WHERE nodeId = :nodeId LIMIT 1")
     suspend fun getJourneyNodeOnce(nodeId: String): LearningJourneyNodeProgressEntity?

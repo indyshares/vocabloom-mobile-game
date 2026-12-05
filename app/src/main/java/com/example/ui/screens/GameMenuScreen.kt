@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.Star
@@ -32,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +68,7 @@ fun GameMenuScreen(
     state: HomeUiState,
     onLaunchJourneyNode: (route: String, cefr: String, nodeId: String) -> Unit,
     onClaimJourneyChest: (nodeId: String) -> Unit,
+    onSelectCourseTrack: (String) -> Unit = {},
     onOpenCollection: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenProgress: () -> Unit,
@@ -88,6 +91,7 @@ fun GameMenuScreen(
 
     var showXpHistoryDialog by remember { mutableStateOf(false) }
     var showStreakDialog by remember { mutableStateOf(false) }
+    var showCourseSwitcherDialog by remember { mutableStateOf(false) }
     var selectedGuidebookUnit by remember { mutableStateOf<JourneyUnitSection?>(null) }
     var selectedNodePair by remember { mutableStateOf<Pair<JourneyPathNode, JourneyUnitSection>?>(null) }
 
@@ -122,21 +126,36 @@ fun GameMenuScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = c.primaryContainer,
-                                border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
-                                modifier = Modifier.clickable(onClick = onOpenCollection)
+                                border = BorderStroke(1.2.dp, c.primary.copy(alpha = 0.50f)),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { showCourseSwitcherDialog = true }
+                                    .testTag("home_course_switcher_chip")
                             ) {
-                                Text(
-                                    text = "${state.settings.preferredAccent.displayLabel} • ${
-                                        journeyUnits.getOrNull(activeUnitIndex)?.cefrLevel ?: "A1"
-                                    }",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = c.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = "${state.activeCourseTrack.shortLabel} • ${
+                                            journeyUnits.getOrNull(activeUnitIndex)?.cefrLevel ?: "A1"
+                                        }",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = c.onPrimaryContainer,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                                        contentDescription = s.get("course_switch_cta"),
+                                        tint = c.onPrimaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                             Text(
                                 text = stringResource(id = R.string.app_name),
@@ -335,7 +354,7 @@ fun GameMenuScreen(
                                 )
                             } else {
                                 ClayButton(
-                                    text = s.get("home_daily_reward_claim"),
+                                    text = s.get("home_daily_reward_claim_cta"),
                                     onClick = onClaimDailyReward,
                                     style = ClayButtonStyle.PRIMARY,
                                     minHeight = 44.dp,
@@ -350,8 +369,11 @@ fun GameMenuScreen(
                 }
             }
 
-            // 3. WINDING S-CURVE CEFR A1 -> C2 JOURNEY PATH UNITS
-            itemsIndexed(journeyUnits, key = { _, unit -> "unit_${unit.cefrLevel}" }) { _, unit ->
+            // 3. WINDING S-CURVE CEFR A1 -> C2 JOURNEY PATH UNITS (scoped per active course track)
+            itemsIndexed(
+                journeyUnits,
+                key = { _, unit -> "unit_${unit.courseTrackId}_${unit.cefrLevel}" }
+            ) { _, unit ->
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     JourneyUnitHeaderBanner(
                         unit = unit,
@@ -451,6 +473,16 @@ fun GameMenuScreen(
             level = lvl,
             levelTitle = state.levelInfo.title,
             onDismiss = onDismissLevelUp
+        )
+    }
+
+    if (showCourseSwitcherDialog) {
+        CourseTrackSwitcherDialog(
+            summaries = state.courseTrackSummaries,
+            activeTrackId = state.activeCourseTrack.id,
+            isThai = isThai,
+            onSelectTrack = onSelectCourseTrack,
+            onDismiss = { showCourseSwitcherDialog = false }
         )
     }
 }

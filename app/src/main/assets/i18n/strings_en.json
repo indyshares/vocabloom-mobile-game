@@ -540,6 +540,22 @@
   "profile_stat_words": "Words Learned",
   "profile_stat_achievements": "Achievements",
   "profile_hub_learning_group": "Dress-Up & Quests",
-  "profile_hub_system_group": "Content & Settings"
+  "profile_hub_system_group": "Content & Settings",
+
+  "pron_finished": "Pronunciation Drill Complete!",
+  "pron_score_summary": "Practiced {count} words • +{xp} XP earned",
+  "welcome_step_indicator": "Step {step} of {total}",
+  "welcome_next_cta": "Next: Choose Vocabulary Course",
+  "welcome_back_cta": "Back",
+  "welcome_track_step_title": "Choose Your Vocabulary Course",
+  "welcome_track_step_sub": "Each course keeps its own saved journey progress, stars, and unlocks—switch anytime!",
+  "course_switcher_title": "Vocabulary Courses",
+  "course_switcher_sub": "Separate saved progress per course • Tap to switch",
+  "course_track_words_count": "{count} words",
+  "course_track_progress": "{done}/{total} stages • {stars}★",
+  "course_track_active_badge": "Active",
+  "course_switch_cta": "Switch Course",
+  "play_hub_track_label": "Active Vocabulary Course",
+  "play_hub_all_tracks_cta": "All Courses"
 }
 

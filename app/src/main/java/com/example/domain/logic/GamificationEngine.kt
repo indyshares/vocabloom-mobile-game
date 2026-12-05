@@ -386,33 +386,79 @@ object GamificationEngine {
         )
     )
 
-    fun orderedJourneyNodeIds(): List<String> = journeyBlueprints.flatMap { bp ->
-        val prefix = bp.cefr.lowercase()
-        listOf(
-            "${prefix}_node_1_intro",
-            "${prefix}_node_2_quiz",
-            "${prefix}_node_3_speak",
-            "${prefix}_node_4_chest",
-            "${prefix}_node_5_srs",
-            "${prefix}_node_6_boss"
-        )
+    fun scopedJourneyNodeId(trackId: String, baseNodeId: String): String {
+        val cleanTrack = trackId.ifBlank { com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val cleanBase = baseJourneyNodeId(baseNodeId)
+        return if (cleanTrack == com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID) {
+            cleanBase
+        } else {
+            "$cleanTrack::$cleanBase"
+        }
+    }
+
+    fun baseJourneyNodeId(nodeId: String): String =
+        if ("::" in nodeId) nodeId.substringAfter("::") else nodeId
+
+    fun trackIdFromJourneyNodeId(nodeId: String): String =
+        if ("::" in nodeId) {
+            nodeId.substringBefore("::").ifBlank { com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID }
+        } else {
+            com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID
+        }
+
+    fun unitCefrFromJourneyNodeId(nodeId: String): String =
+        baseJourneyNodeId(nodeId).substringBefore("_").uppercase()
+
+    fun orderedJourneyNodeIds(
+        trackId: String = com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID,
+        availableCefrs: Set<String>? = null
+    ): List<String> {
+        val cleanTrack = trackId.ifBlank { com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val filteredBlueprints = if (
+            cleanTrack != com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID &&
+            !availableCefrs.isNullOrEmpty()
+        ) {
+            journeyBlueprints.filter { it.cefr in availableCefrs }.ifEmpty { journeyBlueprints }
+        } else {
+            journeyBlueprints
+        }
+        return filteredBlueprints.flatMap { bp ->
+            val prefix = bp.cefr.lowercase()
+            listOf(
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_1_intro"),
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_2_quiz"),
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_3_speak"),
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_4_chest"),
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_5_srs"),
+                scopedJourneyNodeId(cleanTrack, "${prefix}_node_6_boss")
+            )
+        }
     }
 
     fun buildJourneyUnits(
         cefrBreakdown: Map<String, Pair<Int, Int>>,
-        storedProgress: Map<String, StoredJourneyNodeProgress> = emptyMap()
+        storedProgress: Map<String, StoredJourneyNodeProgress> = emptyMap(),
+        trackId: String = com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID
     ): List<JourneyUnitSection> {
+        val cleanTrack = trackId.ifBlank { com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID }
+        val activeBlueprints = if (cleanTrack == com.example.domain.model.VocabCourseCatalog.DEFAULT_TRACK_ID) {
+            journeyBlueprints
+        } else {
+            journeyBlueprints.filter { (cefrBreakdown[it.cefr]?.second ?: 0) > 0 }
+                .ifEmpty { journeyBlueprints }
+        }
+
         var previousUnitCleared = true
-        return journeyBlueprints.mapIndexed { uIdx, bp ->
+        return activeBlueprints.mapIndexed { uIdx, bp ->
             val (learned, total) = cefrBreakdown[bp.cefr] ?: (0 to 0)
             val prefix = bp.cefr.lowercase()
             val specs = listOf(
-                Triple("${prefix}_node_1_intro", JourneyNodeType.FLASHCARDS, "flashcards"),
-                Triple("${prefix}_node_2_quiz", JourneyNodeType.QUIZ, "quiz"),
-                Triple("${prefix}_node_3_speak", JourneyNodeType.PRONUNCIATION, "pronunciation"),
-                Triple("${prefix}_node_4_chest", JourneyNodeType.TREASURE_CHEST, "chest"),
-                Triple("${prefix}_node_5_srs", JourneyNodeType.SRS_REVIEW, "review"),
-                Triple("${prefix}_node_6_boss", JourneyNodeType.BOSS_CHALLENGE, "quiz")
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_1_intro"), JourneyNodeType.FLASHCARDS, "flashcards"),
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_2_quiz"), JourneyNodeType.QUIZ, "quiz"),
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_3_speak"), JourneyNodeType.PRONUNCIATION, "pronunciation"),
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_4_chest"), JourneyNodeType.TREASURE_CHEST, "chest"),
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_5_srs"), JourneyNodeType.SRS_REVIEW, "review"),
+                Triple(scopedJourneyNodeId(cleanTrack, "${prefix}_node_6_boss"), JourneyNodeType.BOSS_CHALLENGE, "quiz")
             )
 
             val anyStoredInUnit = specs.any { (id, _, _) ->
@@ -470,12 +516,12 @@ object GamificationEngine {
                     priorNodeCompleted -> JourneyNodeStatus.AVAILABLE
                     else -> JourneyNodeStatus.LOCKED
                 }
-                val isDone = parsedStatus == JourneyNodeStatus.COMPLETED || parsedStatus == JourneyNodeStatus.MASTERED
                 val effectiveStatus = if (parsedStatus == JourneyNodeStatus.LOCKED && priorNodeCompleted) {
                     JourneyNodeStatus.AVAILABLE
                 } else {
                     parsedStatus
                 }
+                val isDone = effectiveStatus == JourneyNodeStatus.COMPLETED || effectiveStatus == JourneyNodeStatus.MASTERED
                 priorNodeCompleted = isDone
 
                 val stars = stored?.starsEarned?.coerceIn(0, 3) ?: 0
@@ -511,8 +557,8 @@ object GamificationEngine {
 
             JourneyUnitSection(
                 cefrLevel = bp.cefr,
-                sectionNumber = bp.sectionNumber,
-                unitNumber = bp.unitNumber,
+                sectionNumber = uIdx + 1,
+                unitNumber = uIdx + 1,
                 titleEn = bp.titleEn,
                 titleTh = bp.titleTh,
                 subtitleEn = bp.subtitleEn,
@@ -526,7 +572,8 @@ object GamificationEngine {
                 learnedWords = learned,
                 starsEarned = starsEarned,
                 starsTotal = starsTotal,
-                isUnlocked = unitUnlocked
+                isUnlocked = unitUnlocked,
+                courseTrackId = cleanTrack
             )
         }
     }

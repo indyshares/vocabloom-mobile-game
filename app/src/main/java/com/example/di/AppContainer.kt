@@ -39,10 +39,24 @@ import com.example.domain.repository.ReviewRepository
 import com.example.domain.repository.SettingsRepository
 import com.example.domain.repository.VocabularyRepository
 import android.os.Build
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    suspend fun awaitPendingWork() {
+        val rootJob = appScope.coroutineContext[Job] ?: return
+        while (true) {
+            val activeChildren = rootJob.children.filter { it.isActive }.toList()
+            if (activeChildren.isEmpty()) break
+            activeChildren.forEach { runCatching { it.join() } }
+        }
+    }
 
     val database: AppDatabase by lazy {
         Room.databaseBuilder(
@@ -55,7 +69,8 @@ class AppContainer(context: Context) {
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
                 AppDatabase.MIGRATION_4_5,
-                AppDatabase.MIGRATION_5_6
+                AppDatabase.MIGRATION_5_6,
+                AppDatabase.MIGRATION_6_7
             )
             .build()
     }

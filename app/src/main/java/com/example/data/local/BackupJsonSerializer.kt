@@ -120,6 +120,7 @@ object BackupJsonSerializer {
                 put("activeSoundPackId", settings.activeSoundPackId)
                 put("motionQuality", settings.motionQuality.name)
                 put("graphicsProfileMode", settings.graphicsProfileMode.name)
+                put("activeCourseTrackId", settings.activeCourseTrackId)
             }
         )
 
@@ -301,6 +302,7 @@ object BackupJsonSerializer {
                     put("completionsCount", jn.completionsCount)
                     put("chestClaimed", jn.chestClaimed)
                     put("updatedAtMs", jn.updatedAtMs)
+                    put("courseTrackId", jn.courseTrackId)
                 })
             }
         })
@@ -411,7 +413,8 @@ object BackupJsonSerializer {
                     } ?: MotionQuality.NORMAL,
                     graphicsProfileMode = GraphicsProfileMode.entries.firstOrNull {
                         it.name == s.optString("graphicsProfileMode")
-                    } ?: GraphicsProfileMode.AUTO
+                    } ?: GraphicsProfileMode.AUTO,
+                    activeCourseTrackId = s.optString("activeCourseTrackId", "core_cefr").ifBlank { "core_cefr" }
                 )
             }
 
@@ -645,7 +648,8 @@ object BackupJsonSerializer {
                     bestScorePercent = jn.optInt("bestScorePercent", 0).coerceIn(0, 100),
                     completionsCount = jn.optInt("completionsCount", 0).coerceAtLeast(0),
                     chestClaimed = jn.optBoolean("chestClaimed", false),
-                    updatedAtMs = jn.optLong("updatedAtMs", 0L)
+                    updatedAtMs = jn.optLong("updatedAtMs", 0L),
+                    courseTrackId = jn.optString("courseTrackId", "core_cefr").ifBlank { "core_cefr" }
                 )
             }
 

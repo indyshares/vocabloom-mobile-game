@@ -104,7 +104,18 @@ data class JourneyUnitSection(
     val learnedWords: Int,
     val starsEarned: Int,
     val starsTotal: Int,
-    val isUnlocked: Boolean
+    val isUnlocked: Boolean,
+    val courseTrackId: String = VocabCourseCatalog.DEFAULT_TRACK_ID
+)
+
+data class CourseTrackSummary(
+    val track: VocabCourseTrack,
+    val totalWords: Int,
+    val learnedWords: Int,
+    val completedNodes: Int,
+    val totalNodes: Int,
+    val starsEarned: Int,
+    val starsTotal: Int
 )
 
 data class MonthlyBadge(

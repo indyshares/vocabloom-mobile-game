@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.audio.AudioPlaybackState
 import com.example.di.AppContainer
+import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
 import com.example.domain.model.Accent
 import com.example.domain.model.GameplaySfxEvent
@@ -12,7 +13,9 @@ import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.ReviewRating
 import com.example.domain.model.SessionFilter
+import com.example.domain.model.VocabCourseCatalog
 import com.example.domain.model.WordEntry
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ReviewUiState(
     val dueCards: List<WordEntry> = emptyList(),
@@ -52,6 +56,7 @@ class ReviewViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlaybackState.Idle)
 
     private var allDueCards: List<WordEntry> = emptyList()
+    private var journeyRecorded: Boolean = false
 
     init {
         loadDueCards()
@@ -59,18 +64,50 @@ class ReviewViewModel(
 
     fun loadDueCards() {
         viewModelScope.launch {
+            journeyRecorded = false
             _uiState.update { it.copy(isLoading = true) }
             val settings = container.settingsRepository.settings.first()
             allDueCards = container.reviewRepository.observeDueReviews(System.currentTimeMillis()).first()
+            val trackId = if (!journeyNodeId.isNullOrBlank()) {
+                GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+            } else {
+                settings.activeCourseTrackId
+            }
+            val trackBookId = VocabCourseCatalog.findById(trackId).wordbookId
             val initialFilter = when {
                 useCustomFilter -> container.customPlayFilter.value
-                !initialCefr.isNullOrBlank() && !_uiState.value.activeFilter.hasAnyFilter -> SessionFilter(
+                !_uiState.value.activeFilter.hasAnyFilter -> SessionFilter(
                     cefrLevel = initialCefr,
-                    cefrLevels = setOf(initialCefr)
+                    cefrLevels = initialCefr?.let { setOf(it) } ?: emptySet(),
+                    oxfordOnly = trackBookId == "oxford",
+                    wordbooks = trackBookId?.let { setOf(it) } ?: emptySet()
                 )
                 else -> _uiState.value.activeFilter
             }
-            val filtered = filterDueCards(allDueCards, initialFilter)
+            var filtered = filterDueCards(allDueCards, initialFilter)
+            if (filtered.isEmpty() && !journeyNodeId.isNullOrBlank()) {
+                filtered = container.vocabularyRepository.getSessionWordEntries(
+                    initialFilter.copy(sessionSize = 5, unlearnedFirst = false)
+                )
+                if (filtered.isEmpty() && initialFilter.effectiveWordbooks.isNotEmpty()) {
+                    filtered = container.vocabularyRepository.getSessionWordEntries(
+                        initialFilter.copy(cefrLevel = null, cefrLevels = emptySet(), sessionSize = 5, unlearnedFirst = false)
+                    )
+                }
+                if (filtered.isEmpty()) {
+                    filtered = container.vocabularyRepository.getSessionWordEntries(
+                        SessionFilter(sessionSize = 5, unlearnedFirst = false)
+                    )
+                }
+                if (filtered.isEmpty() && !journeyRecorded) {
+                    journeyRecorded = true
+                    container.appScope.launch {
+                        withContext(NonCancellable) {
+                            container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId, 100)
+                        }
+                    }
+                }
+            }
             _uiState.update {
                 it.copy(
                     dueCards = filtered,
@@ -218,7 +255,8 @@ class ReviewViewModel(
     }
 
     fun submitRating(rating: ReviewRating) {
-        val card = _uiState.value.currentCard ?: return
+        val currentState = _uiState.value
+        val card = currentState.currentCard ?: return
         container.pronunciationPlayer.stop()
         val sfx = when (rating) {
             ReviewRating.AGAIN -> GameplaySfxEvent.SRS_RATING_AGAIN
@@ -227,35 +265,40 @@ class ReviewViewModel(
             ReviewRating.EASY -> GameplaySfxEvent.SRS_RATING_EASY
         }
         container.gameAudioManager.playGameplaySfx(sfx)
-        viewModelScope.launch {
-            container.reviewRepository.submitRating(
-                wordEntryId = card.id,
-                rating = rating,
-                reviewedAtMs = System.currentTimeMillis()
+
+        val nextIdx = currentState.currentIndex + 1
+        val caughtUp = nextIdx >= currentState.dueCards.size
+        val shouldRecordJourney = caughtUp && !journeyNodeId.isNullOrBlank() && !journeyRecorded
+        if (shouldRecordJourney) {
+            journeyRecorded = true
+        }
+        MascotReactionBus.emit(
+            state = when {
+                caughtUp -> MascotAnimationState.CELEBRATE
+                rating == ReviewRating.EASY || rating == ReviewRating.GOOD -> MascotAnimationState.CORRECT
+                else -> MascotAnimationState.THINKING
+            },
+            source = "review_rate_${rating.name}"
+        )
+        allDueCards = allDueCards.filterNot { it.id == card.id }
+        _uiState.update { state ->
+            state.copy(
+                totalDueCount = allDueCards.size,
+                currentIndex = state.currentIndex + 1,
+                isRevealed = false,
+                reviewedCount = state.reviewedCount + 1,
+                xpEarned = state.xpEarned + rating.xpReward
             )
-            allDueCards = allDueCards.filterNot { it.id == card.id }
-            _uiState.update { state ->
-                val nextIdx = state.currentIndex + 1
-                val caughtUp = nextIdx >= state.dueCards.size
-                if (caughtUp && !journeyNodeId.isNullOrBlank()) {
-                    viewModelScope.launch {
-                        container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId, 100)
-                    }
+        }
+        container.appScope.launch {
+            withContext(NonCancellable) {
+                if (shouldRecordJourney) {
+                    container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId!!, 100)
                 }
-                MascotReactionBus.emit(
-                    state = when {
-                        caughtUp -> MascotAnimationState.CELEBRATE
-                        rating == ReviewRating.EASY || rating == ReviewRating.GOOD -> MascotAnimationState.CORRECT
-                        else -> MascotAnimationState.THINKING
-                    },
-                    source = "review_rate_${rating.name}"
-                )
-                state.copy(
-                    totalDueCount = allDueCards.size,
-                    currentIndex = nextIdx,
-                    isRevealed = false,
-                    reviewedCount = state.reviewedCount + 1,
-                    xpEarned = state.xpEarned + rating.xpReward
+                container.reviewRepository.submitRating(
+                    wordEntryId = card.id,
+                    rating = rating,
+                    reviewedAtMs = System.currentTimeMillis()
                 )
             }
         }

@@ -1,36 +1,46 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.domain.model.CourseTrackSummary
 import com.example.domain.model.LearningJourneyRealm
 import com.example.domain.model.MascotMood
 import com.example.domain.model.ProgressEvent
@@ -433,5 +443,152 @@ internal fun LevelUpClayDialog(
             style = MaterialTheme.typography.bodyLarge,
             color = c.textSecondary
         )
+    }
+}
+
+@Composable
+internal fun CourseTrackSwitcherDialog(
+    summaries: List<CourseTrackSummary>,
+    activeTrackId: String,
+    isThai: Boolean,
+    onSelectTrack: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val s = appStrings()
+    val c = ClayTheme.colors
+    ClayDialog(
+        onDismissRequest = onDismiss,
+        title = s.get("course_switcher_title"),
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.School,
+                contentDescription = null,
+                tint = c.primary,
+                modifier = Modifier.size(28.dp)
+            )
+        },
+        confirmButton = {
+            ClayButton(
+                text = s.get("common_close"),
+                onClick = onDismiss,
+                style = ClayButtonStyle.OUTLINE,
+                minHeight = 48.dp,
+                modifier = Modifier.testTag("course_switcher_close_button")
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("course_switcher_dialog"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = s.get("course_switcher_sub"),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textSecondary
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                summaries.forEach { summary ->
+                    val isSelected = summary.track.id == activeTrackId
+                    val title = if (isThai) summary.track.titleTh else summary.track.titleEn
+                    val subtitle = if (isThai) summary.track.subtitleTh else summary.track.subtitleEn
+                    val shape = RoundedCornerShape(16.dp)
+                    Surface(
+                        shape = shape,
+                        color = if (isSelected) c.primaryContainer else c.surfaceSecondary,
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) c.primary else c.border
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .clip(shape)
+                            .clickable {
+                                onSelectTrack(summary.track.id)
+                                onDismiss()
+                            }
+                            .testTag("course_track_item_${summary.track.id}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) c.primary else c.secondaryContainer,
+                                border = BorderStroke(1.dp, c.border)
+                            ) {
+                                Text(
+                                    text = summary.track.badgeSymbol,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = if (isSelected) c.onPrimary else c.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = if (isSelected) c.onPrimaryContainer else c.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = s.format("course_track_words_count", "count" to summary.totalWords),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = c.primary
+                                    )
+                                    Text(
+                                        text = s.format(
+                                            "course_track_progress",
+                                            "done" to summary.completedNodes,
+                                            "total" to summary.totalNodes,
+                                            "stars" to summary.starsEarned
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = c.textSecondary
+                                    )
+                                }
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = s.get("course_track_active_badge"),
+                                    tint = c.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

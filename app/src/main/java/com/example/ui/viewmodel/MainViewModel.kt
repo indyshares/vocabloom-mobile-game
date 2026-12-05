@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.local.LearningJourneyNodeProgressEntity
 import com.example.di.AppContainer
 import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
@@ -10,12 +11,15 @@ import com.example.domain.model.Accent
 import com.example.domain.model.Achievement
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppSettings
+import com.example.domain.model.ClassificationScheme
 import com.example.domain.model.ContinueLearningState
 import com.example.domain.model.CosmeticItem
+import com.example.domain.model.CourseTrackSummary
 import com.example.domain.model.DailyRewardStatus
 import com.example.domain.model.EquipmentSlot
 import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.InstalledDataset
+import com.example.domain.model.JourneyNodeStatus
 import com.example.domain.model.LevelInfo
 import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.MascotAudioEvent
@@ -24,6 +28,11 @@ import com.example.domain.model.PersonalStats
 import com.example.domain.model.PlayerProfile
 import com.example.domain.model.PlayerRank
 import com.example.domain.model.QuestProgress
+import com.example.domain.model.VerificationStatus
+import com.example.domain.model.VocabCourseCatalog
+import com.example.domain.model.VocabCourseTrack
+import com.example.domain.model.WordEntry
+import com.example.domain.model.WordbookCatalog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +60,8 @@ data class HomeUiState(
     val recentRewardPopup: Pair<Int, Int>? = null, // xp, coins
     val levelUpCelebrationLevel: Int? = null,
     val activeJourneyNodeId: String? = null,
+    val activeCourseTrack: VocabCourseTrack = VocabCourseCatalog.findById(null),
+    val courseTrackSummaries: List<CourseTrackSummary> = emptyList(),
     val isLoaded: Boolean = false
 )
 
@@ -89,7 +100,8 @@ class MainViewModel(
         container.gamificationRepository.observeAchievements(),
         container.gamificationRepository.observeDailyRewardStatus(),
         container.settingsRepository.continueLearning,
-        container.datasetRepository.hasUpdateAvailable
+        container.datasetRepository.hasUpdateAvailable,
+        container.database.playerProgressDao().observeJourneyNodeProgress()
     ) { values ->
         values
     }
@@ -113,7 +125,7 @@ class MainViewModel(
         val profile = values[1] as PlayerProfile
         val dueCount = values[2] as Int
         @Suppress("UNCHECKED_CAST")
-        val words = values[3] as List<*>
+        val words = values[3] as List<WordEntry>
         @Suppress("UNCHECKED_CAST")
         val quests = values[4] as List<QuestProgress>
         val dataset = values[5] as InstalledDataset?
@@ -123,6 +135,8 @@ class MainViewModel(
         val dailyReward = values[8] as DailyRewardStatus
         val continueState = values[9] as ContinueLearningState
         val hasUpdate = values[10] as Boolean
+        @Suppress("UNCHECKED_CAST")
+        val journeyRows = values[11] as List<LearningJourneyNodeProgressEntity>
 
         val levelInfo = GamificationEngine.computeLevelInfo(profile.totalXp)
         val prevLevel = lastObservedLevel
@@ -145,6 +159,82 @@ class MainViewModel(
             byId[id]?.let { slot to it }
         }.toMap()
 
+        // Single-pass aggregation across active words for O(1) track summary construction
+        val entryIdsByScheme = HashMap<ClassificationScheme, HashSet<String>>()
+        val learnedIdsByScheme = HashMap<ClassificationScheme, HashSet<String>>()
+        val cefrsByScheme = HashMap<ClassificationScheme, HashSet<String>>()
+        var allLearnedCount = 0
+        for (w in words) {
+            val isLearned = w.reviewState != null
+            if (isLearned) allLearnedCount++
+            val cefr = w.cefrLevel?.uppercase()
+            for (cls in w.classifications) {
+                if (cls.verificationStatus == VerificationStatus.VERIFIED && cls.scheme != ClassificationScheme.CEFR) {
+                    entryIdsByScheme.getOrPut(cls.scheme) { HashSet() }.add(w.id)
+                    if (isLearned) {
+                        learnedIdsByScheme.getOrPut(cls.scheme) { HashSet() }.add(w.id)
+                    }
+                    if (!cefr.isNullOrBlank()) {
+                        cefrsByScheme.getOrPut(cls.scheme) { HashSet() }.add(cefr)
+                    }
+                }
+            }
+        }
+        val rowsByTrack = journeyRows.groupBy { row ->
+            row.courseTrackId.ifBlank { GamificationEngine.trackIdFromJourneyNodeId(row.nodeId) }
+        }
+        val trackSummaries = VocabCourseCatalog.allTracks.map { track ->
+            val wordCount: Int
+            val learnedCount: Int
+            val trackCefrs: Set<String>?
+            if (track.wordbookId == null) {
+                wordCount = words.size
+                learnedCount = allLearnedCount
+                trackCefrs = null
+            } else {
+                val schemes = WordbookCatalog.findById(track.wordbookId)?.schemes
+                    ?: setOf(ClassificationScheme.fromCode(track.wordbookId))
+                if (schemes.size == 1) {
+                    val sc = schemes.first()
+                    wordCount = entryIdsByScheme[sc]?.size ?: 0
+                    learnedCount = learnedIdsByScheme[sc]?.size ?: 0
+                    trackCefrs = cefrsByScheme[sc]
+                } else {
+                    val wordUnion = HashSet<String>()
+                    val learnedUnion = HashSet<String>()
+                    val cefrUnion = HashSet<String>()
+                    for (sc in schemes) {
+                        entryIdsByScheme[sc]?.let { wordUnion.addAll(it) }
+                        learnedIdsByScheme[sc]?.let { learnedUnion.addAll(it) }
+                        cefrsByScheme[sc]?.let { cefrUnion.addAll(it) }
+                    }
+                    wordCount = wordUnion.size
+                    learnedCount = learnedUnion.size
+                    trackCefrs = cefrUnion
+                }
+            }
+            val orderedIds = GamificationEngine.orderedJourneyNodeIds(track.id, trackCefrs)
+            val totalPlayable = orderedIds.count { !GamificationEngine.baseJourneyNodeId(it).endsWith("_chest") }
+            val trackRows = rowsByTrack[track.id].orEmpty()
+            val completedNodes = trackRows.count { row ->
+                !GamificationEngine.baseJourneyNodeId(row.nodeId).endsWith("_chest") &&
+                    (row.status == JourneyNodeStatus.COMPLETED.name || row.status == JourneyNodeStatus.MASTERED.name)
+            }.coerceAtMost(totalPlayable)
+            val starsEarned = trackRows
+                .filter { !GamificationEngine.baseJourneyNodeId(it.nodeId).endsWith("_chest") }
+                .sumOf { it.starsEarned.coerceIn(0, 3) }
+            CourseTrackSummary(
+                track = track,
+                totalWords = wordCount,
+                learnedWords = learnedCount,
+                completedNodes = completedNodes,
+                totalNodes = totalPlayable,
+                starsEarned = starsEarned,
+                starsTotal = totalPlayable * 3
+            )
+        }
+        val activeTrack = VocabCourseCatalog.findById(settings.activeCourseTrackId)
+
         HomeUiState(
             settings = settings,
             profile = profile,
@@ -164,6 +254,8 @@ class MainViewModel(
             recentRewardPopup = rewardPopup,
             levelUpCelebrationLevel = levelUp,
             activeJourneyNodeId = GamificationEngine.findActiveJourneyNodeId(stats.journeyUnits),
+            activeCourseTrack = activeTrack,
+            courseTrackSummaries = trackSummaries,
             isLoaded = true
         )
     }.stateIn(
@@ -178,8 +270,19 @@ class MainViewModel(
         }
     }
 
-    fun completeOnboarding(preferredAccent: Accent, dailyGoal: Int) {
+    fun selectCourseTrack(trackId: String) {
         viewModelScope.launch {
+            container.settingsRepository.setActiveCourseTrackId(trackId)
+        }
+    }
+
+    fun completeOnboarding(
+        preferredAccent: Accent,
+        dailyGoal: Int,
+        courseTrackId: String = VocabCourseCatalog.DEFAULT_TRACK_ID
+    ) {
+        viewModelScope.launch {
+            container.settingsRepository.setActiveCourseTrackId(courseTrackId)
             container.settingsRepository.setPreferredAccent(preferredAccent)
             container.settingsRepository.setDailyGoalCards(dailyGoal)
             container.settingsRepository.setOnboardingCompleted(true)

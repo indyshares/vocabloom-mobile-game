@@ -71,6 +71,7 @@ import com.example.ui.components.designsystem.LessonResultCard
 import com.example.ui.i18n.appStrings
 import com.example.ui.theme.ClayElevation
 import com.example.ui.theme.ClayTheme
+import com.example.domain.logic.QuizQuestionType
 import com.example.ui.viewmodel.QuizViewModel
 
 @Composable
@@ -233,8 +234,8 @@ fun QuizScreen(
                                             }
                                             q.wordEntry.cefrLevel?.let { CefrBadge(level = it) }
                                         }
-                                        val canPlayAudio = q.type == com.example.domain.logic.QuizQuestionType.MEANING_EN_TO_TH ||
-                                            q.type == com.example.domain.logic.QuizQuestionType.PART_OF_SPEECH ||
+                                        val canPlayAudio = q.type == QuizQuestionType.MEANING_EN_TO_TH ||
+                                            q.type == QuizQuestionType.PART_OF_SPEECH ||
                                             state.isAnswerSubmitted
 
                                         ClayIconButton(
@@ -271,7 +272,9 @@ fun QuizScreen(
                                             color = c.textSecondary,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        PosBadge(pos = q.wordEntry.partOfSpeech)
+                                        if (q.type == QuizQuestionType.MEANING_EN_TO_TH || state.isAnswerSubmitted) {
+                                            PosBadge(pos = q.wordEntry.partOfSpeech)
+                                        }
                                     }
                                 }
                             }

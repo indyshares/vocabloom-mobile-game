@@ -226,8 +226,10 @@ class UiOverhaulAndJourneyTest {
                 }
             }
 
-            // 1. Branded Splash -> Auto-advances to Welcome Screen
-            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_start_button"), timeoutMillis = 8000)
+            // 1. Branded Splash -> Auto-advances to Welcome Screen (Step 1 -> Step 2)
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_next_step_button"), timeoutMillis = 8000)
+            composeTestRule.onNodeWithTag("welcome_next_step_button").performScrollTo().performClick()
+            composeTestRule.waitUntilExactlyOneExists(hasTestTag("welcome_start_button"), timeoutMillis = 5000)
             composeTestRule.onNodeWithTag("welcome_start_button").performScrollTo().performClick()
 
             // 2. Winding Learning Journey Tab + Guidebook Dialog
@@ -263,6 +265,7 @@ class UiOverhaulAndJourneyTest {
         } finally {
             composeTestRule.runOnUiThread { owner.viewModelStore.clear() }
             composeTestRule.waitForIdle()
+            runCatching { runBlocking(kotlinx.coroutines.Dispatchers.IO) { container.awaitPendingWork() } }
             runCatching { container.database.close() }
         }
     }

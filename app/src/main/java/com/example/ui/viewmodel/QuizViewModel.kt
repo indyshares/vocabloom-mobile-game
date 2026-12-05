@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.di.AppContainer
+import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
 import com.example.domain.logic.QuizGenerator
 import com.example.domain.logic.QuizQuestion
@@ -11,12 +12,15 @@ import com.example.domain.model.GameplaySfxEvent
 import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.SessionFilter
+import com.example.domain.model.VocabCourseCatalog
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class QuizUiState(
     val questions: List<QuizQuestion> = emptyList(),
@@ -46,12 +50,28 @@ class QuizViewModel(
     val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
 
     private var sessionStartMs: Long = System.currentTimeMillis()
+    private var journeyRecordedForRound: Boolean = false
 
     init {
-        when {
-            useCustomFilter -> startQuizWithFilter(container.customPlayFilter.value)
-            !initialCefr.isNullOrBlank() -> startQuiz(initialCefr)
-            else -> startQuiz(null)
+        viewModelScope.launch {
+            val settings = container.settingsRepository.settings.first()
+            val trackId = if (!journeyNodeId.isNullOrBlank()) {
+                GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+            } else {
+                settings.activeCourseTrackId
+            }
+            val trackBookId = VocabCourseCatalog.findById(trackId).wordbookId
+            val initialFilter = when {
+                useCustomFilter -> container.customPlayFilter.value
+                else -> SessionFilter(
+                    cefrLevel = initialCefr,
+                    cefrLevels = initialCefr?.let { setOf(it) } ?: emptySet(),
+                    oxfordOnly = trackBookId == "oxford",
+                    wordbooks = trackBookId?.let { setOf(it) } ?: emptySet(),
+                    sessionSize = 8
+                )
+            }
+            startQuizWithFilterInternal(initialFilter)
         }
     }
 
@@ -117,44 +137,87 @@ class QuizViewModel(
 
     fun startQuizWithFilter(filter: SessionFilter) {
         viewModelScope.launch {
-            val singleCefr = filter.effectiveCefrLevels.singleOrNull()
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    selectedCefrFilter = singleCefr,
-                    activeFilter = filter
-                )
-            }
-            val all = container.vocabularyRepository.getAllActiveEntries()
-            val targetPool = if (filter.hasAnyFilter) {
-                container.vocabularyRepository.getSessionWordEntries(
-                    filter.copy(sessionSize = filter.sessionSize.coerceAtLeast(8), unlearnedFirst = false)
-                )
-            } else {
-                all
-            }
-            val questionTarget = if (filter.hasAnyFilter) filter.sessionSize else 8
-            val generated = QuizGenerator.generateQuestions(
-                pool = targetPool,
-                questionCount = questionTarget,
-                distractorPool = all
+            startQuizWithFilterInternal(filter)
+        }
+    }
+
+    private suspend fun startQuizWithFilterInternal(filter: SessionFilter) {
+        journeyRecordedForRound = false
+        val singleCefr = filter.effectiveCefrLevels.singleOrNull()
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                selectedCefrFilter = singleCefr,
+                activeFilter = filter
             )
-            sessionStartMs = System.currentTimeMillis()
-            _uiState.update {
-                QuizUiState(
-                    questions = generated,
-                    currentIndex = 0,
-                    selectedOptionIndex = null,
-                    isAnswerSubmitted = false,
-                    correctCount = 0,
-                    comboCount = 0,
-                    xpEarned = 0,
-                    isComplete = false,
-                    isLoading = false,
-                    selectedCefrFilter = singleCefr,
-                    activeFilter = filter
+        }
+        val all = container.vocabularyRepository.getAllActiveEntries()
+        val questionTarget = if (filter.hasAnyFilter) filter.sessionSize.coerceAtLeast(6) else 8
+        var targetPool = if (filter.hasAnyFilter) {
+            container.vocabularyRepository.getSessionWordEntries(
+                filter.copy(sessionSize = questionTarget.coerceAtLeast(8), unlearnedFirst = false)
+            )
+        } else {
+            all
+        }
+        var generated = QuizGenerator.generateQuestions(
+            pool = targetPool,
+            questionCount = questionTarget,
+            distractorPool = all
+        )
+        // Ensure Journey nodes or sparse course+CEFR filters never produce 0 questions
+        if (generated.isEmpty() && filter.hasAnyFilter && !journeyNodeId.isNullOrBlank()) {
+            val trackOnly = filter.copy(
+                cefrLevel = null,
+                cefrLevels = emptySet(),
+                sessionSize = 8,
+                unlearnedFirst = false
+            )
+            if (trackOnly.effectiveWordbooks.isNotEmpty()) {
+                targetPool = container.vocabularyRepository.getSessionWordEntries(trackOnly)
+                generated = QuizGenerator.generateQuestions(
+                    pool = targetPool,
+                    questionCount = questionTarget,
+                    distractorPool = all
                 )
             }
+            if (generated.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
+                val cefrOnly = SessionFilter(
+                    cefrLevel = filter.cefrLevel,
+                    cefrLevels = filter.cefrLevels,
+                    sessionSize = 8,
+                    unlearnedFirst = false
+                )
+                targetPool = container.vocabularyRepository.getSessionWordEntries(cefrOnly)
+                generated = QuizGenerator.generateQuestions(
+                    pool = targetPool,
+                    questionCount = questionTarget,
+                    distractorPool = all
+                )
+            }
+            if (generated.isEmpty()) {
+                generated = QuizGenerator.generateQuestions(
+                    pool = all,
+                    questionCount = questionTarget,
+                    distractorPool = all
+                )
+            }
+        }
+        sessionStartMs = System.currentTimeMillis()
+        _uiState.update {
+            QuizUiState(
+                questions = generated,
+                currentIndex = 0,
+                selectedOptionIndex = null,
+                isAnswerSubmitted = false,
+                correctCount = 0,
+                comboCount = 0,
+                xpEarned = 0,
+                isComplete = false,
+                isLoading = false,
+                selectedCefrFilter = singleCefr,
+                activeFilter = filter
+            )
         }
     }
 
@@ -204,8 +267,10 @@ class QuizViewModel(
             )
         }
 
-        viewModelScope.launch {
-            container.gamificationRepository.recordQuizAnswer(question.wordEntry.id, isCorrect)
+        container.appScope.launch {
+            withContext(NonCancellable) {
+                container.gamificationRepository.recordQuizAnswer(question.wordEntry.id, isCorrect)
+            }
         }
     }
 
@@ -245,17 +310,23 @@ class QuizViewModel(
                     xpEarned = it.xpEarned + bonus
                 )
             }
-            viewModelScope.launch {
-                container.gamificationRepository.recordQuizSessionComplete(
-                    correctCount = state.correctCount,
-                    totalCount = state.questions.size,
-                    durationMs = duration
-                )
-                if (!journeyNodeId.isNullOrBlank()) {
-                    val pct = if (state.questions.isNotEmpty()) {
-                        (state.correctCount * 100) / state.questions.size
-                    } else 100
-                    container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId, pct)
+            val shouldRecordJourney = !journeyNodeId.isNullOrBlank() && !journeyRecordedForRound
+            if (shouldRecordJourney) {
+                journeyRecordedForRound = true
+            }
+            val pct = if (state.questions.isNotEmpty()) {
+                (state.correctCount * 100) / state.questions.size
+            } else 100
+            container.appScope.launch {
+                withContext(NonCancellable) {
+                    if (shouldRecordJourney) {
+                        container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId!!, pct)
+                    }
+                    container.gamificationRepository.recordQuizSessionComplete(
+                        correctCount = state.correctCount,
+                        totalCount = state.questions.size,
+                        durationMs = duration
+                    )
                 }
             }
         }

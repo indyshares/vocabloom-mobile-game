@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.audio.AudioPlaybackState
 import com.example.di.AppContainer
+import com.example.domain.logic.GamificationEngine
 import com.example.domain.logic.MascotReactionBus
 import com.example.domain.model.Accent
 import com.example.domain.model.GameplaySfxEvent
@@ -12,7 +13,9 @@ import com.example.domain.model.MascotAnimationState
 import com.example.domain.model.PartOfSpeech
 import com.example.domain.model.ReviewRating
 import com.example.domain.model.SessionFilter
+import com.example.domain.model.VocabCourseCatalog
 import com.example.domain.model.WordEntry
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class FlashcardsUiState(
     val filter: SessionFilter = SessionFilter(),
@@ -54,18 +58,26 @@ class FlashcardsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AudioPlaybackState.Idle)
 
     private val pickedEntryIds = mutableSetOf<String>()
+    private var journeyRecordedForRound: Boolean = false
 
     init {
         viewModelScope.launch {
             val settings = container.settingsRepository.settings.first()
+            val trackId = if (!journeyNodeId.isNullOrBlank()) {
+                GamificationEngine.trackIdFromJourneyNodeId(journeyNodeId)
+            } else {
+                settings.activeCourseTrackId
+            }
+            val trackBookId = VocabCourseCatalog.findById(trackId).wordbookId
             val initialFilter = when {
                 useCustomFilter -> container.customPlayFilter.value
-                !initialCefr.isNullOrBlank() -> SessionFilter(
+                else -> SessionFilter(
                     cefrLevel = initialCefr,
-                    cefrLevels = setOf(initialCefr),
+                    cefrLevels = initialCefr?.let { setOf(it) } ?: emptySet(),
+                    oxfordOnly = trackBookId == "oxford",
+                    wordbooks = trackBookId?.let { setOf(it) } ?: emptySet(),
                     sessionSize = settings.dailyGoalCards
                 )
-                else -> SessionFilter(sessionSize = settings.dailyGoalCards)
             }
             _uiState.update {
                 it.copy(
@@ -79,9 +91,31 @@ class FlashcardsViewModel(
 
     fun loadSession(filter: SessionFilter) {
         viewModelScope.launch {
+            journeyRecordedForRound = false
             _uiState.update { it.copy(isLoading = true, filter = filter, showFilterSheet = false) }
             pickedEntryIds.clear()
-            val sessionCards = container.vocabularyRepository.getSessionWordEntries(filter)
+            var sessionCards = container.vocabularyRepository.getSessionWordEntries(filter)
+            if (sessionCards.isEmpty() && !journeyNodeId.isNullOrBlank() && filter.hasAnyFilter) {
+                if (filter.effectiveWordbooks.isNotEmpty()) {
+                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                        filter.copy(cefrLevel = null, cefrLevels = emptySet())
+                    )
+                }
+                if (sessionCards.isEmpty() && filter.effectiveCefrLevels.isNotEmpty()) {
+                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                        SessionFilter(
+                            cefrLevel = filter.cefrLevel,
+                            cefrLevels = filter.cefrLevels,
+                            sessionSize = filter.sessionSize
+                        )
+                    )
+                }
+                if (sessionCards.isEmpty()) {
+                    sessionCards = container.vocabularyRepository.getSessionWordEntries(
+                        SessionFilter(sessionSize = filter.sessionSize)
+                    )
+                }
+            }
             container.settingsRepository.recordContinueLearning(
                 modeRoute = "flashcards",
                 wordbookId = filter.effectiveWordbooks.firstOrNull(),
@@ -241,20 +275,27 @@ class FlashcardsViewModel(
     fun nextCard() {
         container.pronunciationPlayer.stop()
         container.gameAudioManager.playGameplaySfx(GameplaySfxEvent.FLASHCARD_SWIPE_NEXT)
-        _uiState.update { state ->
-            if (state.currentIndex + 1 < state.cards.size) {
+        val current = _uiState.value
+        if (current.currentIndex + 1 < current.cards.size) {
+            _uiState.update { state ->
                 state.copy(
-                    currentIndex = state.currentIndex + 1,
+                    currentIndex = (state.currentIndex + 1).coerceAtMost((state.cards.size - 1).coerceAtLeast(0)),
                     isRevealed = false
                 )
-            } else {
-                MascotReactionBus.emit(MascotAnimationState.CELEBRATE, "flashcards_complete")
-                if (!journeyNodeId.isNullOrBlank()) {
-                    viewModelScope.launch {
-                        container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId, 100)
+            }
+        } else {
+            MascotReactionBus.emit(MascotAnimationState.CELEBRATE, "flashcards_complete")
+            val shouldRecordJourney = !journeyNodeId.isNullOrBlank() && !journeyRecordedForRound
+            if (shouldRecordJourney) {
+                journeyRecordedForRound = true
+            }
+            _uiState.update { it.copy(isSessionComplete = true) }
+            if (shouldRecordJourney) {
+                container.appScope.launch {
+                    withContext(NonCancellable) {
+                        container.gamificationRepository.recordJourneyNodeCompletion(journeyNodeId!!, 100)
                     }
                 }
-                state.copy(isSessionComplete = true)
             }
         }
     }

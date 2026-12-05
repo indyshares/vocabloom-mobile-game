@@ -127,5 +127,6 @@ interface SettingsRepository {
     suspend fun setMotionQuality(quality: MotionQuality)
     suspend fun setGraphicsProfileMode(mode: GraphicsProfileMode)
     suspend fun setLastUpdateCheckMs(timestampMs: Long)
+    suspend fun setActiveCourseTrackId(trackId: String)
     suspend fun recordContinueLearning(modeRoute: String, wordbookId: String?, lastWordLemma: String?)
 }

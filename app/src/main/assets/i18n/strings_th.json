@@ -540,6 +540,22 @@
   "profile_stat_words": "คำที่จำได้",
   "profile_stat_achievements": "ความสำเร็จ",
   "profile_hub_learning_group": "แต่งตัวและภารกิจ",
-  "profile_hub_system_group": "เนื้อหาและการตั้งค่า"
+  "profile_hub_system_group": "เนื้อหาและการตั้งค่า",
+
+  "pron_finished": "ฝึกออกเสียงครบรอบแล้ว!",
+  "pron_score_summary": "ฝึกพูดครบ {count} คำแล้ว • รับ +{xp} XP",
+  "welcome_step_indicator": "ขั้นตอนที่ {step} จาก {total}",
+  "welcome_next_cta": "ถัดไป: เลือกชุดคำศัพท์ที่จะเรียน",
+  "welcome_back_cta": "ย้อนกลับ",
+  "welcome_track_step_title": "เลือกชุดคำศัพท์ที่ต้องการเรียน",
+  "welcome_track_step_sub": "แต่ละชุดคำศัพท์จะแยกเซฟความก้าวหน้า ดาว และการปลดล็อกด่านออกจากกัน สลับเรียนได้ตลอดเวลา",
+  "course_switcher_title": "เลือกชุดคำศัพท์ที่จะเรียน",
+  "course_switcher_sub": "แยกเซฟความก้าวหน้าและด่านของแต่ละชุดคำศัพท์อิสระ • แตะเพื่อสลับ",
+  "course_track_words_count": "{count} คำ",
+  "course_track_progress": "ผ่าน {done}/{total} ด่าน • {stars}★",
+  "course_track_active_badge": "กำลังเรียน",
+  "course_switch_cta": "เปลี่ยนชุดศัพท์",
+  "play_hub_track_label": "ชุดคำศัพท์ที่กำลังเรียน",
+  "play_hub_all_tracks_cta": "ดูทั้งหมด"
 }
 

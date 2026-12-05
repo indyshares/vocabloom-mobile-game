@@ -388,7 +388,10 @@ data class PlayerMissionHistoryEntity(
 
 @Entity(
     tableName = "learning_journey_node_progress",
-    indices = [Index(value = ["unitCefr"])]
+    indices = [
+        Index(value = ["unitCefr"]),
+        Index(value = ["courseTrackId"])
+    ]
 )
 data class LearningJourneyNodeProgressEntity(
     @PrimaryKey val nodeId: String,
@@ -399,7 +402,8 @@ data class LearningJourneyNodeProgressEntity(
     val bestScorePercent: Int = 0,
     val completionsCount: Int = 0,
     val chestClaimed: Boolean = false,
-    val updatedAtMs: Long = 0L
+    val updatedAtMs: Long = 0L,
+    val courseTrackId: String = "core_cefr"
 )
 
 @Entity(

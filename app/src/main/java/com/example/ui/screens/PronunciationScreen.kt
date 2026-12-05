@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -84,6 +86,7 @@ import com.example.ui.components.clay.ClayIconButton
 import com.example.ui.components.clay.ClayProgressBar
 import com.example.ui.components.clay.ClayStageCard
 import com.example.ui.components.designsystem.AppLessonTopBar
+import com.example.ui.components.designsystem.LessonResultCard
 import com.example.ui.i18n.appStrings
 import com.example.ui.theme.ClayTheme
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -145,7 +148,7 @@ fun PronunciationScreen(
                 ((state.currentIndex + 1).toFloat() / state.entries.size.toFloat()).coerceIn(0f, 1f)
             } else 0f
             AppLessonTopBar(
-                progress = pronProgress,
+                progress = if (state.isComplete) 1f else pronProgress,
                 xpEarned = state.xpEarned,
                 hasActiveConfig = state.activeFilter.hasAnyFilter || state.slowMode,
                 onClose = onBack,
@@ -160,6 +163,31 @@ fun PronunciationScreen(
                 state.isLoading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = c.primary)
+                    }
+                }
+                state.isComplete -> {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LessonResultCard(
+                            title = s.get("pron_finished"),
+                            subtitle = s.format(
+                                "pron_score_summary",
+                                "count" to state.entries.size,
+                                "xp" to state.xpEarned
+                            ),
+                            xpEarned = state.xpEarned,
+                            coinsEarned = (state.entries.size * 3).coerceAtLeast(10),
+                            accuracyPercent = 100,
+                            streakDays = 1,
+                            primaryLabel = s.get("quiz_play_new"),
+                            onPrimary = { viewModel.replaySession() },
+                            secondaryLabel = s.get("quiz_back_menu"),
+                            onSecondary = onBack
+                        )
                     }
                 }
                 state.currentEntry == null -> {
