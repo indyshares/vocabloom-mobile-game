@@ -41,22 +41,71 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          # The legacy "tools" package was removed from the SDK repository;
-          # installing it makes sdkmanager fail on hosted runners.
-          packages: platform-tools
-
-      - name: Install SDK components
+      - name: Configure pre-installed Android SDK & accept licenses
         run: |
           set -euo pipefail
-          # Licenses are already accepted by setup-android; piping `yes` into
-          # sdkmanager breaks with SIGPIPE under `pipefail`.
-          sdkmanager --install "build-tools;36.0.0" "platform-tools"
+          # Use the Android SDK pre-installed on GitHub-hosted ubuntu-latest runners
+          # directly instead of android-actions/setup-android@v3, which attempts to
+          # fetch the removed legacy "tools" package and fails sdkmanager.
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "::error::Pre-installed Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
+
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -z "$SDKMANAGER" ] && [ -x "$SDK_DIR/tools/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/tools/bin/sdkmanager"
+          fi
+          [ -n "$SDKMANAGER" ] || { echo "::error::sdkmanager not found inside $SDK_DIR"; exit 1; }
+
+          CMDLINE_BIN="$(dirname "$SDKMANAGER")"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$CMDLINE_BIN" >> "$GITHUB_PATH"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+
+          # Accept all Android SDK licenses safely without tripping SIGPIPE under pipefail.
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+          set -o pipefail
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --install \
+            "platform-tools" \
+            "build-tools;36.0.0" \
+            "platforms;android-36"
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --install "platforms;android-36.1" >/dev/null 2>&1 || true
+
+          echo "Configured Android SDK at $SDK_DIR using $SDKMANAGER"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Prepare debug signing keystore
+        run: |
+          set -euo pipefail
+          # app/build.gradle.kts assigns signingConfigs.debugConfig to ${rootDir}/debug.keystore,
+          # while debug.keystore is gitignored. Restore it from debug.keystore.base64 (or generate
+          # a matching debug keystore) so :app:validateSigningDebug never fails in CI.
+          if [ ! -f debug.keystore ]; then
+            if [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > debug.keystore
+              echo "Restored debug.keystore from debug.keystore.base64."
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storetype PKCS12 \
+                -storepass android \
+                -keypass android \
+                -alias androiddebugkey \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+              echo "Generated fallback debug.keystore matching debugConfig."
+            fi
+          fi
+          [ -s debug.keystore ] || { echo "::error::debug.keystore is empty"; exit 1; }
 
       - name: Validate release version
         run: |
@@ -115,8 +164,12 @@ jobs:
             echo "SIGNING_MODE=ephemeral" >> "$GITHUB_ENV"
           fi
 
-      - name: Run unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: Run unit tests via Gradle wrapper
+        run: |
+          set -euo pipefail
+          # Ensure unit tests run against placeholder .env.example rather than live secrets.
+          rm -f .env
+          ./gradlew --no-daemon :app:testDebugUnitTest
 
       # Written after unit tests on purpose: the suite asserts the "server not
       # configured" error state, so tests must build against the placeholder .env.
@@ -139,18 +192,20 @@ jobs:
             echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY secrets not set; building offline-first APK with .env.example."
           fi
 
-      - name: Build signed release APK
+      - name: Build signed release APK via Gradle wrapper
         env:
           STORE_PASSWORD: ${{ env.RELEASE_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ env.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:assembleRelease
 
       - name: Verify APK signature and manifest
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           APK="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n1)"
-          [ -n "$APK" ] || { echo "::error::Release APK not found"; exit 1; }
+          [ -n "$APK" ] || { echo "::error::Release APK not found in app/build/outputs/apk/release"; exit 1; }
 
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
@@ -242,10 +297,10 @@ jobs:
           - **แก้สปอยในโหมดคำถามและโหมดอื่นๆ:** ซ่อนคำแปลไทย, POS badge และป้ายเฉลยก่อนผู้ใช้ตอบคำถาม รวมทั้งไม่สปอยเฉลยในโจทย์ฟังเสียง
           - **แก้ตรรกะผ่านด่านและปลดล็อกด่านหน้า Home Journey:** บังคับเกณฑ์ผ่านด่านที่ **>= 50%** (\`< 50%\` ได้ 0★ และต้องฝึกใหม่เพื่อปลดล็อกด่านถัดไป, \`50–74%\` = 1★, \`75–89%\` = 2★, \`>= 90%\` = 3★) และแก้ไขให้ด่านที่ 2+ ปลดล็อกต่อเนื่องได้อย่างถูกต้องเมื่อผ่านเกณฑ์
           - **ปรับตัวเลือก Quiz ให้ Make Sense:** จัดกลุ่มตัวเลือกตาม Part of Speech และหมวดความหมาย/คำสับสนที่ใกล้เคียงกันจริง (เช่น \`you / your / yours\`) แทนการสุ่มคำที่ไม่เกี่ยวข้อง
-          - **แก้ไข \`PhoneticPronunciationScorer\`:** แก้การตรวจจับคำควบกล้ำ \`th\` ก้อง/ไม่ก้อง (\`/ð/\` vs \`/θ/\`) และรูปสะกด \`x\` เป็น \`KS\` ให้แม่นยำขึ้น
+          - **แก้ไข \`PhoneticPronunciationScorer\`:** แก้การตรวจจับเสียง \`th\` ก้อง/ไม่ก้อง (\`/ð/\` vs \`/θ/\`) ทั้งต้นคำ กลางคำ ท้ายคำ และรูปสะกด \`x\` เป็น \`KS\` ให้แม่นยำขึ้น
           - **ลบ Badge หน้าต้อนรับ:** นำป้าย \`splash_tagline\` ออกจากหน้า Welcome ตามคำขอ
           - **แก้ UI ปุ่มรับรางวัลและป้ายข้อความแปลก:** ปรับข้อความและเลย์เอาต์บนปุ่มเปิดหีบสมบัติและป้ายรางวัลให้ชัดเจนทั้งภาษาไทยและอังกฤษ
-          - **อัปเกรด CI/CD \`release-apk.yml\`:** รองรับการสร้าง Release APK อัตโนมัติทันทีที่ Push โค้ดขึ้น \`main\` / \`master\` หรือ Tag \`v*\` พร้อมตรวจสอบลายเซ็นและรัน Unit Test ก่อนออก Release 100%
+          - **อัปเกรด CI/CD \`release-apk.yml\`:** ใช้ Android SDK บน Runner โดยตรง (ไม่พึ่ง \`setup-android@v3\`), กู้คืน \`debug.keystore\` จาก \`debug.keystore.base64\` เพื่อป้องกัน \`validateSigningDebug\` ล้มเหลว, และบังคับใช้ \`./gradlew\` กับ Gradle Wrapper 9.3.1
 
           ---
 
@@ -285,7 +340,6 @@ jobs:
             gh release upload "$RELEASE_TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
               --title "VOCABLOOM $RELEASE_TAG (Build #${GITHUB_RUN_NUMBER})" \
               --notes-file release-notes.md
           else
